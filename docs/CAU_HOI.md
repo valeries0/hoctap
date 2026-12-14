@@ -17,3 +17,17 @@ Website phục vụ hai nhóm chính. Sinh viên đăng ký lớp và theo dõi 
 4. Điểm tổng kết được làm tròn đến mấy chữ số, xét đạt trước hay sau khi làm tròn, và nếu giảng viên sửa điểm đã công bố thì sinh viên thấy ngay hay phải chờ công bố lại?
 5. Sinh viên và giảng viên chủ yếu dùng thiết bị nào, và có mẫu giao diện hoặc phong cách nào cần theo hay tránh?
 6. Ngoài đề đã ghi, có dữ liệu mẫu, tích hợp, hạn nộp hoặc tiêu chí chấm nào cần đáp ứng không?
+
+## Phương án đã trình bày trong chat để đối chiếu TRA_LOI.md
+
+1. B gồm Admin quản lý tài khoản, cấp quyền và phân công giảng viên. Giảng viên tự phụ trách lớp mình tạo. Sinh viên tự đăng ký.
+2. Giữ nguyên thứ tự demo đăng ký và cập nhật sĩ số → điểm danh và tra cứu lịch sử → nhập, công bố, xem điểm và thống kê.
+3. B cho phép rút khi lớp còn mở, bảo lưu lịch sử, khôi phục điểm và điểm danh khi đăng ký lại.
+4. Làm tròn tổng kết đến một chữ số thập phân rồi xét đạt từ 5,0. Khi sửa điểm đã công bố, sinh viên vẫn thấy phiên bản cũ cho đến lúc công bố lại.
+5. D cho Gemini tự đề xuất ba hướng khác nhau, ưu tiên desktop cho giảng viên và mobile cho sinh viên, responsive toàn hệ thống.
+
+## Tham khảo UX của Tech Lead cho Gemini
+
+- Google Classroom https://www.capterra.com/p/186631/Google-Classroom/reviews/ — giữ giao diện gọn, tập trung thông tin theo lớp.
+- Canvas https://www.capterra.com/p/127214/CANVAS/reviews/ — lịch, thông báo, việc cần làm dễ tìm. Giữ điều hướng nhất quán giữa các lớp.
+- Đối chiếu cả ba vai trò và toàn bộ tính năng bổ sung trong TRA_LOI, gồm chuyển sáng/tối.
