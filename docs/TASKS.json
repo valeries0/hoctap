@@ -538,7 +538,7 @@
       "id": "T37",
       "kind": "design",
       "goal": "Dựng dashboard tương tác A+ và tab thống kê lớp với bốn KPI, biểu đồ và danh sách lọc được.",
-      "accept": "Dashboard nhận role TEACHER hoặc ADMIN, StatsPanel nhận classId. Dùng dữ liệu dashboard/stats thật, lọc học kỳ, biểu đồ CSS/SVG có nút bàn phím và bảng tương đương, chọn/xóa nhóm lọc danh sách phù hợp, không chia 0, không lộ học viên cho admin. Hai theme và ba viewport.",
+      "accept": "Dashboard nhận role TEACHER hoặc ADMIN, StatsPanel nhận classId. Dùng dữ liệu dashboard/stats thật, lọc học kỳ, biểu đồ CSS/SVG có nút bàn phím và bảng tương đương, chọn/xóa nhóm lọc danh sách phù hợp, không chia 0, không lộ học viên cho admin. Hai theme và ba viewport. Theo API_CONTRACT dòng 68, 79 và 80, Dashboard tổng cho ADMIN chỉ hiển thị số liệu quản trị và danh sách lớp, không hiển thị học viên hay gọi stats. StatsPanel riêng của lớp chỉ cho TEACHER.",
       "dependsOn": [
         "T22",
         "T34"
