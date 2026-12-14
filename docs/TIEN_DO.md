@@ -37,7 +37,7 @@ Concept A
 - [x] T33 · gemini · Xây dựng báo cáo lớp và xuất tệp Excel OOXML thật bằng dependency sẵn có.
 - [x] T34 · gemini · Xây dựng lịch tuần và dashboard có giới hạn dữ liệu cho ba vai trò R09–R10.
 - [x] T35 · deepseek · Viết router và OpenAPI cho báo cáo, Excel, lịch và dashboard.
-- [ ] T36 · gemini · Hoàn tất registry API và Swagger đợt hai R05–R10.
+- [ ] T36 · codex · Hoàn tất registry API và Swagger đợt hai R05–R10.
 - [x] T37 · gemini · Dựng dashboard tương tác A+ và tab thống kê lớp với bốn KPI, biểu đồ và danh sách lọc được.
 - [x] T38 · gemini · Dựng lịch tuần desktop và lịch theo ngày mobile có tương tác R09.
 - [ ] T39 · gemini · Kết nối trang chủ sinh viên và hoàn thành route, tab, chuông và điều hướng sản phẩm.

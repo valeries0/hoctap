@@ -532,7 +532,7 @@
         "backend/src/routes/index.js",
         "backend/src/docs/openapi.js"
       ],
-      "agent": "gemini"
+      "agent": "codex"
     },
     {
       "id": "T37",
