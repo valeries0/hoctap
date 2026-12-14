@@ -19,7 +19,7 @@
       "id": "T02",
       "kind": "design",
       "goal": "Thiết lập nền giao diện A+, token sáng/tối, typography, Button, form và phản hồi dùng chung, thay tiêu đề mẫu.",
-      "accept": "Token khớp DESIGN_SYSTEM, Inter tiếng Việt, lựa chọn theme được nhớ trước render, Button brand đúng tương phản, focus và reduced motion hoạt động. Export default ThemeToggle, Feedback nhận loading, error, empty, onRetry, children. Nút brand giữ tương phản chữ ít nhất 4,5:1 cả hover (không giảm opacity), icon Lucide 20px. Không dùng scale khi giảm chuyển động, focusFirstInvalid chỉ chọn trường nhập focus được, không chọn fieldset hoặc disabled.",
+      "accept": "Token khớp DESIGN_SYSTEM, Inter tiếng Việt, lựa chọn theme được nhớ trước render, Button brand đúng tương phản, focus và reduced motion hoạt động. Export default ThemeToggle, Feedback nhận loading, error, empty, onRetry, children. Nút brand giữ tương phản chữ ít nhất 4,5:1 cả hover (không giảm opacity), icon Lucide 20px. Không dùng scale khi giảm chuyển động, focusFirstInvalid chỉ chọn trường nhập focus được, không chọn fieldset hoặc disabled. Feedback dùng errMsg từ lib/api.js cho lỗi Axios để hiện lý do tiếng Việt từ API, hỗ trợ chuỗi và lỗi dự phòng.",
       "dependsOn": [],
       "files": [
         "frontend/index.html",
