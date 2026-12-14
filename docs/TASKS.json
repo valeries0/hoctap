@@ -686,13 +686,13 @@
       "files": [
         "backend/tests/seed.test.js"
       ],
-      "agent": "deepseek"
+      "agent": "codex"
     },
     {
       "id": "T47",
       "kind": "routine",
       "goal": "Thay README mẫu bằng hướng dẫn cài đặt, chạy, kiểm thử và demo hoctap.",
-      "accept": "Ghi đúng Node, npm ci, Compose, Prisma generate/validate/migrate deploy, biến môi trường không kèm bí mật, seed trực tiếp, tài khoản demo theo mã, server, Swagger, test riêng webkit_test kế thừa cho Playwright, build, Chromium, E2E, thứ tự demo ba luồng và cách kiểm quyền. Không tuyên bố kết quả test chưa chạy, không yêu cầu reset hoặc sửa package.",
+      "accept": "Ghi đúng Node, npm ci, Compose, Prisma generate/validate/migrate deploy, biến môi trường không kèm bí mật, seed trực tiếp, tài khoản demo theo mã, server, Swagger, test riêng webkit_test kế thừa cho Playwright, build, Chromium, E2E, thứ tự demo ba luồng và cách kiểm quyền. Không tuyên bố kết quả test chưa chạy, không yêu cầu reset hoặc sửa package. Nếu dùng backend/.env.demo chỉ lưu local, chạy node --env-file=.env.demo prisma/seed.js tại backend, không in mật khẩu.",
       "dependsOn": [
         "T14",
         "T15",
