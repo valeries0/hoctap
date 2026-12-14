@@ -1,0 +1,44 @@
+# PostgreSQL 16 et Prisma 6 — dữ liệu hoctap
+
+## Quy ước và migration
+
+Dùng schema hiện có với provider postgresql và prisma-client-js. Tạo migration đầu `backend/prisma/migrations/20261214000100_init_hoctap/migration.sql`, `backend/prisma/migrations/migration_lock.toml` provider postgresql. Không reset, không DROP dữ liệu cũ. Tên bảng và cột giữ đúng tên Prisma dưới đây để khóa SQL tham số hóa. ID tất cả model là `String @id @default(uuid()) @db.Uuid`, FK cùng kiểu. Instant là `DateTime @db.Timestamptz(3)`, createdAt mặc định now(), updatedAt là @updatedAt. Ngày thuần dùng `DateTime @db.Date`. Chuỗi mặc định Text, giới hạn qua Zod và CHECK trọng yếu. `?` là nullable. Mỗi model có id và createdAt, trừ khi ghi khác. Định nghĩa đầy đủ hai phía relation Prisma, đặt tên relation phân biệt vai trò. FK mặc định ON DELETE RESTRICT, ON UPDATE CASCADE. Không có xóa cứng tài khoản, lớp hoặc đăng ký qua API.
+
+## Enum
+
+- `Role` gồm STUDENT, TEACHER, ADMIN.
+- `AttendanceStatus` gồm PRESENT, ABSENT, EXCUSED. Không có row nghĩa là chưa ghi nhận.
+
+## Model và chỉ mục
+
+| Model | Trường ngoài id, createdAt | Khóa và index |
+|---|---|---|
+| User | code String, email String, fullName String, phone String?, passwordHash String, role Role default STUDENT, locked Boolean default false, updatedAt | unique code, unique email, index(role,locked) |
+| Session | userId → User, expiresAt, revokedAt? | index(userId,revokedAt), index(expiresAt) |
+| CourseClass | code String, name String, semester String, academicYear String, startsOn Date, endsOn Date, capacity Int, isOpen Boolean default false, teacherId → User, gradeVersion Int default 0, publishedVersion Int?, publishedAt?, updatedAt | unique code, index(teacherId,academicYear,semester), index(academicYear,semester,isOpen) |
+| ScheduleSlot | classId → CourseClass, weekday Int, startMinute Int, endMinute Int | unique(classId,weekday,startMinute,endMinute), index(weekday,startMinute,endMinute) |
+| Enrollment | classId → CourseClass, studentId → User, joinedAt default now(), withdrawnAt?, updatedAt | unique(classId,studentId), index(studentId,withdrawnAt), index(classId,withdrawnAt) |
+| ClassSession | classId → CourseClass, date Date, version Int default 0, updatedAt | unique(classId,date), unique(id,classId) |
+| Attendance | classId UUID, sessionId UUID, enrollmentId UUID, status AttendanceStatus, updatedAt | unique(sessionId,enrollmentId), index(enrollmentId,classId), FK(sessionId,classId) → ClassSession(id,classId), FK(enrollmentId,classId) → Enrollment(id,classId) |
+| GradeComponent | classId → CourseClass, name String, weight Decimal(5,2), position Int, updatedAt | unique(id,classId), index(classId,position) |
+| Score | classId UUID, enrollmentId UUID, componentId UUID, value Decimal(4,2), updatedAt | unique(enrollmentId,componentId), index(componentId,classId), FK(enrollmentId,classId) → Enrollment(id,classId), FK(componentId,classId) → GradeComponent(id,classId) |
+| Publication | classId → CourseClass, version Int, publisherId → User | unique(classId,version), unique(id,classId), index(publisherId) |
+| PublicationResult | classId UUID, publicationId UUID, enrollmentId UUID, details Json @db.JsonB, finalScore Decimal(3,1)?, passed Boolean? | unique(publicationId,enrollmentId), index(enrollmentId,createdAt), FK(publicationId,classId) → Publication(id,classId), FK(enrollmentId,classId) → Enrollment(id,classId) |
+| Notification | userId → User, resultId → PublicationResult, readAt? | unique(resultId), index(userId,readAt,createdAt) |
+
+Bổ sung `@@unique([id,classId])` cho Enrollment để hỗ trợ các FK kép. Attendance, Score, PublicationResult dùng một cột classId chung cho hai quan hệ để DB cấm ghép nhầm lớp. Nếu Prisma không biểu diễn được hai FK chia sẻ cột, giữ quan hệ theo ID trong Prisma và thêm cặp FK kép tương ứng trong migration SQL, ghi rõ trong chú thích schema và bảo đảm migration chạy được. Không dùng bảng tên Session cho buổi học.
+
+## CHECK và bất biến
+
+- User.code và CourseClass.code chuẩn hóa uppercase, User.email lowercase, tất cả trim. Giới hạn mã tài khoản 3–32, mã lớp 1–32, email tối đa 254. CHECK mã/email khớp dạng chuẩn hóa. Không lưu password thô hoặc JWT. Session.expiresAt > createdAt.
+- CourseClass.capacity BETWEEN 1 AND 10000, startsOn <= endsOn, gradeVersion >= 0. publishedVersion và publishedAt đồng thời null hoặc cùng có giá trị, publishedVersion trong [0,gradeVersion]. ScheduleSlot.weekday BETWEEN 1 AND 7, 0 <= startMinute < endMinute <= 1440. Không cho hai ca trong cùng lớp chồng giờ. Service kiểm lớp có ít nhất một ca và ca xuất hiện trong khoảng ngày trước khi tạo cùng transaction.
+- Enrollment.withdrawnAt null nghĩa là active. joinedAt là thời điểm kích hoạt gần nhất, createdAt giữ lần đầu. CHECK withdrawnAt null hoặc >= joinedAt. Không lưu sĩ số. Dùng count có điều kiện dưới khóa CourseClass. Sự bảo lưu dựa trên cùng Enrollment.id, không tạo row mới khi đăng ký lại.
+- ClassSession.version >= 0. GradeComponent.weight > 0 và <= 100, position >= 0, Score.value từ 0 đến 10. Không có Score nghĩa là chưa có điểm. Không xóa GradeComponent có Score. Service kiểm tổng trọng số bằng 100, tên duy nhất không phân biệt hoa thường và thứ tự theo mảng trong một transaction. Không dùng unique position tức thời gây lỗi khi đổi thứ tự. Các ràng buộc nhiều dòng được bảo vệ bởi khóa lớp và service duy nhất.
+- Publication.version >= 0. PublicationResult.details là mảng JSON bất biến `[{componentId,name,weight,value}]` với value number hoặc null. CHECK jsonb_typeof(details) = 'array'. finalScore và passed cùng null hoặc finalScore trong [0,10] và passed đúng bằng finalScore >= 5.0. Bản công bố không phụ thuộc GradeComponent hiện hành. Tra cứu theo Enrollment và Publication.version giảm dần. Không sửa hoặc xóa snapshot khi thay cấu hình, rút hoặc phân công lại.
+- Notification có một người nhận xác định qua Enrollment.studentId của result. Service tự lấy userId, không nhận từ client. Chỉ cập nhật readAt. Bản PublicationResult chưa có Notification là nguồn retry sau commit. Không lưu điểm trong nội dung thông báo.
+
+## Bảo mật, thời gian và dữ liệu mẫu
+
+Mọi ID duy nhất vẫn phải qua kiểm quyền theo bản ghi. Bất kỳ select public nào dùng danh sách trường rõ ràng. Email, điện thoại, hash và session không có trong danh sách lớp hoặc báo cáo. Ngày thuần chuyển qua UTC midnight để Prisma không làm lệch ngày. Mốc hiển thị và tính thứ dùng Asia/Ho_Chi_Minh. SQL và Prisma phải cùng tên enum, type, unique, index và FK. Kiểm `prisma validate`, `prisma generate`, `prisma migrate deploy` trên schema test riêng trước HTTP test. Không sửa migration đã áp dụng.
+
+Seed idempotent theo mã/email có tiền tố demo riêng, chỉ tạo dữ liệu mẫu chưa có, từ chối đụng tài khoản ngoài namespace. Mật khẩu lấy từ `DEMO_PASSWORD` khi chạy thủ công, băm bằng bcryptjs. Có ít nhất một admin, hai giảng viên, nhiều sinh viên, nhiều kỳ và trạng thái mở, đóng, đầy, trùng giờ, rút, đã công bố, sửa sau công bố, thiếu điểm, đủ điểm và điểm sát 5,0. Lịch có lớp bao phủ tuần demo. Không seed tự động trong server. Test dùng namespace riêng, xóa đúng Notification → PublicationResult → Publication → Score → Attendance → GradeComponent → ClassSession → Enrollment → ScheduleSlot → CourseClass → Session → User của fixture.

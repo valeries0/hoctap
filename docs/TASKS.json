@@ -1,0 +1,716 @@
+{
+  "mode": "live",
+  "concept": "A",
+  "tasks": [
+    {
+      "id": "T01",
+      "kind": "core",
+      "goal": "Tạo schema Prisma đầy đủ và migration PostgreSQL đầu tiên theo DATABASE, bao gồm enum, khóa kép chống ghép sai lớp, CHECK và index.",
+      "accept": "Prisma validate và generate hợp lệ, migrate deploy trên schema trống riêng tạo đúng bảng và ràng buộc. Không reset hoặc thay cấu hình. Model, tên cột và kiểu khớp các service.",
+      "dependsOn": [],
+      "files": [
+        "backend/prisma/schema.prisma",
+        "backend/prisma/migrations/20261214000100_init_hoctap/migration.sql",
+        "backend/prisma/migrations/migration_lock.toml"
+      ],
+      "agent": "codex"
+    },
+    {
+      "id": "T02",
+      "kind": "design",
+      "goal": "Thiết lập nền giao diện A+, token sáng/tối, typography, Button, form và phản hồi dùng chung, thay tiêu đề mẫu.",
+      "accept": "Token khớp DESIGN_SYSTEM, Inter tiếng Việt, lựa chọn theme được nhớ trước render, Button brand đúng tương phản, focus và reduced motion hoạt động. Export default ThemeToggle, Feedback nhận loading, error, empty, onRetry, children.",
+      "dependsOn": [],
+      "files": [
+        "frontend/index.html",
+        "frontend/src/styles/index.css",
+        "frontend/src/components/ui/Button.jsx",
+        "frontend/src/components/ui/ThemeToggle.jsx",
+        "frontend/src/components/ui/Feedback.jsx"
+      ],
+      "agent": "gemini"
+    },
+    {
+      "id": "T03",
+      "kind": "core",
+      "goal": "Xây dựng khóa transaction, xác thực Bearer JWT, kiểm phiên và ma trận quyền theo vai trò và bản ghi.",
+      "accept": "Đúng export KIEN_TRUC, truy vấn khóa SQL tham số hóa, có retry hữu hạn, kiểm lại phiên và quyền trong transaction, chặn lớp ngoài phạm vi và enrollment bảo lưu. Lỗi 401/403/404/409 nhất quán.",
+      "dependsOn": [
+        "T01"
+      ],
+      "files": [
+        "backend/src/services/locking.js",
+        "backend/src/services/permissions.js",
+        "backend/src/middlewares/auth.js"
+      ],
+      "agent": "codex"
+    },
+    {
+      "id": "T04",
+      "kind": "core",
+      "goal": "Thực hiện R01 trong service tài khoản, bcryptjs, cấp JWT và Session, tự đăng ký STUDENT, đọc/sửa hồ sơ, đổi mật khẩu và thu hồi phiên.",
+      "accept": "Export register(input), login(input), logout(actor), getMe(actor), updateMe(actor,input), changePassword(actor,input). Chuẩn hóa mã/email, không trả hash, ánh xạ unique, kiểm tài khoản khóa và thu hồi đúng phiên theo API.",
+      "dependsOn": [
+        "T03"
+      ],
+      "files": [
+        "backend/src/services/auth.js"
+      ],
+      "agent": "codex"
+    },
+    {
+      "id": "T05",
+      "kind": "routine",
+      "goal": "Viết schema Zod dùng chung cho tài khoản và route R01 qua parse, asyncHandler và service auth.",
+      "accept": "Router khai báo /auth/register, /auth/login, /auth/logout, /me và /me/password đúng method, status và DTO. Từ chối role tự đăng ký, mật khẩu vượt 72 byte, PATCH trống hoặc khóa thừa. Export schema dùng lại cho admin.",
+      "dependsOn": [
+        "T04"
+      ],
+      "files": [
+        "backend/src/routes/auth.js",
+        "backend/src/schemas/users.js"
+      ],
+      "agent": "codex"
+    },
+    {
+      "id": "T06",
+      "kind": "core",
+      "goal": "Thực hiện quy tắc lịch lặp, lớp học phần, phạm vi danh mục, mở/đóng và danh sách sinh viên R03.",
+      "accept": "Export overlaps và hàm dựng ca theo tuần trong schedule.js. classes.js export listClasses(actor,query), createClass(actor,input), getClass(actor,id), setRegistration(actor,id,isOpen), listStudents(actor,id), classDto(tx,actor,record). Lớp tạo đóng, ca hợp lệ, DTO theo vai trò có conflict, terms và count active. Khóa lớp khi đổi trạng thái.",
+      "dependsOn": [
+        "T03"
+      ],
+      "files": [
+        "backend/src/services/schedule.js",
+        "backend/src/services/classes.js"
+      ],
+      "agent": "codex"
+    },
+    {
+      "id": "T07",
+      "kind": "core",
+      "goal": "Cài đặt đăng ký, rút và khôi phục R04 an toàn khi tranh chấp.",
+      "accept": "Export enroll(actor,id), withdraw(actor,id). Khóa User rồi CourseClass, kiểm đúng thứ tự lỗi, chống hai chỗ cuối và đăng ký đồng thời hai lớp trùng giờ, count active chính xác, giữ Enrollment.id và lịch sử, tăng gradeVersion khi thành viên đổi.",
+      "dependsOn": [
+        "T06"
+      ],
+      "files": [
+        "backend/src/services/enrollments.js"
+      ],
+      "agent": "codex"
+    },
+    {
+      "id": "T08",
+      "kind": "routine",
+      "goal": "Khai báo Zod và router lớp, tìm kiếm, danh sách, mở/đóng và đăng ký/rút R03–R04.",
+      "accept": "Đúng method, path, status, query boolean nghiêm ngặt, dates và Slot theo API. Dùng authenticate, allow, parse và service. Không lấy actor từ request body. Export schema UUID, termQuery và version cho route sau.",
+      "dependsOn": [
+        "T07"
+      ],
+      "files": [
+        "backend/src/routes/classes.js",
+        "backend/src/schemas/classes.js"
+      ],
+      "agent": "deepseek"
+    },
+    {
+      "id": "T09",
+      "kind": "core",
+      "goal": "Thực hiện quản trị R02, đổi quyền, khóa/mở, cấp tài khoản và phân công giảng viên có kiểm tra ràng buộc.",
+      "accept": "Export listUsers(actor,query), createUser(actor,input), updateUser(actor,id,input), assignTeacher(actor,id,teacherId). Chặn tự khóa/hạ quyền, vai trò còn dữ liệu, teacher không hợp lệ. Khóa đúng thứ tự, thu hồi phiên và đổi phạm vi lớp ngay, DTO giới hạn.",
+      "dependsOn": [
+        "T04",
+        "T06"
+      ],
+      "files": [
+        "backend/src/services/admin.js"
+      ],
+      "agent": "codex"
+    },
+    {
+      "id": "T10",
+      "kind": "routine",
+      "goal": "Viết router quản trị R02 với Zod và schema tài khoản dùng chung.",
+      "accept": "Chỉ ADMIN, đúng bốn thao tác API quản trị, PATCH không default, tạo chỉ TEACHER/ADMIN, không trả bí mật hoặc đăng nhập tự động người được tạo.",
+      "dependsOn": [
+        "T05",
+        "T09"
+      ],
+      "files": [
+        "backend/src/routes/admin.js"
+      ],
+      "agent": "deepseek"
+    },
+    {
+      "id": "T11",
+      "kind": "core",
+      "goal": "Tích hợp đợt đầu R01–R04 vào Express bằng registry tường minh, giữ health, Swagger và middleware lỗi.",
+      "accept": "app.js mount routes/index.js dưới /api với auth, admin và classes trước notFound. Không require module chưa tạo. Ctx khởi động không listen cố định, endpoint hiện có không bị đổi.",
+      "dependsOn": [
+        "T05",
+        "T08",
+        "T10"
+      ],
+      "files": [
+        "backend/src/app.js",
+        "backend/src/routes/index.js"
+      ],
+      "agent": "codex"
+    },
+    {
+      "id": "T12",
+      "kind": "routine",
+      "goal": "Cập nhật OpenAPI đợt đầu cho tài khoản, quản trị, lớp, đăng ký và health.",
+      "accept": "Swagger 3.0.3 có Bearer, DTO, request, nullable, status và mã lỗi R01–R04. Tách paths và schemas dùng chung để mở rộng đợt hai.",
+      "dependsOn": [
+        "T11"
+      ],
+      "files": [
+        "backend/src/docs/openapi.js",
+        "backend/src/docs/accounts.js",
+        "backend/src/docs/classes.js"
+      ],
+      "agent": "deepseek"
+    },
+    {
+      "id": "T13",
+      "kind": "routine",
+      "goal": "Xây dựng fixture kiểm thử dùng chung cho HTTP và Playwright với Ctx và Prisma test riêng.",
+      "accept": "Giữ Ctx.start(t), request hiện có. Export createFixture() trả namespace, tài khoản ba vai trò, hàm tạo lớp, login, request có Bearer và cleanup theo ID. Từ chối ghi nếu schema không phải webkit_test. Không reset, không hardcode bí mật, chạy song song không đụng dữ liệu.",
+      "dependsOn": [
+        "T01"
+      ],
+      "files": [
+        "backend/tests/helpers.js",
+        "backend/tests/fixtures.js"
+      ],
+      "agent": "deepseek"
+    },
+    {
+      "id": "T14",
+      "kind": "routine",
+      "goal": "Thay kiểm thử backend mẫu bằng kiểm thử sản phẩm R01–R02 và giữ hồi quy health/404.",
+      "accept": "node:test, strict assert, Ctx và fixture riêng kiểm register không nâng quyền, login email/mã, trùng, PATCH không ghi đè, đổi mật khẩu, logout, khóa, đổi role, tự bảo vệ, phân công lại và API sai quyền. health.test.js không còn là bộ test mẫu đơn thuần.",
+      "dependsOn": [
+        "T11",
+        "T13"
+      ],
+      "files": [
+        "backend/tests/health.test.js",
+        "backend/tests/auth.test.js",
+        "backend/tests/admin.test.js"
+      ],
+      "agent": "deepseek"
+    },
+    {
+      "id": "T15",
+      "kind": "routine",
+      "goal": "Kiểm thử HTTP R03–R04, tập trung cạnh tranh và lịch học.",
+      "accept": "Ctx kiểm lọc, DTO, lớp đóng, mã trùng, slot sai, lịch giáp giờ, khoảng ngày không giao, đăng ký trùng, rút và phục hồi ID. Promise.all tranh chỗ cuối và hai lớp trùng giờ cho đúng một thành công, kiểm count, roster, status và code.",
+      "dependsOn": [
+        "T11",
+        "T13"
+      ],
+      "files": [
+        "backend/tests/classes.test.js",
+        "backend/tests/enrollment.test.js"
+      ],
+      "agent": "deepseek"
+    },
+    {
+      "id": "T16",
+      "kind": "core",
+      "goal": "Thiết lập phiên frontend, Axios Bearer, AuthProvider và cô lập cache theo người dùng.",
+      "accept": "Giữ API get/errMsg và queryClient, export đúng KIEN_TRUC. Khôi phục qua /me, xử lý 401 đúng sid hiện tại, clear query và mutation khi đổi phiên, không hiện dữ liệu cũ hoặc giữ mật khẩu. Logout thực sự gọi API.",
+      "dependsOn": [],
+      "files": [
+        "frontend/src/lib/api.js",
+        "frontend/src/lib/query.js",
+        "frontend/src/auth/AuthProvider.jsx"
+      ],
+      "agent": "codex"
+    },
+    {
+      "id": "T17",
+      "kind": "design",
+      "goal": "Thiết kế AppShell A+ responsive và thẻ lớp có điều kiện đăng ký.",
+      "accept": "AppShell nhận children và tùy chọn bell, dùng useAuth, ThemeToggle, NavLink, tìm kiếm theo vai trò, sidebar thu gọn, drawer và bottom bar phù hợp. ClassCard đúng props KIEN_TRUC, hiển thị lịch, trạng thái, progress, lý do bị chặn và CTA. Không dùng dữ liệu giả, không phụ thuộc trang chưa có.",
+      "dependsOn": [
+        "T02",
+        "T16"
+      ],
+      "files": [
+        "frontend/src/components/AppShell.jsx",
+        "frontend/src/components/ClassCard.jsx"
+      ],
+      "agent": "gemini"
+    },
+    {
+      "id": "T18",
+      "kind": "routine",
+      "goal": "Làm form đăng nhập, đăng ký sinh viên, hồ sơ và đổi mật khẩu theo mẫu A+.",
+      "accept": "AuthPage nhận mode login hoặc register, ProfilePage dùng useAuth. Form có label, kiểm dữ liệu, lỗi tiếng Việt, chặn gửi kép, auto login sau đăng ký, đổi mật khẩu về đăng nhập, PATCH chỉ gửi trường đổi.",
+      "dependsOn": [
+        "T02",
+        "T16"
+      ],
+      "files": [
+        "frontend/src/pages/AuthPage.jsx",
+        "frontend/src/pages/ProfilePage.jsx"
+      ],
+      "agent": "deepseek"
+    },
+    {
+      "id": "T19",
+      "kind": "routine",
+      "goal": "Kết nối danh mục, lớp của tôi, lớp giảng dạy và form tạo lớp với API R03–R04.",
+      "accept": "ClassesPage nhận mode search, mine hoặc teaching. Tìm theo URL q, học kỳ, năm và trạng thái. Dùng ClassCard, kiểm lịch và capacity trước gửi, form nhiều ca. Đăng ký/rút xác nhận, hiển thị lỗi cạnh thẻ, làm mới class, roster, dashboard, timetable và kết quả.",
+      "dependsOn": [
+        "T17",
+        "T08"
+      ],
+      "files": [
+        "frontend/src/pages/ClassesPage.jsx",
+        "frontend/src/components/ClassForm.jsx",
+        "frontend/src/lib/classes.js"
+      ],
+      "agent": "deepseek"
+    },
+    {
+      "id": "T20",
+      "kind": "routine",
+      "goal": "Dựng chi tiết lớp đợt đầu, tab thông tin và danh sách sinh viên, mở/đóng đăng ký.",
+      "accept": "ClassPage lấy classId, role và tab URL, dùng dữ liệu thật. T có thể đổi trạng thái và xem roster active/bảo lưu, S active xem lịch và rút đúng điều kiện. Khi bị từ chối có đường quay lại, chưa hiển thị tab chưa triển khai.",
+      "dependsOn": [
+        "T19"
+      ],
+      "files": [
+        "frontend/src/pages/ClassPage.jsx",
+        "frontend/src/components/Roster.jsx"
+      ],
+      "agent": "deepseek"
+    },
+    {
+      "id": "T21",
+      "kind": "routine",
+      "goal": "Làm trang admin quản lý tài khoản và phân công lớp bằng form, bảng và dialog theo A+.",
+      "accept": "UsersPage lọc q, role, locked, tạo, đổi quyền, khóa/mở. AssignmentsPage tìm và lọc lớp, chọn TEACHER chưa khóa, phân công và refetch. Hiện rõ SELF_PROTECTED, ROLE_IN_USE, INVALID_TEACHER. Hỗ trợ URL bộ lọc chuyển từ dashboard.",
+      "dependsOn": [
+        "T17",
+        "T10"
+      ],
+      "files": [
+        "frontend/src/pages/UsersPage.jsx",
+        "frontend/src/pages/AssignmentsPage.jsx"
+      ],
+      "agent": "deepseek"
+    },
+    {
+      "id": "T22",
+      "kind": "core",
+      "goal": "Thay App kiểm tra kết nối bằng Router sản phẩm đợt đầu R01–R04 và guard theo phiên, vai trò.",
+      "accept": "App bọc AuthProvider trong providers hiện có, gắn AppShell và các page thật. Khách về đăng nhập, truy cập sai quyền có thông báo, trang chủ tạm dùng danh sách lớp đúng vai trò hoặc quản trị tài khoản. Không import màn chưa xây, không còn giao diện health. Demo tạo/mở → tìm/đăng ký → xem roster chạy xuyên suốt.",
+      "dependsOn": [
+        "T11",
+        "T18",
+        "T20",
+        "T21"
+      ],
+      "files": [
+        "frontend/src/App.jsx",
+        "frontend/src/auth/RequireRole.jsx"
+      ],
+      "agent": "codex"
+    },
+    {
+      "id": "T23",
+      "kind": "routine",
+      "goal": "Thay smoke Playwright mẫu bằng luồng dọc R01–R04 và kiểm tra quản trị thật.",
+      "accept": "Dùng fixture Node test riêng và cleanup finally, không endpoint test. Ba viewport đăng nhập/đăng ký, tạo mở lớp, tìm, đăng ký, tải lại thấy tên và sĩ số, rút/đăng ký lại, logout và bảo vệ URL. Admin phân công, khóa/mở và kiểm quyền cũ. Kiểm tràn trang, console, bàn phím, theme và lỗi API.",
+      "dependsOn": [
+        "T13",
+        "T22"
+      ],
+      "files": [
+        "frontend/e2e/fixtures.js",
+        "frontend/e2e/smoke.spec.js",
+        "frontend/e2e/admin.spec.js"
+      ],
+      "agent": "deepseek"
+    },
+    {
+      "id": "T24",
+      "kind": "core",
+      "goal": "Thực hiện R05 service buổi học, điểm danh theo lô và lịch sử cá nhân.",
+      "accept": "Export listSessions(actor,id), createSession(actor,id,input), readAttendance(actor,id,sessionId), saveAttendance(actor,id,sessionId,input), myAttendance(actor,id). Khóa lớp, so version, kiểm toàn bộ active, upsert khóa kép nguyên tử, chỉ ABSENT tính vắng, giữ bản ghi khi rút.",
+      "dependsOn": [
+        "T11"
+      ],
+      "files": [
+        "backend/src/services/attendance.js"
+      ],
+      "agent": "codex"
+    },
+    {
+      "id": "T25",
+      "kind": "routine",
+      "goal": "Viết router Zod và tài liệu OpenAPI module điểm danh R05.",
+      "accept": "Đủ năm endpoint, enum, version, UUID, ngày thực, validate entries không lặp, gọi service đúng quyền, mô tả response null, 404 và 409 theo API. Docs export paths và schemas theo mẫu đợt đầu.",
+      "dependsOn": [
+        "T12",
+        "T24"
+      ],
+      "files": [
+        "backend/src/routes/attendance.js",
+        "backend/src/docs/attendance.js"
+      ],
+      "agent": "deepseek"
+    },
+    {
+      "id": "T26",
+      "kind": "design",
+      "goal": "Thiết kế và kết nối panel điểm danh hai vai trò, thao tác nhanh và quản lý thay đổi chưa lưu.",
+      "accept": "AttendancePanel nhận classId, đọc role, tạo và chọn buổi, bảng hoặc thẻ responsive, nhóm trạng thái có bàn phím, Enter lưu, Escape hủy, cảnh báo đổi buổi và xử lý STALE_VERSION. Sinh viên thấy lịch sử và bốn số đếm của mình.",
+      "dependsOn": [
+        "T22",
+        "T24"
+      ],
+      "files": [
+        "frontend/src/components/AttendancePanel.jsx",
+        "frontend/src/components/AttendanceEditor.jsx"
+      ],
+      "agent": "gemini"
+    },
+    {
+      "id": "T27",
+      "kind": "core",
+      "goal": "Xây dựng phép tính chính xác và service bảng điểm nháp R06.",
+      "accept": "gradeMath export calculate, summarize theo KIEN_TRUC, phân biệt null/0, half-up 4,95 thành 5,0. grades export readGradebook(tx,actor,classId), getGrades(actor,id), setComponents(actor,id,input), saveScores(actor,id,input). Khóa lớp, so version, kiểm tổng 100, giữ ID và điểm, bảo vệ lịch sử, ghi lô nguyên tử.",
+      "dependsOn": [
+        "T11"
+      ],
+      "files": [
+        "backend/src/services/gradeMath.js",
+        "backend/src/services/grades.js"
+      ],
+      "agent": "codex"
+    },
+    {
+      "id": "T28",
+      "kind": "core",
+      "goal": "Thực hiện công bố bất biến, đọc kết quả riêng và thông báo sau commit R07.",
+      "accept": "Export publish(actor,id,input), getResults(actor,id) và ensureNotifications(publicationId), listNotifications(actor), markRead(actor,id). Snapshot đúng active kể cả thiếu điểm. Gửi lặp không nhân đôi, retry bù thông báo theo resultId, đọc bản gần nhất của Enrollment, không lộ nháp sau sửa hoặc mất quyền.",
+      "dependsOn": [
+        "T27"
+      ],
+      "files": [
+        "backend/src/services/publications.js",
+        "backend/src/services/notifications.js"
+      ],
+      "agent": "codex"
+    },
+    {
+      "id": "T29",
+      "kind": "routine",
+      "goal": "Viết router Zod và OpenAPI cho cấu hình, điểm, công bố, kết quả và thông báo.",
+      "accept": "Đủ endpoint R06–R07, kiểm mảng và cặp trùng, số hữu hạn hai chữ số, null hợp lệ, WEIGHT_TOTAL, version, status 201/200 đúng công bố, enum và nullable theo API. Export docs theo mẫu.",
+      "dependsOn": [
+        "T12",
+        "T28"
+      ],
+      "files": [
+        "backend/src/routes/grades.js",
+        "backend/src/routes/notifications.js",
+        "backend/src/docs/grades.js"
+      ],
+      "agent": "deepseek"
+    },
+    {
+      "id": "T30",
+      "kind": "design",
+      "goal": "Thiết kế bảng điểm giảng viên A+ kết nối R06–R08, nhập nhanh và phản hồi trạng thái.",
+      "accept": "GradebookPanel nhận classId. Bảng desktop, thẻ mobile, di chuyển ô bằng bàn phím, Enter lưu, Escape hủy, giữ số 0, xử lý dấu phẩy thập phân. Thanh thay đổi chưa lưu, nháp chờ công bố lại, chặn công bố khi bẩn, xử lý version cũ, gọi xuất Excel đúng blob và hiển thị lỗi JSON.",
+      "dependsOn": [
+        "T22",
+        "T27"
+      ],
+      "files": [
+        "frontend/src/components/GradebookPanel.jsx",
+        "frontend/src/components/ScoreEditor.jsx"
+      ],
+      "agent": "gemini"
+    },
+    {
+      "id": "T31",
+      "kind": "routine",
+      "goal": "Làm form cấu hình trọng số và gắn vào bảng điểm.",
+      "accept": "ComponentForm nhận gradebook và classId, thêm/sửa/xóa thành phần giữ ID, hiển thị lệch tổng tức thời, chỉ gửi khi đúng 100%, không xóa điểm đang có. Nối vào GradebookPanel và refetch đúng phiên bản.",
+      "dependsOn": [
+        "T30"
+      ],
+      "files": [
+        "frontend/src/components/ComponentForm.jsx",
+        "frontend/src/components/GradebookPanel.jsx"
+      ],
+      "agent": "deepseek"
+    },
+    {
+      "id": "T32",
+      "kind": "routine",
+      "goal": "Kết nối kết quả sinh viên, chuông và trang thông báo R07.",
+      "accept": "ResultsPanel nhận classId chỉ gọi results, phân biệt chưa công bố, thiếu điểm và chưa đạt. NotificationBell và NotificationsPage dùng cùng query, đếm chưa đọc, refresh 30 giây, đánh dấu đọc idempotent, canOpen mới dẫn tới tab results. Không hiển thị nháp.",
+      "dependsOn": [
+        "T22",
+        "T29"
+      ],
+      "files": [
+        "frontend/src/components/ResultsPanel.jsx",
+        "frontend/src/components/NotificationBell.jsx",
+        "frontend/src/pages/NotificationsPage.jsx"
+      ],
+      "agent": "deepseek"
+    },
+    {
+      "id": "T33",
+      "kind": "core",
+      "goal": "Xây dựng báo cáo lớp và xuất tệp Excel OOXML thật bằng dependency sẵn có.",
+      "accept": "reports.js export getStats(actor,id), exportGrades(actor,id) trả Buffer. Đọc nhất quán và kiểm giáo viên phụ trách, dùng chung gradeMath, chỉ active. xlsx.js tạo ZIP hợp lệ với CRC32, workbook, relationships, worksheet, inlineStr XML escape, số đúng kiểu, không công thức từ chuỗi người dùng, nhãn trạng thái và tiếng Việt.",
+      "dependsOn": [
+        "T27",
+        "T24"
+      ],
+      "files": [
+        "backend/src/services/reports.js",
+        "backend/src/utils/xlsx.js"
+      ],
+      "agent": "codex"
+    },
+    {
+      "id": "T34",
+      "kind": "core",
+      "goal": "Xây dựng lịch tuần và dashboard có giới hạn dữ liệu cho ba vai trò R09–R10.",
+      "accept": "Export getTimetable(actor,query), getDashboard(actor,query). Tính ngày Việt Nam, tuần thứ hai, ca lặp trong khoảng, terms đúng phạm vi. Sinh viên chỉ active, giảng viên tổng hợp lượt học từ lớp phụ trách, admin chỉ số toàn hệ thống và lọc lớp theo kỳ, không rò điểm cá nhân. Dùng chung schedule và gradeMath.",
+      "dependsOn": [
+        "T33",
+        "T28"
+      ],
+      "files": [
+        "backend/src/services/timetable.js",
+        "backend/src/services/dashboard.js"
+      ],
+      "agent": "codex"
+    },
+    {
+      "id": "T35",
+      "kind": "routine",
+      "goal": "Viết router và OpenAPI cho báo cáo, Excel, lịch và dashboard.",
+      "accept": "GET stats, grades.xlsx, timetable, dashboard theo API. Kiểm termQuery, thứ hai, role, trả đúng MIME, filename, no-store và JSON lỗi. Swagger mô tả union dashboard và binary.",
+      "dependsOn": [
+        "T12",
+        "T34"
+      ],
+      "files": [
+        "backend/src/routes/reports.js",
+        "backend/src/routes/overview.js",
+        "backend/src/docs/reports.js"
+      ],
+      "agent": "deepseek"
+    },
+    {
+      "id": "T36",
+      "kind": "core",
+      "goal": "Hoàn tất registry API và Swagger đợt hai R05–R10.",
+      "accept": "Mount attendance, grades, notifications, reports, overview đúng một lần. Merge paths và schemas không mất method dùng chung, giữ health và Swagger. Tất cả route khớp API_CONTRACT và không có module thiếu.",
+      "dependsOn": [
+        "T11",
+        "T12",
+        "T25",
+        "T29",
+        "T35"
+      ],
+      "files": [
+        "backend/src/routes/index.js",
+        "backend/src/docs/openapi.js"
+      ],
+      "agent": "codex"
+    },
+    {
+      "id": "T37",
+      "kind": "design",
+      "goal": "Dựng dashboard tương tác A+ và tab thống kê lớp với bốn KPI, biểu đồ và danh sách lọc được.",
+      "accept": "Dashboard nhận role TEACHER hoặc ADMIN, StatsPanel nhận classId. Dùng dữ liệu dashboard/stats thật, lọc học kỳ, biểu đồ CSS/SVG có nút bàn phím và bảng tương đương, chọn/xóa nhóm lọc danh sách phù hợp, không chia 0, không lộ học viên cho admin. Hai theme và ba viewport.",
+      "dependsOn": [
+        "T22",
+        "T34"
+      ],
+      "files": [
+        "frontend/src/components/Dashboard.jsx",
+        "frontend/src/components/StatsPanel.jsx",
+        "frontend/src/components/AcademicCharts.jsx"
+      ],
+      "agent": "gemini"
+    },
+    {
+      "id": "T38",
+      "kind": "design",
+      "goal": "Dựng lịch tuần desktop và lịch theo ngày mobile có tương tác R09.",
+      "accept": "TimetablePage dùng GET timetable, lọc kỳ/năm, hôm nay, tuần trước/sau, T2–CN và thẻ ca, chuyển xem tuần mobile, hỗ trợ ca giao nhau khi giảng viên có nhiều lớp, không tràn trang, có trạng thái rỗng và đường mở lớp.",
+      "dependsOn": [
+        "T22",
+        "T34"
+      ],
+      "files": [
+        "frontend/src/pages/TimetablePage.jsx"
+      ],
+      "agent": "gemini"
+    },
+    {
+      "id": "T39",
+      "kind": "routine",
+      "goal": "Kết nối trang chủ sinh viên và hoàn thành route, tab, chuông và điều hướng sản phẩm.",
+      "accept": "StudentHome hiển thị lớp active, lịch hôm nay, số vắng, thông báo. App gắn Dashboard, NotificationsPage, TimetablePage và NotificationBell theo sitemap. ClassPage thêm AttendancePanel, GradebookPanel, ResultsPanel, StatsPanel theo role và query tab. Tất cả liên kết A+ hoạt động, không còn trang tạm hoặc mock.",
+      "dependsOn": [
+        "T22",
+        "T26",
+        "T31",
+        "T32",
+        "T36",
+        "T37",
+        "T38"
+      ],
+      "files": [
+        "frontend/src/App.jsx",
+        "frontend/src/pages/ClassPage.jsx",
+        "frontend/src/pages/StudentHome.jsx"
+      ],
+      "agent": "deepseek"
+    },
+    {
+      "id": "T40",
+      "kind": "routine",
+      "goal": "Viết kiểm thử HTTP chuyên cần R05.",
+      "accept": "Ctx kiểm ngày trùng, sai lớp, sai người, sửa đúng một ô, lô lỗi rollback, hai lần lưu cùng version, vắng khác có phép, null chưa ghi, rút rồi đăng ký lại giữ lịch sử. Assert code và quyền riêng tư.",
+      "dependsOn": [
+        "T13",
+        "T36"
+      ],
+      "files": [
+        "backend/tests/attendance.test.js"
+      ],
+      "agent": "deepseek"
+    },
+    {
+      "id": "T41",
+      "kind": "routine",
+      "goal": "Kiểm thử bảng điểm, snapshot và thông báo R06–R07.",
+      "accept": "Ctx kiểm tổng 99,99/100/100,01, 0/10/null/ngoài miền, 4,95 làm tròn đạt, thiếu điểm, cấu hình có điểm, version stale và lô rollback. Kiểm công bố đồng thời/idempotent, không thấy nháp, công bố lại, bảo lưu qua lần công bố vắng mặt, thông báo riêng không trùng và read idempotent.",
+      "dependsOn": [
+        "T13",
+        "T36"
+      ],
+      "files": [
+        "backend/tests/grades.test.js",
+        "backend/tests/publication.test.js"
+      ],
+      "agent": "deepseek"
+    },
+    {
+      "id": "T42",
+      "kind": "routine",
+      "goal": "Kiểm thử thống kê, Excel, lịch và dashboard R08–R10.",
+      "accept": "Ctx kiểm không có tổng kết, mẫu số đúng, histogram, active, phân công lại, phạm vi từng role, tuần giáp tháng/năm, biên ca, lọc kỳ. Kiểm MIME và nội dung ZIP OOXML bằng Node built-in, XML escape, điểm số 0 và không chứa công thức do tên người dùng.",
+      "dependsOn": [
+        "T13",
+        "T36"
+      ],
+      "files": [
+        "backend/tests/reports.test.js",
+        "backend/tests/dashboard.test.js"
+      ],
+      "agent": "deepseek"
+    },
+    {
+      "id": "T43",
+      "kind": "routine",
+      "goal": "Bổ sung Playwright cho điểm danh và bảng điểm xuyên hai vai trò.",
+      "accept": "Dùng fixture chung và API thật. Tạo/sửa buổi, xem lịch sử, cấu hình, nhập nhanh, thiếu điểm, công bố, sửa chưa công bố, công bố lại, chuông đã đọc, thống kê và download .xlsx. Kiểm Enter, Escape, trạng thái bẩn, sai quyền, tải lại và ba viewport.",
+      "dependsOn": [
+        "T23",
+        "T39"
+      ],
+      "files": [
+        "frontend/e2e/attendance.spec.js",
+        "frontend/e2e/grades.spec.js"
+      ],
+      "agent": "deepseek"
+    },
+    {
+      "id": "T44",
+      "kind": "routine",
+      "goal": "Bổ sung Playwright lịch, dashboard, theme và hồi quy khả năng truy cập R09–R11.",
+      "accept": "Kiểm cả ba vai trò, chuyển tuần/kỳ, biểu đồ lọc và xóa lọc, hai theme qua reload, 375/768/1280, Tab, focus, reduced motion, không cuộn ngang toàn trang, lỗi mạng và phục hồi, không còn dữ liệu riêng khi đổi người. Dọn fixture sau test.",
+      "dependsOn": [
+        "T23",
+        "T39"
+      ],
+      "files": [
+        "frontend/e2e/dashboard.spec.js"
+      ],
+      "agent": "deepseek"
+    },
+    {
+      "id": "T45",
+      "kind": "routine",
+      "goal": "Tạo seed demo phong phú, chạy lại an toàn theo R12.",
+      "accept": "Chạy bằng node prisma/seed.js, yêu cầu DEMO_PASSWORD runtime, bcryptjs, tài khoản hư cấu namespace riêng. Có ba vai trò, nhiều kỳ, lớp mở/đóng/đầy, trùng lịch, bảo lưu, chuyên cần, kết quả thiếu/đủ, bản nháp sau công bố và thông báo. Không reset, không ghi đè dữ liệu ngoài seed. Export hàm seed nhận namespace để test riêng.",
+      "dependsOn": [
+        "T28",
+        "T34"
+      ],
+      "files": [
+        "backend/prisma/seed.js",
+        "backend/prisma/demoData.js"
+      ],
+      "agent": "deepseek"
+    },
+    {
+      "id": "T46",
+      "kind": "routine",
+      "goal": "Kiểm tra seed idempotent và tính nhất quán dữ liệu demo.",
+      "accept": "node:test, strict assert và Ctx trong schema webkit_test. Chạy seed hai lần với namespace riêng, kiểm count ổn định, đăng nhập được, dashboard và dữ liệu mẫu đúng, tài khoản ngoài namespace không đổi. Dọn đúng fixture.",
+      "dependsOn": [
+        "T13",
+        "T36",
+        "T45"
+      ],
+      "files": [
+        "backend/tests/seed.test.js"
+      ],
+      "agent": "deepseek"
+    },
+    {
+      "id": "T47",
+      "kind": "routine",
+      "goal": "Thay README mẫu bằng hướng dẫn cài đặt, chạy, kiểm thử và demo hoctap.",
+      "accept": "Ghi đúng Node, npm ci, Compose, Prisma generate/validate/migrate deploy, biến môi trường không kèm bí mật, seed trực tiếp, tài khoản demo theo mã, server, Swagger, test riêng webkit_test kế thừa cho Playwright, build, Chromium, E2E, thứ tự demo ba luồng và cách kiểm quyền. Không tuyên bố kết quả test chưa chạy, không yêu cầu reset hoặc sửa package.",
+      "dependsOn": [
+        "T14",
+        "T15",
+        "T40",
+        "T41",
+        "T42",
+        "T43",
+        "T44",
+        "T46"
+      ],
+      "files": [
+        "README.md"
+      ],
+      "agent": "deepseek"
+    }
+  ],
+  "done": [],
+  "reviews": {},
+  "checks": [],
+  "fixes": 0
+}
