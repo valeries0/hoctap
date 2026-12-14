@@ -474,7 +474,7 @@
       "id": "T33",
       "kind": "core",
       "goal": "Xây dựng báo cáo lớp và xuất tệp Excel OOXML thật bằng dependency sẵn có.",
-      "accept": "reports.js export getStats(actor,id), exportGrades(actor,id) trả Buffer. Đọc nhất quán và kiểm giáo viên phụ trách, dùng chung gradeMath, chỉ active. xlsx.js tạo ZIP hợp lệ với CRC32, workbook, relationships, worksheet, inlineStr XML escape, số đúng kiểu, không công thức từ chuỗi người dùng, nhãn trạng thái và tiếng Việt.",
+      "accept": "reports.js export getStats(actor,id), exportGrades(actor,id) trả Buffer. Đọc nhất quán và kiểm giáo viên phụ trách, dùng chung gradeMath, chỉ active. xlsx.js tạo ZIP hợp lệ với CRC32, workbook, relationships, worksheet, inlineStr XML escape, số đúng kiểu, không công thức từ chuỗi người dùng, nhãn trạng thái và tiếng Việt. Bảo toàn chuỗi bắt đầu bằng dấu =, +, - hoặc @ khi xuất dạng t=\"inlineStr\", không chèn nháy đơn và không tạo công thức. Escape XML, lọc U+FFFE U+FFFF và ký tự XML không hợp lệ.",
       "dependsOn": [
         "T27",
         "T24"
