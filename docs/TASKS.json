@@ -234,7 +234,7 @@
       "id": "T17",
       "kind": "design",
       "goal": "Thiết kế AppShell A+ responsive và thẻ lớp có điều kiện đăng ký.",
-      "accept": "AppShell nhận children và tùy chọn bell, dùng useAuth, ThemeToggle, NavLink, tìm kiếm theo vai trò, sidebar thu gọn, drawer và bottom bar phù hợp. ClassCard đúng props KIEN_TRUC, hiển thị lịch, trạng thái, progress, lý do bị chặn và CTA. Không dùng dữ liệu giả, không phụ thuộc trang chưa có.",
+      "accept": "AppShell nhận children và tùy chọn bell, dùng useAuth, ThemeToggle, NavLink, tìm kiếm theo vai trò, sidebar thu gọn, drawer và bottom bar phù hợp. ClassCard đúng props KIEN_TRUC, hiển thị lịch, trạng thái, progress, lý do bị chặn và CTA. Không dùng dữ liệu giả, không phụ thuộc trang chưa có. Tìm kiếm maxLength=100 và kiểm tra độ dài sau trim trước điều hướng. ClassCard dùng useAuth phân biệt TEACHER và ADMIN, không dựa vào enrolled, chỉ TEACHER có nút quản lý lớp, ADMIN ẩn CTA quản lý lớp.",
       "dependsOn": [
         "T02",
         "T16"
