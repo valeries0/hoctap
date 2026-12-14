@@ -274,7 +274,7 @@
         "frontend/src/components/ClassForm.jsx",
         "frontend/src/lib/classes.js"
       ],
-      "agent": "deepseek"
+      "agent": "gemini"
     },
     {
       "id": "T20",
@@ -288,7 +288,7 @@
         "frontend/src/pages/ClassPage.jsx",
         "frontend/src/components/Roster.jsx"
       ],
-      "agent": "deepseek"
+      "agent": "gemini"
     },
     {
       "id": "T21",
@@ -303,7 +303,7 @@
         "frontend/src/pages/UsersPage.jsx",
         "frontend/src/pages/AssignmentsPage.jsx"
       ],
-      "agent": "deepseek"
+      "agent": "gemini"
     },
     {
       "id": "T22",
@@ -320,7 +320,7 @@
         "frontend/src/App.jsx",
         "frontend/src/auth/RequireRole.jsx"
       ],
-      "agent": "codex"
+      "agent": "gemini"
     },
     {
       "id": "T23",
@@ -336,7 +336,7 @@
         "frontend/e2e/smoke.spec.js",
         "frontend/e2e/admin.spec.js"
       ],
-      "agent": "deepseek"
+      "agent": "gemini"
     },
     {
       "id": "T24",
@@ -349,7 +349,7 @@
       "files": [
         "backend/src/services/attendance.js"
       ],
-      "agent": "codex"
+      "agent": "gemini"
     },
     {
       "id": "T25",
@@ -393,7 +393,7 @@
         "backend/src/services/gradeMath.js",
         "backend/src/services/grades.js"
       ],
-      "agent": "codex"
+      "agent": "gemini"
     },
     {
       "id": "T28",
@@ -407,7 +407,7 @@
         "backend/src/services/publications.js",
         "backend/src/services/notifications.js"
       ],
-      "agent": "codex"
+      "agent": "gemini"
     },
     {
       "id": "T29",
@@ -452,7 +452,7 @@
         "frontend/src/components/ComponentForm.jsx",
         "frontend/src/components/GradebookPanel.jsx"
       ],
-      "agent": "deepseek"
+      "agent": "gemini"
     },
     {
       "id": "T32",
@@ -468,7 +468,7 @@
         "frontend/src/components/NotificationBell.jsx",
         "frontend/src/pages/NotificationsPage.jsx"
       ],
-      "agent": "deepseek"
+      "agent": "gemini"
     },
     {
       "id": "T33",
@@ -483,7 +483,7 @@
         "backend/src/services/reports.js",
         "backend/src/utils/xlsx.js"
       ],
-      "agent": "codex"
+      "agent": "gemini"
     },
     {
       "id": "T34",
@@ -498,7 +498,7 @@
         "backend/src/services/timetable.js",
         "backend/src/services/dashboard.js"
       ],
-      "agent": "codex"
+      "agent": "gemini"
     },
     {
       "id": "T35",
@@ -532,7 +532,7 @@
         "backend/src/routes/index.js",
         "backend/src/docs/openapi.js"
       ],
-      "agent": "codex"
+      "agent": "gemini"
     },
     {
       "id": "T37",
@@ -583,7 +583,7 @@
         "frontend/src/pages/ClassPage.jsx",
         "frontend/src/pages/StudentHome.jsx"
       ],
-      "agent": "deepseek"
+      "agent": "gemini"
     },
     {
       "id": "T40",
@@ -642,7 +642,7 @@
         "frontend/e2e/attendance.spec.js",
         "frontend/e2e/grades.spec.js"
       ],
-      "agent": "deepseek"
+      "agent": "gemini"
     },
     {
       "id": "T44",
@@ -656,7 +656,7 @@
       "files": [
         "frontend/e2e/dashboard.spec.js"
       ],
-      "agent": "deepseek"
+      "agent": "gemini"
     },
     {
       "id": "T45",
