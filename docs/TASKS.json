@@ -627,7 +627,7 @@
         "backend/tests/reports.test.js",
         "backend/tests/dashboard.test.js"
       ],
-      "agent": "deepseek"
+      "agent": "gemini"
     },
     {
       "id": "T43",
