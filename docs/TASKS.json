@@ -721,7 +721,9 @@
     "T09",
     "T02",
     "T10",
-    "T13"
+    "T13",
+    "T11",
+    "T18"
   ],
   "reviews": {
     "T01": {
@@ -769,6 +771,14 @@
       "reviewer": "codex"
     },
     "T13": {
+      "author": "codex",
+      "reviewer": "gemini"
+    },
+    "T11": {
+      "author": "codex",
+      "reviewer": "deepseek"
+    },
+    "T18": {
       "author": "codex",
       "reviewer": "gemini"
     }
