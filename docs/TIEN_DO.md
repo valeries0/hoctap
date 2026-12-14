@@ -42,7 +42,7 @@ Concept A
 - [x] T38 · gemini · Dựng lịch tuần desktop và lịch theo ngày mobile có tương tác R09.
 - [ ] T39 · gemini · Kết nối trang chủ sinh viên và hoàn thành route, tab, chuông và điều hướng sản phẩm.
 - [x] T40 · deepseek · Viết kiểm thử HTTP chuyên cần R05.
-- [ ] T41 · deepseek · Kiểm thử bảng điểm, snapshot và thông báo R06–R07.
+- [ ] T41 · gemini · Kiểm thử bảng điểm, snapshot và thông báo R06–R07.
 - [ ] T42 · deepseek · Kiểm thử thống kê, Excel, lịch và dashboard R08–R10.
 - [ ] T43 · gemini · Bổ sung Playwright cho điểm danh và bảng điểm xuyên hai vai trò.
 - [ ] T44 · gemini · Bổ sung Playwright lịch, dashboard, theme và hồi quy khả năng truy cập R09–R11.

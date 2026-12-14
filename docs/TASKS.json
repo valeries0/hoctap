@@ -603,7 +603,7 @@
       "id": "T41",
       "kind": "routine",
       "goal": "Kiểm thử bảng điểm, snapshot và thông báo R06–R07.",
-      "accept": "Ctx kiểm tổng 99,99/100/100,01, 0/10/null/ngoài miền, 4,95 làm tròn đạt, thiếu điểm, cấu hình có điểm, version stale và lô rollback. Kiểm công bố đồng thời/idempotent, không thấy nháp, công bố lại, bảo lưu qua lần công bố vắng mặt, thông báo riêng không trùng và read idempotent.",
+      "accept": "Ctx kiểm tổng 99,99/100/100,01, 0/10/null/ngoài miền, 4,95 làm tròn đạt, thiếu điểm, cấu hình có điểm, version stale và lô rollback. Kiểm công bố đồng thời/idempotent, không thấy nháp, công bố lại, bảo lưu qua lần công bố vắng mặt, thông báo riêng không trùng và read idempotent. Cần cả grades.test.js và publication.test.js. Đủ công bố lại sau rút, quyền đọc thông báo, null xóa điểm, điểm âm, COMPONENT_IN_USE khi có điểm bảo lưu.",
       "dependsOn": [
         "T13",
         "T36"
@@ -612,7 +612,7 @@
         "backend/tests/grades.test.js",
         "backend/tests/publication.test.js"
       ],
-      "agent": "deepseek"
+      "agent": "gemini"
     },
     {
       "id": "T42",
