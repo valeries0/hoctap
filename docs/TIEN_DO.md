@@ -32,10 +32,10 @@ Concept A
 - [x] T28 · gemini · Thực hiện công bố bất biến, đọc kết quả riêng và thông báo sau commit R07.
 - [x] T29 · deepseek · Viết router Zod và OpenAPI cho cấu hình, điểm, công bố, kết quả và thông báo.
 - [x] T30 · gemini · Thiết kế bảng điểm giảng viên A+ kết nối R06–R08, nhập nhanh và phản hồi trạng thái.
-- [ ] T31 · gemini · Làm form cấu hình trọng số và gắn vào bảng điểm.
+- [x] T31 · gemini · Làm form cấu hình trọng số và gắn vào bảng điểm.
 - [x] T32 · gemini · Kết nối kết quả sinh viên, chuông và trang thông báo R07.
 - [x] T33 · gemini · Xây dựng báo cáo lớp và xuất tệp Excel OOXML thật bằng dependency sẵn có.
-- [ ] T34 · gemini · Xây dựng lịch tuần và dashboard có giới hạn dữ liệu cho ba vai trò R09–R10.
+- [x] T34 · gemini · Xây dựng lịch tuần và dashboard có giới hạn dữ liệu cho ba vai trò R09–R10.
 - [ ] T35 · deepseek · Viết router và OpenAPI cho báo cáo, Excel, lịch và dashboard.
 - [ ] T36 · gemini · Hoàn tất registry API và Swagger đợt hai R05–R10.
 - [ ] T37 · gemini · Dựng dashboard tương tác A+ và tab thống kê lớp với bốn KPI, biểu đồ và danh sách lọc được.

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import * as Dialog from '@radix-ui/react-dialog';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   AlertCircle,
@@ -10,10 +11,13 @@ import {
   RefreshCw,
   Send,
   ShieldAlert,
+  SlidersHorizontal,
+  X,
 } from 'lucide-react';
 import { useAuth } from '../auth/AuthProvider';
 import api, { errMsg, get } from '../lib/api';
 import { classQueryKey, fetchClass } from '../lib/classes';
+import ComponentForm from './ComponentForm';
 import ScoreEditor, {
   formatScoreInputValue,
   formatWeight,
@@ -150,6 +154,7 @@ export default function GradebookPanel({ classId, configTrigger = null }) {
   const [staleConflict, setStaleConflict] = useState(null);
   const [reloadingConflict, setReloadingConflict] = useState(false);
   const [exporting, setExporting] = useState(false);
+  const [configOpen, setConfigOpen] = useState(false);
 
   const saveLockRef = useRef(false);
   const publishLockRef = useRef(false);
@@ -160,6 +165,7 @@ export default function GradebookPanel({ classId, configTrigger = null }) {
     setNotice(null);
     setActionError(null);
     setStaleConflict(null);
+    setConfigOpen(false);
   }, [classId, user?.id]);
 
   const classQuery = useQuery({
@@ -456,6 +462,34 @@ export default function GradebookPanel({ classId, configTrigger = null }) {
     }
   }
 
+  function handleComponentsSaved(updated) {
+    setConfigOpen(false);
+    setActionError(null);
+    setStaleConflict(null);
+    const freshRows = Array.isArray(updated?.rows) ? updated.rows : [];
+    const freshComponents = Array.isArray(updated?.components) ? updated.components : [];
+    setDraft(prev => reconcileDraftWithGradebook(prev, freshRows, freshComponents));
+    if (updated?.publicationState === 'CHANGED') {
+      setNotice(
+        `Đã cập nhật cấu hình trọng số (phiên bản ${updated.version}). Nhấn Công bố lại để cập nhật kết quả cho sinh viên.`
+      );
+    } else {
+      setNotice(
+        `Đã lưu cấu hình trọng số (phiên bản ${updated?.version ?? gradebook?.version ?? 0}).`
+      );
+    }
+  }
+
+  async function handleReloadForConfig() {
+    const result = await gradesQuery.refetch();
+    if (result.error) throw result.error;
+    const freshRows = Array.isArray(result.data?.rows) ? result.data.rows : [];
+    const freshComponents = Array.isArray(result.data?.components) ? result.data.components : [];
+    setStaleConflict(null);
+    setDraft(prev => reconcileDraftWithGradebook(prev, freshRows, freshComponents));
+    return result.data;
+  }
+
   async function handleExportExcel() {
     if (exportLockRef.current || exporting || !classId) return;
     exportLockRef.current = true;
@@ -561,7 +595,23 @@ export default function GradebookPanel({ classId, configTrigger = null }) {
           </div>
 
           <div className='flex flex-wrap items-center gap-2'>
-            {configTrigger}
+            {configTrigger ?? (
+              <Button
+                type='button'
+                variant={components.length === 0 ? 'brand' : 'outline'}
+                size='md'
+                icon={SlidersHorizontal}
+                disabled={
+                  gradesQuery.isLoading ||
+                  !gradebook ||
+                  saveScoresMutation.isPending ||
+                  publishMutation.isPending
+                }
+                onClick={() => setConfigOpen(true)}
+              >
+                Cấu hình trọng số
+              </Button>
+            )}
             <Button
               type='button'
               variant='outline'
@@ -710,6 +760,46 @@ export default function GradebookPanel({ classId, configTrigger = null }) {
         onSave={handleSave}
         onDiscard={handleDiscard}
       />
+
+      {!configTrigger ? (
+        <Dialog.Root open={configOpen} onOpenChange={setConfigOpen}>
+          <Dialog.Portal>
+            <Dialog.Overlay className='fixed inset-0 z-40 bg-slate-950/50 backdrop-blur-[1px]' />
+            <Dialog.Content className='fixed top-1/2 left-1/2 z-50 max-h-[calc(100vh-2rem)] w-[calc(100%-2rem)] max-w-2xl -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-[20px] border border-line bg-raised p-6 shadow-[var(--shadow-dialog)] focus:outline-none'>
+              <div className='flex items-start justify-between gap-3'>
+                <div className='min-w-0 flex-1'>
+                  <Dialog.Title className='text-lg font-semibold text-fg'>
+                    Cấu hình trọng số bảng điểm
+                  </Dialog.Title>
+                  <Dialog.Description className='mt-1 text-sm text-fg-2'>
+                    Thêm, sửa, sắp xếp hoặc xóa thành phần chưa có điểm. Tổng trọng số phải đúng bằng 100%.
+                  </Dialog.Description>
+                </div>
+                <Dialog.Close asChild>
+                  <Button
+                    type='button'
+                    variant='ghost'
+                    size='icon'
+                    icon={X}
+                    aria-label='Đóng hộp thoại cấu hình trọng số'
+                  />
+                </Dialog.Close>
+              </div>
+
+              {gradebook ? (
+                <ComponentForm
+                  classId={classId}
+                  gradebook={gradebook}
+                  onSuccess={handleComponentsSaved}
+                  onCancel={() => setConfigOpen(false)}
+                  onReloadLatest={handleReloadForConfig}
+                  className='mt-5'
+                />
+              ) : null}
+            </Dialog.Content>
+          </Dialog.Portal>
+        </Dialog.Root>
+      ) : null}
     </section>
   );
 }
