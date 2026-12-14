@@ -4,7 +4,7 @@ Concept A
 
 - [x] T01 · codex · Tạo schema Prisma đầy đủ và migration PostgreSQL đầu tiên theo DATABASE, bao gồm enum, khóa kép chống ghép sai lớp, CHECK và index.
 - [ ] T02 · gemini · Thiết lập nền giao diện A+, token sáng/tối, typography, Button, form và phản hồi dùng chung, thay tiêu đề mẫu.
-- [ ] T03 · codex · Xây dựng khóa transaction, xác thực Bearer JWT, kiểm phiên và ma trận quyền theo vai trò và bản ghi.
+- [x] T03 · codex · Xây dựng khóa transaction, xác thực Bearer JWT, kiểm phiên và ma trận quyền theo vai trò và bản ghi.
 - [ ] T04 · codex · Thực hiện R01 trong service tài khoản, bcryptjs, cấp JWT và Session, tự đăng ký STUDENT, đọc/sửa hồ sơ, đổi mật khẩu và thu hồi phiên.
 - [ ] T05 · codex · Viết schema Zod dùng chung cho tài khoản và route R01 qua parse, asyncHandler và service auth.
 - [ ] T06 · codex · Thực hiện quy tắc lịch lặp, lớp học phần, phạm vi danh mục, mở/đóng và danh sách sinh viên R03.

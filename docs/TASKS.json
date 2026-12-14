@@ -711,7 +711,8 @@
   ],
   "done": [
     "T01",
-    "T16"
+    "T16",
+    "T03"
   ],
   "reviews": {
     "T01": {
@@ -721,6 +722,10 @@
     "T16": {
       "author": "codex",
       "reviewer": "gemini"
+    },
+    "T03": {
+      "author": "codex",
+      "reviewer": "deepseek"
     }
   },
   "checks": [],
