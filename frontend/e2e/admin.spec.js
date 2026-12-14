@@ -23,6 +23,8 @@ test.describe('Quản trị tài khoản và phân công R02', () => {
 
       await loginViaUi(page, fx.admin.email, fx.admin.password);
       await expect(page).toHaveURL(/\/quan-tri$/);
+      await expect(page.getByRole('heading', { name: 'Tổng quan quản trị' })).toBeVisible();
+      await navigateViaShell(page, 'Tài khoản');
       await expect(page.getByRole('heading', { name: 'Quản lý tài khoản' })).toBeVisible();
 
       await navigateViaShell(page, 'Phân công');
@@ -94,6 +96,8 @@ test.describe('Quản trị tài khoản và phân công R02', () => {
 
       await loginViaUi(page, fx.admin.email, fx.admin.password);
       await expect(page).toHaveURL(/\/quan-tri$/);
+      await expect(page.getByRole('heading', { name: 'Tổng quan quản trị' })).toBeVisible();
+      await navigateViaShell(page, 'Tài khoản');
       await expect(page.getByRole('heading', { name: 'Quản lý tài khoản' })).toBeVisible();
       await expectNoHorizontalOverflow(page);
 
@@ -143,6 +147,8 @@ test.describe('Quản trị tài khoản và phân công R02', () => {
 
       // Admin mở khóa lại tài khoản và người dùng đăng nhập thành công.
       await loginViaUi(page, fx.admin.email, fx.admin.password);
+      await expect(page.getByRole('heading', { name: 'Tổng quan quản trị' })).toBeVisible();
+      await navigateViaShell(page, 'Tài khoản');
       await page.getByPlaceholder('Mã số, họ tên hoặc email…').fill(target.code);
       await page.getByRole('button', { name: 'Tìm', exact: true }).click();
       await expect(targetRow).toBeVisible();
@@ -158,7 +164,7 @@ test.describe('Quản trị tài khoản và phân công R02', () => {
       await logoutViaUi(page);
       await loginViaUi(page, target.code, target.password);
       await expect(page).toHaveURL(/\/$/);
-      await expect(page.getByRole('heading', { name: 'Lớp của tôi' })).toBeVisible();
+      await expect(page.getByRole('heading', { name: 'Trang chủ', exact: true })).toBeVisible();
       await expectNoHorizontalOverflow(page);
 
       errors.assertClean({ allowNetworkErrors: true });

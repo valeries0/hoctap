@@ -5,6 +5,7 @@ import {
   attachErrorWatchers,
   expectNoHorizontalOverflow,
   loginViaUi,
+  navigateViaShell,
   logoutViaUi,
 } from './fixtures.js';
 
@@ -28,6 +29,8 @@ test.describe('Luồng dọc R01–R04 và kiểm tra giao diện cơ bản', ()
 
       // Giảng viên đăng nhập, tạo lớp mới và mở đăng ký.
       await loginViaUi(page, fx.teacher.code, fx.teacher.password);
+      await expect(page.getByRole('heading', { name: 'Tổng quan giảng dạy' })).toBeVisible();
+      await navigateViaShell(page, 'Lớp dạy');
       await expect(page.getByRole('heading', { name: 'Lớp giảng dạy' })).toBeVisible();
       await expectNoHorizontalOverflow(page);
 
@@ -81,7 +84,7 @@ test.describe('Luồng dọc R01–R04 và kiểm tra giao diện cơ bản', ()
       await page.getByRole('button', { name: 'Đăng ký', exact: true }).click();
 
       await expect(page).toHaveURL(/\/$/);
-      await expect(page.getByRole('heading', { name: 'Lớp của tôi' })).toBeVisible();
+      await expect(page.getByRole('heading', { name: 'Trang chủ', exact: true })).toBeVisible();
 
       // Bảo vệ URL sai vai trò với sinh viên.
       await page.goto('/quan-tri/tai-khoan');
@@ -196,7 +199,7 @@ test.describe('Luồng dọc R01–R04 và kiểm tra giao diện cơ bản', ()
       await page.keyboard.press('Enter');
 
       await expect(page).toHaveURL(/\/$/);
-      await expect(page.getByRole('heading', { name: 'Lớp của tôi' })).toBeVisible();
+      await expect(page.getByRole('heading', { name: 'Trang chủ', exact: true })).toBeVisible();
 
       // Đóng hộp thoại xác nhận đăng ký bằng phím Escape.
       await page.goto(`/tim-lop?q=${encodeURIComponent(course.code)}`);
@@ -231,7 +234,7 @@ test.describe('Luồng dọc R01–R04 và kiểm tra giao diện cơ bản', ()
       await expect(page).toHaveURL(/\/dang-nhap$/);
 
       await loginViaUi(page, fx.student.email, fx.student.password);
-      await expect(page.getByRole('heading', { name: 'Lớp của tôi' })).toBeVisible();
+      await expect(page.getByRole('heading', { name: 'Trang chủ', exact: true })).toBeVisible();
 
       await page.route(isClassListUrl, async route => {
         if (route.request().method() !== 'GET') {
