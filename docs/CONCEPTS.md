@@ -191,4 +191,6 @@ Tài liệu này tổng hợp 3 hướng thiết kế (A/B/C) cho website **Qu�
 - Cân bằng tốt nhất giữa hai mục tiêu trái ngược của đề bài: **nhẹ, nhanh, thao tác một tay trên Mobile 375 px** cho Sinh viên (nhờ Bottom Tab Bar và thẻ lớp tối giản) và **rộng rãi, rõ ràng trên Desktop 1280 px** cho Giảng viên/Admin (nhờ Sidebar thu gọn + thanh tab nhất quán theo lớp).
 - Bám sát tham khảo UX Google Classroom & Canvas, dễ đạt độ hoàn thiện cao về Light/Dark mode, bàn phím, kiểm thử Playwright E2E và trình diễn trọn vẹn mọi luồng P0 mà không bị rối giao diện.
 
-Vui lòng chọn **A**, **B** hoặc **C** (hoặc ghi chú điều chỉnh nếu muốn) để chốt Concept và tiến hành đặc tả thiết kế chi tiết.
+## 7. Quyết định đã chốt trong chat — A+ (mã pipeline A)
+
+Dùng bố cục, điều hướng và thẻ lớp của A. Bắt buộc kết hợp bảng điểm và điểm danh thao tác nhanh bằng bàn phím của B, hiển thị thay đổi chưa lưu và trạng thái chờ công bố lại. Dùng dashboard của C với bốn chỉ số, biểu đồ tương tác và bộ lọc theo học kỳ cho giảng viên và quản trị viên, giới hạn theo quyền. Hỗ trợ sáng/tối toàn hệ thống. Ưu tiên sinh viên trên điện thoại, giảng viên và quản trị viên trên desktop. Giữ đủ yêu cầu trong DE_BAI, TRA_LOI và diễn giải phương án ở CAU_HOI.
