@@ -47,7 +47,7 @@ Concept A
 - [x] T43 · gemini · Bổ sung Playwright cho điểm danh và bảng điểm xuyên hai vai trò.
 - [x] T44 · gemini · Bổ sung Playwright lịch, dashboard, theme và hồi quy khả năng truy cập R09–R11.
 - [x] T45 · gemini · Tạo seed demo phong phú, chạy lại an toàn theo R12.
-- [ ] T46 · codex · Kiểm tra seed idempotent và tính nhất quán dữ liệu demo.
+- [x] T46 · codex · Kiểm tra seed idempotent và tính nhất quán dữ liệu demo.
 - [ ] T47 · deepseek · Thay README mẫu bằng hướng dẫn cài đặt, chạy, kiểm thử và demo hoctap.
 
 ## Kiểm tra

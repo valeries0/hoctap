@@ -754,7 +754,8 @@
     "T42",
     "T43",
     "T44",
-    "T45"
+    "T45",
+    "T46"
   ],
   "reviews": {
     "T01": {
@@ -936,6 +937,10 @@
     "T45": {
       "author": "gemini",
       "reviewer": "lead"
+    },
+    "T46": {
+      "author": "codex",
+      "reviewer": "gemini"
     }
   },
   "checks": [],
