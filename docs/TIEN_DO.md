@@ -24,17 +24,17 @@ Concept A
 - [x] T20 · gemini · Dựng chi tiết lớp đợt đầu, tab thông tin và danh sách sinh viên, mở/đóng đăng ký.
 - [x] T21 · gemini · Làm trang admin quản lý tài khoản và phân công lớp bằng form, bảng và dialog theo A+.
 - [x] T22 · gemini · Thay App kiểm tra kết nối bằng Router sản phẩm đợt đầu R01–R04 và guard theo phiên, vai trò.
-- [ ] T23 · gemini · Thay smoke Playwright mẫu bằng luồng dọc R01–R04 và kiểm tra quản trị thật.
+- [x] T23 · gemini · Thay smoke Playwright mẫu bằng luồng dọc R01–R04 và kiểm tra quản trị thật.
 - [x] T24 · gemini · Thực hiện R05 service buổi học, điểm danh theo lô và lịch sử cá nhân.
 - [x] T25 · deepseek · Viết router Zod và tài liệu OpenAPI module điểm danh R05.
 - [x] T26 · gemini · Thiết kế và kết nối panel điểm danh hai vai trò, thao tác nhanh và quản lý thay đổi chưa lưu.
 - [x] T27 · gemini · Xây dựng phép tính chính xác và service bảng điểm nháp R06.
 - [x] T28 · gemini · Thực hiện công bố bất biến, đọc kết quả riêng và thông báo sau commit R07.
 - [x] T29 · deepseek · Viết router Zod và OpenAPI cho cấu hình, điểm, công bố, kết quả và thông báo.
-- [ ] T30 · gemini · Thiết kế bảng điểm giảng viên A+ kết nối R06–R08, nhập nhanh và phản hồi trạng thái.
+- [x] T30 · gemini · Thiết kế bảng điểm giảng viên A+ kết nối R06–R08, nhập nhanh và phản hồi trạng thái.
 - [ ] T31 · gemini · Làm form cấu hình trọng số và gắn vào bảng điểm.
 - [x] T32 · gemini · Kết nối kết quả sinh viên, chuông và trang thông báo R07.
-- [ ] T33 · gemini · Xây dựng báo cáo lớp và xuất tệp Excel OOXML thật bằng dependency sẵn có.
+- [x] T33 · gemini · Xây dựng báo cáo lớp và xuất tệp Excel OOXML thật bằng dependency sẵn có.
 - [ ] T34 · gemini · Xây dựng lịch tuần và dashboard có giới hạn dữ liệu cho ba vai trò R09–R10.
 - [ ] T35 · deepseek · Viết router và OpenAPI cho báo cáo, Excel, lịch và dashboard.
 - [ ] T36 · gemini · Hoàn tất registry API và Swagger đợt hai R05–R10.
