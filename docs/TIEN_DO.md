@@ -27,10 +27,10 @@ Concept A
 - [ ] T23 · gemini · Thay smoke Playwright mẫu bằng luồng dọc R01–R04 và kiểm tra quản trị thật.
 - [x] T24 · gemini · Thực hiện R05 service buổi học, điểm danh theo lô và lịch sử cá nhân.
 - [x] T25 · deepseek · Viết router Zod và tài liệu OpenAPI module điểm danh R05.
-- [ ] T26 · gemini · Thiết kế và kết nối panel điểm danh hai vai trò, thao tác nhanh và quản lý thay đổi chưa lưu.
+- [x] T26 · gemini · Thiết kế và kết nối panel điểm danh hai vai trò, thao tác nhanh và quản lý thay đổi chưa lưu.
 - [x] T27 · gemini · Xây dựng phép tính chính xác và service bảng điểm nháp R06.
 - [x] T28 · gemini · Thực hiện công bố bất biến, đọc kết quả riêng và thông báo sau commit R07.
-- [ ] T29 · deepseek · Viết router Zod và OpenAPI cho cấu hình, điểm, công bố, kết quả và thông báo.
+- [x] T29 · deepseek · Viết router Zod và OpenAPI cho cấu hình, điểm, công bố, kết quả và thông báo.
 - [ ] T30 · gemini · Thiết kế bảng điểm giảng viên A+ kết nối R06–R08, nhập nhanh và phản hồi trạng thái.
 - [ ] T31 · gemini · Làm form cấu hình trọng số và gắn vào bảng điểm.
 - [ ] T32 · gemini · Kết nối kết quả sinh viên, chuông và trang thông báo R07.

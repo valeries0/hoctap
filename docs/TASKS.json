@@ -735,7 +735,9 @@
     "T25",
     "T27",
     "T22",
-    "T28"
+    "T28",
+    "T26",
+    "T29"
   ],
   "reviews": {
     "T01": {
@@ -841,6 +843,14 @@
     "T28": {
       "author": "gemini",
       "reviewer": "codex"
+    },
+    "T26": {
+      "author": "gemini",
+      "reviewer": "deepseek"
+    },
+    "T29": {
+      "author": "gemini",
+      "reviewer": "lead"
     }
   },
   "checks": [],
