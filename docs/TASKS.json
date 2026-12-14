@@ -714,7 +714,9 @@
     "T16",
     "T03",
     "T04",
-    "T06"
+    "T06",
+    "T05",
+    "T07"
   ],
   "reviews": {
     "T01": {
@@ -734,6 +736,14 @@
       "reviewer": "gemini"
     },
     "T06": {
+      "author": "codex",
+      "reviewer": "gemini"
+    },
+    "T05": {
+      "author": "codex",
+      "reviewer": "gemini"
+    },
+    "T07": {
       "author": "codex",
       "reviewer": "gemini"
     }

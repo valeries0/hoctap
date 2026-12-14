@@ -6,9 +6,9 @@ Concept A
 - [ ] T02 · gemini · Thiết lập nền giao diện A+, token sáng/tối, typography, Button, form và phản hồi dùng chung, thay tiêu đề mẫu.
 - [x] T03 · codex · Xây dựng khóa transaction, xác thực Bearer JWT, kiểm phiên và ma trận quyền theo vai trò và bản ghi.
 - [x] T04 · codex · Thực hiện R01 trong service tài khoản, bcryptjs, cấp JWT và Session, tự đăng ký STUDENT, đọc/sửa hồ sơ, đổi mật khẩu và thu hồi phiên.
-- [ ] T05 · codex · Viết schema Zod dùng chung cho tài khoản và route R01 qua parse, asyncHandler và service auth.
+- [x] T05 · codex · Viết schema Zod dùng chung cho tài khoản và route R01 qua parse, asyncHandler và service auth.
 - [x] T06 · codex · Thực hiện quy tắc lịch lặp, lớp học phần, phạm vi danh mục, mở/đóng và danh sách sinh viên R03.
-- [ ] T07 · codex · Cài đặt đăng ký, rút và khôi phục R04 an toàn khi tranh chấp.
+- [x] T07 · codex · Cài đặt đăng ký, rút và khôi phục R04 an toàn khi tranh chấp.
 - [ ] T08 · deepseek · Khai báo Zod và router lớp, tìm kiếm, danh sách, mở/đóng và đăng ký/rút R03–R04.
 - [ ] T09 · codex · Thực hiện quản trị R02, đổi quyền, khóa/mở, cấp tài khoản và phân công giảng viên có kiểm tra ràng buộc.
 - [ ] T10 · deepseek · Viết router quản trị R02 với Zod và schema tài khoản dùng chung.
