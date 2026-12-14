@@ -751,7 +751,10 @@
     "T40",
     "T39",
     "T41",
-    "T42"
+    "T42",
+    "T43",
+    "T44",
+    "T45"
   ],
   "reviews": {
     "T01": {
@@ -919,6 +922,18 @@
       "reviewer": "lead"
     },
     "T42": {
+      "author": "gemini",
+      "reviewer": "lead"
+    },
+    "T43": {
+      "author": "gemini",
+      "reviewer": "lead"
+    },
+    "T44": {
+      "author": "gemini",
+      "reviewer": "lead"
+    },
+    "T45": {
       "author": "gemini",
       "reviewer": "lead"
     }

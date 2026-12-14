@@ -44,9 +44,9 @@ Concept A
 - [x] T40 · deepseek · Viết kiểm thử HTTP chuyên cần R05.
 - [x] T41 · gemini · Kiểm thử bảng điểm, snapshot và thông báo R06–R07.
 - [x] T42 · gemini · Kiểm thử thống kê, Excel, lịch và dashboard R08–R10.
-- [ ] T43 · gemini · Bổ sung Playwright cho điểm danh và bảng điểm xuyên hai vai trò.
-- [ ] T44 · gemini · Bổ sung Playwright lịch, dashboard, theme và hồi quy khả năng truy cập R09–R11.
-- [ ] T45 · gemini · Tạo seed demo phong phú, chạy lại an toàn theo R12.
+- [x] T43 · gemini · Bổ sung Playwright cho điểm danh và bảng điểm xuyên hai vai trò.
+- [x] T44 · gemini · Bổ sung Playwright lịch, dashboard, theme và hồi quy khả năng truy cập R09–R11.
+- [x] T45 · gemini · Tạo seed demo phong phú, chạy lại an toàn theo R12.
 - [ ] T46 · deepseek · Kiểm tra seed idempotent và tính nhất quán dữ liệu demo.
 - [ ] T47 · deepseek · Thay README mẫu bằng hướng dẫn cài đặt, chạy, kiểm thử và demo hoctap.
 
