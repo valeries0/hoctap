@@ -1,5 +1,10 @@
 const accounts = require('./accounts');
 const classes = require('./classes');
+const attendance = require('./attendance');
+// grades.js khai báo cả bảng điểm và hai endpoint thông báo cùng các schema Notification.
+const grades = require('./grades');
+// reports.js khai báo cả báo cáo, xuất Excel, /api/timetable và /api/dashboard.
+const reports = require('./reports');
 
 function mergePaths(...groups) {
   const merged = {};
@@ -119,6 +124,11 @@ module.exports = {
     { name: 'Quản trị', description: 'Quản lý tài khoản và phân công giảng viên (R02).' },
     { name: 'Lớp học phần', description: 'Danh mục, tạo lớp, chi tiết, mở/đóng và danh sách sinh viên (R03).' },
     { name: 'Đăng ký học phần', description: 'Đăng ký, rút và khôi phục đăng ký lớp học phần (R04).' },
+    { name: 'Điểm danh', description: 'Quản lý buổi học, ghi nhận điểm danh và tra cứu số buổi vắng (R05).' },
+    { name: 'Bảng điểm', description: 'Thiết lập thành phần điểm, nhập điểm, công bố và tra cứu kết quả (R06–R07).' },
+    { name: 'Thông báo', description: 'Xem thông báo công bố điểm của bản thân và đánh dấu đã đọc.' },
+    { name: 'Báo cáo', description: 'Thống kê lớp học phần và xuất bảng điểm Excel (R08).' },
+    { name: 'Lịch & Tổng quan', description: 'Lịch học theo tuần và trang tổng quan theo vai trò (R09–R10).' },
   ],
   components: {
     securitySchemes: {
@@ -165,7 +175,17 @@ module.exports = {
       ...sharedSchemas,
       ...accounts.schemas,
       ...classes.schemas,
+      ...attendance.schemas,
+      ...grades.schemas,
+      ...reports.schemas,
     },
   },
-  paths: mergePaths(healthPaths, accounts.paths, classes.paths),
+  paths: mergePaths(
+    healthPaths,
+    accounts.paths,
+    classes.paths,
+    attendance.paths,
+    grades.paths,
+    reports.paths,
+  ),
 };
