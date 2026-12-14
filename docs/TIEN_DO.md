@@ -1,6 +1,6 @@
 # Tiến độ
 
-Concept A
+Concept A+ (mã A), kết hợp bảng điểm của B và dashboard của C.
 
 - [x] T01 · codex · Tạo schema Prisma đầy đủ và migration PostgreSQL đầu tiên theo DATABASE, bao gồm enum, khóa kép chống ghép sai lớp, CHECK và index.
 - [x] T02 · gemini · Thiết lập nền giao diện A+, token sáng/tối, typography, Button, form và phản hồi dùng chung, thay tiêu đề mẫu.
@@ -57,3 +57,12 @@ Concept A
 - Đạt · backend · npm test
 - Đạt · frontend · npm run build
 - Đạt · frontend · npm run e2e
+
+## Kiểm chứng ngày 15/12/2026
+
+- Đã tích hợp 47/47 task. GPT điều phối. Web Kit ghi tác giả và reviewer thực tế trong TASKS.json. Reviewer lead là GPT trong chat khi CLI lỗi hoặc khi cần đối chiếu bằng thực nghiệm. Đợt cuối dùng bản điều phối tạm riêng cho dự án để tránh tự động chuyển mọi việc sang Codex.
+- PostgreSQL 16, schema webkit_test. Prisma validate, migrate deploy, generate và 45/45 bài kiểm tra backend đạt.
+- Build Vite thành công. Playwright Chromium đạt 39/39 ở 375, 768, 1280 px. Ảnh từng ca ở frontend/test-results, không đưa lên Git.
+- Đã mở bản build bằng Chromium và đăng nhập thử ba vai trò trên schema public tại máy phát triển. Seed tạo 9 tài khoản, 6 lớp, 41 điểm và 18 thông báo. Đã xác minh chạy lại seed không thêm bản ghi trong schema thử riêng.
+- Kiểm tra npm audit còn 4 cảnh báo cao và 2 trung bình phía backend trong nhóm phụ thuộc Prisma và nodemon. Frontend không còn cảnh báo. Cần đánh giá nâng cấp tương thích trước khi đưa lên production.
+- Hướng dẫn chạy và demo trong README.md. Chưa triển khai lên máy chủ công khai.

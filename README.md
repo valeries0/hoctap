@@ -87,7 +87,7 @@ node --env-file=.env.demo prisma/seed.js
 
 ### Tài khoản demo theo mã (namespace mặc định `DEMO`)
 
-Tất cả tài khoản dưới đây dùng chung mật khẩu bạn đã cấu hình trong `DEMO_PASSWORD`:
+Các tài khoản dưới đây dùng mật khẩu `DEMO_PASSWORD` ở lần tạo đầu tiên. Chạy lại seed với mật khẩu mới không đổi mật khẩu của tài khoản đã tạo.
 
 | Vai trò | Mã đăng nhập | Email | Họ tên | Ghi chú dữ liệu |
 |---|---|---|---|---|
@@ -196,11 +196,11 @@ Chuẩn bị trước khi demo: khởi động PostgreSQL, chạy `prisma migrat
 ### Luồng 1: Đăng ký và sĩ số
 
 1. Đăng nhập Giảng viên (`DEMO_GV1`), mở `/giang-day/lop` để xem danh sách lớp phụ trách, tạo một lớp học phần mới (mặc định ở trạng thái đóng) và bật **Mở đăng ký** trên trang chi tiết lớp.
-2. Đăng xuất, đăng nhập Sinh viên (`DEMO_SV1`) hoặc tự đăng ký tài khoản sinh viên mới tại `/dang-ky`, sau đó mở `/tim-lop`:
+2. Đăng xuất và đăng nhập với `DEMO_SV3` để thấy cả lớp đầy, lớp trùng lịch và lớp hợp lệ tại `/tim-lop`. Có thể thử luồng tự đăng ký tại `/dang-ky` bằng một tài khoản mới.
    - Kiểm tra các trạng thái điều kiện: lớp đầy (`DEMO_CS102`), lớp trùng lịch (`DEMO_CS103` trùng khung giờ thứ 2 với `DEMO_CS101`), lớp hợp lệ đang mở (`DEMO_CS203` hoặc lớp vừa tạo).
    - Đăng ký một lớp hợp lệ, tải lại trang để đối chiếu sĩ số và kiểm tra lịch tuần tại `/thoi-khoa-bieu`.
    - Thử rút lớp khi lớp còn mở (lớp biến mất khỏi `/lop-cua-toi` và thời khóa biểu).
-3. Đăng nhập `DEMO_SV6` và đăng ký lại `DEMO_CS101` để kiểm chứng cơ chế phục hồi hồ sơ bảo lưu.
+3. Đăng nhập `DEMO_SV6`. Thử đăng ký lại `DEMO_CS101` khi vẫn học `DEMO_CS103` để thấy cảnh báo trùng lịch. Rút khỏi `DEMO_CS103` rồi đăng ký lại `DEMO_CS101` để kiểm chứng việc khôi phục lịch sử bảo lưu.
 
 ### Luồng 2: Điểm danh
 
