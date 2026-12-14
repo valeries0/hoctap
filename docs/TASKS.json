@@ -326,7 +326,7 @@
       "id": "T23",
       "kind": "routine",
       "goal": "Thay smoke Playwright mẫu bằng luồng dọc R01–R04 và kiểm tra quản trị thật.",
-      "accept": "Dùng fixture Node test riêng và cleanup finally, không endpoint test. Ba viewport đăng nhập/đăng ký, tạo mở lớp, tìm, đăng ký, tải lại thấy tên và sĩ số, rút/đăng ký lại, logout và bảo vệ URL. Admin phân công, khóa/mở và kiểm quyền cũ. Kiểm tràn trang, console, bàn phím, theme và lỗi API.",
+      "accept": "Dùng fixture Node test riêng và cleanup finally, không endpoint test. Ba viewport đăng nhập/đăng ký, tạo mở lớp, tìm, đăng ký, tải lại thấy tên và sĩ số, rút/đăng ký lại, logout và bảo vệ URL. Admin phân công, khóa/mở và kiểm quyền cũ. Kiểm tràn trang, console, bàn phím, theme và lỗi API. Giữ exact: true ở tất cả nút xác nhận đăng ký/rút, chặn GET /api/classes trả 500 qua các lượt retry cho tới khi alert hiện (timeout 12s), bỏ chặn trước nút Thử lại. Các sửa đổi đã kiểm thử nằm trong bản ứng viên.",
       "dependsOn": [
         "T13",
         "T22"
