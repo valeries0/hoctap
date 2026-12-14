@@ -726,7 +726,9 @@
     "T18",
     "T12",
     "T14",
-    "T15"
+    "T15",
+    "T17",
+    "T24"
   ],
   "reviews": {
     "T01": {
@@ -796,6 +798,14 @@
     "T15": {
       "author": "gemini",
       "reviewer": "lead"
+    },
+    "T17": {
+      "author": "gemini",
+      "reviewer": "deepseek"
+    },
+    "T24": {
+      "author": "gemini",
+      "reviewer": "deepseek"
     }
   },
   "checks": [],
