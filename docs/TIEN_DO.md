@@ -33,7 +33,7 @@ Concept A
 - [x] T29 · deepseek · Viết router Zod và OpenAPI cho cấu hình, điểm, công bố, kết quả và thông báo.
 - [ ] T30 · gemini · Thiết kế bảng điểm giảng viên A+ kết nối R06–R08, nhập nhanh và phản hồi trạng thái.
 - [ ] T31 · gemini · Làm form cấu hình trọng số và gắn vào bảng điểm.
-- [ ] T32 · gemini · Kết nối kết quả sinh viên, chuông và trang thông báo R07.
+- [x] T32 · gemini · Kết nối kết quả sinh viên, chuông và trang thông báo R07.
 - [ ] T33 · gemini · Xây dựng báo cáo lớp và xuất tệp Excel OOXML thật bằng dependency sẵn có.
 - [ ] T34 · gemini · Xây dựng lịch tuần và dashboard có giới hạn dữ liệu cho ba vai trò R09–R10.
 - [ ] T35 · deepseek · Viết router và OpenAPI cho báo cáo, Excel, lịch và dashboard.
