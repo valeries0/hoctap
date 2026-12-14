@@ -709,8 +709,20 @@
       "agent": "deepseek"
     }
   ],
-  "done": [],
-  "reviews": {},
+  "done": [
+    "T01",
+    "T16"
+  ],
+  "reviews": {
+    "T01": {
+      "author": "codex",
+      "reviewer": "gemini"
+    },
+    "T16": {
+      "author": "codex",
+      "reviewer": "gemini"
+    }
+  },
   "checks": [],
   "fixes": 0
 }

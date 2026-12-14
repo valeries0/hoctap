@@ -7,4 +7,209 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-// Thêm model theo docs/KIEN_TRUC.md khi chốt luồng đầu tiên.
+enum Role {
+  STUDENT
+  TEACHER
+  ADMIN
+}
+
+enum AttendanceStatus {
+  PRESENT
+  ABSENT
+  EXCUSED
+}
+
+model User {
+  id            String        @id @default(uuid()) @db.Uuid
+  code          String        @unique
+  email         String        @unique
+  fullName      String
+  phone         String?
+  passwordHash  String
+  role          Role          @default(STUDENT)
+  locked        Boolean       @default(false)
+  createdAt     DateTime      @default(now()) @db.Timestamptz(3)
+  updatedAt     DateTime      @updatedAt @db.Timestamptz(3)
+  sessions      Session[]
+  classes       CourseClass[] @relation("ClassTeacher")
+  enrollments   Enrollment[]  @relation("EnrollmentStudent")
+  publications  Publication[] @relation("PublicationPublisher")
+  notifications Notification[]
+
+  @@index([role, locked])
+}
+
+model Session {
+  id        String    @id @default(uuid()) @db.Uuid
+  userId    String    @db.Uuid
+  expiresAt DateTime  @db.Timestamptz(3)
+  revokedAt DateTime? @db.Timestamptz(3)
+  createdAt DateTime  @default(now()) @db.Timestamptz(3)
+  user      User      @relation(fields: [userId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+
+  @@index([userId, revokedAt])
+  @@index([expiresAt])
+}
+
+model CourseClass {
+  id               String           @id @default(uuid()) @db.Uuid
+  code             String           @unique
+  name             String
+  semester         String
+  academicYear     String
+  startsOn         DateTime         @db.Date
+  endsOn           DateTime         @db.Date
+  capacity         Int
+  isOpen           Boolean          @default(false)
+  teacherId        String           @db.Uuid
+  gradeVersion     Int              @default(0)
+  publishedVersion Int?
+  publishedAt      DateTime?        @db.Timestamptz(3)
+  createdAt        DateTime         @default(now()) @db.Timestamptz(3)
+  updatedAt        DateTime         @updatedAt @db.Timestamptz(3)
+  teacher          User             @relation("ClassTeacher", fields: [teacherId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  slots            ScheduleSlot[]
+  enrollments      Enrollment[]
+  sessions         ClassSession[]
+  components       GradeComponent[]
+  publications     Publication[]
+
+  @@index([teacherId, academicYear, semester])
+  @@index([academicYear, semester, isOpen])
+}
+
+model ScheduleSlot {
+  id          String      @id @default(uuid()) @db.Uuid
+  classId     String      @db.Uuid
+  weekday     Int
+  startMinute Int
+  endMinute   Int
+  createdAt   DateTime    @default(now()) @db.Timestamptz(3)
+  courseClass CourseClass @relation(fields: [classId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+
+  @@unique([classId, weekday, startMinute, endMinute])
+  @@index([weekday, startMinute, endMinute])
+}
+
+model Enrollment {
+  id          String              @id @default(uuid()) @db.Uuid
+  classId     String              @db.Uuid
+  studentId   String              @db.Uuid
+  joinedAt    DateTime            @default(now()) @db.Timestamptz(3)
+  withdrawnAt DateTime?           @db.Timestamptz(3)
+  createdAt   DateTime            @default(now()) @db.Timestamptz(3)
+  updatedAt   DateTime            @updatedAt @db.Timestamptz(3)
+  courseClass CourseClass         @relation(fields: [classId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  student     User                @relation("EnrollmentStudent", fields: [studentId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  attendances Attendance[]
+  scores      Score[]
+  results     PublicationResult[]
+
+  @@unique([classId, studentId])
+  @@unique([id, classId])
+  @@index([studentId, withdrawnAt])
+  @@index([classId, withdrawnAt])
+}
+
+model ClassSession {
+  id          String       @id @default(uuid()) @db.Uuid
+  classId     String       @db.Uuid
+  date        DateTime     @db.Date
+  version     Int          @default(0)
+  createdAt   DateTime     @default(now()) @db.Timestamptz(3)
+  updatedAt   DateTime     @updatedAt @db.Timestamptz(3)
+  courseClass CourseClass  @relation(fields: [classId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  attendances Attendance[]
+
+  @@unique([classId, date])
+  @@unique([id, classId])
+}
+
+model Attendance {
+  id           String           @id @default(uuid()) @db.Uuid
+  classId      String           @db.Uuid
+  sessionId    String           @db.Uuid
+  enrollmentId String           @db.Uuid
+  status       AttendanceStatus
+  createdAt    DateTime         @default(now()) @db.Timestamptz(3)
+  updatedAt    DateTime         @updatedAt @db.Timestamptz(3)
+  session      ClassSession     @relation(fields: [sessionId, classId], references: [id, classId], onDelete: Restrict, onUpdate: Cascade)
+  enrollment   Enrollment       @relation(fields: [enrollmentId, classId], references: [id, classId], onDelete: Restrict, onUpdate: Cascade)
+
+  @@unique([sessionId, enrollmentId])
+  @@index([enrollmentId, classId])
+}
+
+model GradeComponent {
+  id          String      @id @default(uuid()) @db.Uuid
+  classId     String      @db.Uuid
+  name        String
+  weight      Decimal     @db.Decimal(5, 2)
+  position    Int
+  createdAt   DateTime    @default(now()) @db.Timestamptz(3)
+  updatedAt   DateTime    @updatedAt @db.Timestamptz(3)
+  courseClass CourseClass @relation(fields: [classId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  scores      Score[]
+
+  @@unique([id, classId])
+  @@index([classId, position])
+}
+
+model Score {
+  id           String         @id @default(uuid()) @db.Uuid
+  classId      String         @db.Uuid
+  enrollmentId String         @db.Uuid
+  componentId  String         @db.Uuid
+  value        Decimal        @db.Decimal(4, 2)
+  createdAt    DateTime       @default(now()) @db.Timestamptz(3)
+  updatedAt    DateTime       @updatedAt @db.Timestamptz(3)
+  enrollment   Enrollment     @relation(fields: [enrollmentId, classId], references: [id, classId], onDelete: Restrict, onUpdate: Cascade)
+  component    GradeComponent @relation(fields: [componentId, classId], references: [id, classId], onDelete: Restrict, onUpdate: Cascade)
+
+  @@unique([enrollmentId, componentId])
+  @@index([componentId, classId])
+}
+
+model Publication {
+  id          String              @id @default(uuid()) @db.Uuid
+  classId     String              @db.Uuid
+  version     Int
+  publisherId String              @db.Uuid
+  createdAt   DateTime            @default(now()) @db.Timestamptz(3)
+  courseClass CourseClass         @relation(fields: [classId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  publisher   User                @relation("PublicationPublisher", fields: [publisherId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  results     PublicationResult[]
+
+  @@unique([classId, version])
+  @@unique([id, classId])
+  @@index([publisherId])
+}
+
+model PublicationResult {
+  id            String        @id @default(uuid()) @db.Uuid
+  classId       String        @db.Uuid
+  publicationId String        @db.Uuid
+  enrollmentId  String        @db.Uuid
+  details       Json          @db.JsonB
+  finalScore    Decimal?      @db.Decimal(3, 1)
+  passed        Boolean?
+  createdAt     DateTime      @default(now()) @db.Timestamptz(3)
+  publication   Publication   @relation(fields: [publicationId, classId], references: [id, classId], onDelete: Restrict, onUpdate: Cascade)
+  enrollment    Enrollment    @relation(fields: [enrollmentId, classId], references: [id, classId], onDelete: Restrict, onUpdate: Cascade)
+  notification  Notification?
+
+  @@unique([publicationId, enrollmentId])
+  @@index([enrollmentId, createdAt])
+}
+
+model Notification {
+  id        String            @id @default(uuid()) @db.Uuid
+  userId    String            @db.Uuid
+  resultId  String            @unique @db.Uuid
+  readAt    DateTime?         @db.Timestamptz(3)
+  createdAt DateTime          @default(now()) @db.Timestamptz(3)
+  user      User              @relation(fields: [userId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  result    PublicationResult @relation(fields: [resultId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+
+  @@index([userId, readAt, createdAt])
+}

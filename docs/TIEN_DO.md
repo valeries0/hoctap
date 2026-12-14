@@ -2,7 +2,7 @@
 
 Concept A
 
-- [ ] T01 · codex · Tạo schema Prisma đầy đủ và migration PostgreSQL đầu tiên theo DATABASE, bao gồm enum, khóa kép chống ghép sai lớp, CHECK và index.
+- [x] T01 · codex · Tạo schema Prisma đầy đủ và migration PostgreSQL đầu tiên theo DATABASE, bao gồm enum, khóa kép chống ghép sai lớp, CHECK và index.
 - [ ] T02 · gemini · Thiết lập nền giao diện A+, token sáng/tối, typography, Button, form và phản hồi dùng chung, thay tiêu đề mẫu.
 - [ ] T03 · codex · Xây dựng khóa transaction, xác thực Bearer JWT, kiểm phiên và ma trận quyền theo vai trò và bản ghi.
 - [ ] T04 · codex · Thực hiện R01 trong service tài khoản, bcryptjs, cấp JWT và Session, tự đăng ký STUDENT, đọc/sửa hồ sơ, đổi mật khẩu và thu hồi phiên.
@@ -17,7 +17,7 @@ Concept A
 - [ ] T13 · deepseek · Xây dựng fixture kiểm thử dùng chung cho HTTP và Playwright với Ctx và Prisma test riêng.
 - [ ] T14 · deepseek · Thay kiểm thử backend mẫu bằng kiểm thử sản phẩm R01–R02 và giữ hồi quy health/404.
 - [ ] T15 · deepseek · Kiểm thử HTTP R03–R04, tập trung cạnh tranh và lịch học.
-- [ ] T16 · codex · Thiết lập phiên frontend, Axios Bearer, AuthProvider và cô lập cache theo người dùng.
+- [x] T16 · codex · Thiết lập phiên frontend, Axios Bearer, AuthProvider và cô lập cache theo người dùng.
 - [ ] T17 · gemini · Thiết kế AppShell A+ responsive và thẻ lớp có điều kiện đăng ký.
 - [ ] T18 · deepseek · Làm form đăng nhập, đăng ký sinh viên, hồ sơ và đổi mật khẩu theo mẫu A+.
 - [ ] T19 · deepseek · Kết nối danh mục, lớp của tôi, lớp giảng dạy và form tạo lớp với API R03–R04.
