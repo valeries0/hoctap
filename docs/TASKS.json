@@ -355,7 +355,7 @@
       "id": "T25",
       "kind": "routine",
       "goal": "Viết router Zod và tài liệu OpenAPI module điểm danh R05.",
-      "accept": "Đủ năm endpoint, enum, version, UUID, ngày thực, validate entries không lặp, gọi service đúng quyền, mô tả response null, 404 và 409 theo API. Docs export paths và schemas theo mẫu đợt đầu.",
+      "accept": "Đủ năm endpoint, enum, version, UUID, ngày thực, validate entries không lặp, gọi service đúng quyền, mô tả response null, 404 và 409 theo API. Docs export paths và schemas theo mẫu đợt đầu. Khai báo path sessionId inline kiểu uuid bắt buộc, không tham chiếu SessionIdParam chưa tồn tại. Chuẩn hóa UUID về chữ thường trước khi kiểm tra trùng enrollmentId và trước khi gọi service.",
       "dependsOn": [
         "T12",
         "T24"
