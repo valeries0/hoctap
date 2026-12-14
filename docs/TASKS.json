@@ -745,7 +745,8 @@
     "T31",
     "T34",
     "T35",
-    "T38"
+    "T38",
+    "T37"
   ],
   "reviews": {
     "T01": {
@@ -891,6 +892,10 @@
     "T38": {
       "author": "gemini",
       "reviewer": "deepseek"
+    },
+    "T37": {
+      "author": "gemini",
+      "reviewer": "lead"
     }
   },
   "checks": [],
