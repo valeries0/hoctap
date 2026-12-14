@@ -1,0 +1,154 @@
+const bcrypt = require('bcryptjs');
+const jwt = require('jsonwebtoken');
+const prisma = require('../utils/prisma');
+const { HttpError } = require('../utils/http');
+const { withTransaction, lockUser } = require('./locking');
+const { requireUser } = require('./permissions');
+
+const HASH_COST = 12;
+const SESSION_SECONDS = 8 * 60 * 60;
+const userSelect = {
+  id: true,
+  code: true,
+  email: true,
+  fullName: true,
+  phone: true,
+  role: true,
+  locked: true,
+};
+
+function invalidCredentials() {
+  return new HttpError(401, 'Mã số, email hoặc mật khẩu không đúng.', 'INVALID_CREDENTIALS');
+}
+
+function wrongPassword() {
+  return new HttpError(400, 'Mật khẩu hiện tại không đúng.', 'WRONG_PASSWORD');
+}
+
+function handleUniqueError(error) {
+  if (error.code !== 'P2002') throw error;
+  const target = error.meta?.target;
+  const field = Array.isArray(target) && target.length === 1 ? target[0] : target;
+  if (field === 'email' || field === 'User_email_key') {
+    throw new HttpError(409, 'Email này đã được sử dụng.', 'EMAIL_TAKEN');
+  }
+  if (field === 'code' || field === 'User_code_key') {
+    throw new HttpError(409, 'Mã số này đã được sử dụng.', 'CODE_TAKEN');
+  }
+  throw error;
+}
+
+async function createSession(tx, user) {
+  const secret = process.env.JWT_SECRET;
+  if (!secret) {
+    throw new HttpError(500, 'Máy chủ chưa được cấu hình xác thực.', 'INTERNAL');
+  }
+  const exp = Math.floor(Date.now() / 1000) + SESSION_SECONDS;
+  const expiresAt = new Date(exp * 1000);
+  const session = await tx.session.create({
+    data: { userId: user.id, expiresAt },
+    select: { id: true },
+  });
+  const token = jwt.sign({ sub: user.id, sid: session.id, exp }, secret, { algorithm: 'HS256' });
+  return { token, expiresAt: expiresAt.toISOString(), user };
+}
+
+async function register(input) {
+  const passwordHash = await bcrypt.hash(input.password, HASH_COST);
+  return withTransaction(async (tx) => {
+    const user = await tx.user.create({
+      data: {
+        code: input.code.trim().toUpperCase(),
+        email: input.email.trim().toLowerCase(),
+        fullName: input.fullName.trim(),
+        passwordHash,
+        role: 'STUDENT',
+      },
+      select: userSelect,
+    });
+    return createSession(tx, user);
+  }).catch(handleUniqueError);
+}
+
+async function login(input) {
+  const identifier = input.identifier.trim();
+  const where = identifier.includes('@')
+    ? { email: identifier.toLowerCase() }
+    : { code: identifier.toUpperCase() };
+  const account = await prisma.user.findUnique({
+    where,
+    select: { id: true, passwordHash: true },
+  });
+  if (!account || !(await bcrypt.compare(input.password, account.passwordHash))) {
+    throw invalidCredentials();
+  }
+
+  return withTransaction(async (tx) => {
+    await lockUser(tx, account.id);
+    // Kiểm lại thông tin đã xác thực sau khi lấy khóa để tránh cấp phiên bằng mật khẩu cũ.
+    const user = await tx.user.findUnique({
+      where: { id: account.id, ...where, passwordHash: account.passwordHash },
+      select: userSelect,
+    });
+    if (!user) throw invalidCredentials();
+    if (user.locked) {
+      throw new HttpError(403, 'Tài khoản đã bị khóa. Vui lòng liên hệ quản trị viên.', 'ACCOUNT_LOCKED');
+    }
+    return createSession(tx, user);
+  });
+}
+
+async function logout(actor) {
+  return withTransaction(async (tx) => {
+    const user = await requireUser(tx, actor);
+    await tx.session.update({
+      where: { id: actor.sessionId, userId: user.id },
+      data: { revokedAt: new Date() },
+      select: { id: true },
+    });
+    return { ok: true };
+  });
+}
+
+async function getMe(actor) {
+  return withTransaction((tx) => requireUser(tx, actor));
+}
+
+async function updateMe(actor, input) {
+  const data = {};
+  if (input.fullName !== undefined) data.fullName = input.fullName.trim();
+  if (input.email !== undefined) data.email = input.email.trim().toLowerCase();
+  if (input.phone !== undefined) data.phone = input.phone === null ? null : input.phone.trim();
+
+  return withTransaction(async (tx) => {
+    const user = await requireUser(tx, actor);
+    return tx.user.update({ where: { id: user.id }, data, select: userSelect });
+  }).catch(handleUniqueError);
+}
+
+async function changePassword(actor, input) {
+  const account = await withTransaction(async (tx) => {
+    const user = await requireUser(tx, actor);
+    return tx.user.findUnique({ where: { id: user.id }, select: { passwordHash: true } });
+  });
+  if (!(await bcrypt.compare(input.currentPassword, account.passwordHash))) {
+    throw wrongPassword();
+  }
+  const passwordHash = await bcrypt.hash(input.newPassword, HASH_COST);
+
+  return withTransaction(async (tx) => {
+    const user = await requireUser(tx, actor);
+    const updated = await tx.user.updateMany({
+      where: { id: user.id, passwordHash: account.passwordHash },
+      data: { passwordHash },
+    });
+    if (updated.count !== 1) throw wrongPassword();
+    await tx.session.updateMany({
+      where: { userId: user.id, revokedAt: null },
+      data: { revokedAt: new Date() },
+    });
+    return { ok: true };
+  });
+}
+
+module.exports = { register, login, logout, getMe, updateMe, changePassword };

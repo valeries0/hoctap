@@ -712,7 +712,9 @@
   "done": [
     "T01",
     "T16",
-    "T03"
+    "T03",
+    "T04",
+    "T06"
   ],
   "reviews": {
     "T01": {
@@ -726,6 +728,14 @@
     "T03": {
       "author": "codex",
       "reviewer": "deepseek"
+    },
+    "T04": {
+      "author": "codex",
+      "reviewer": "gemini"
+    },
+    "T06": {
+      "author": "codex",
+      "reviewer": "gemini"
     }
   },
   "checks": [],
