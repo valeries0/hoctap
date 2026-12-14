@@ -1,5 +1,6 @@
 const { once } = require('node:events');
 const app = require('../src/app');
+const { createFixture, assertTestDatabase } = require('./fixtures');
 
 class Ctx {
   static async start(t) {
@@ -12,8 +13,16 @@ class Ctx {
   }
 
   request(path, options) {
+    const method = (options?.method || 'GET').toUpperCase();
+    if (!['GET', 'HEAD', 'OPTIONS'].includes(method)) assertTestDatabase();
     return fetch(this.url + path, options);
+  }
+
+  async fixture(t) {
+    const fixture = await createFixture(this);
+    t.after(() => fixture.cleanup());
+    return fixture;
   }
 }
 
-module.exports = { Ctx };
+module.exports = { Ctx, createFixture };

@@ -3,7 +3,20 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Kiểm tra kết nối</title>
+    <meta name="color-scheme" content="light dark" />
+    <title>hoctap — Quản lý lớp học phần và kết quả học tập</title>
+    <script>
+      (function () {
+        var saved = null;
+        try {
+          saved = localStorage.getItem('hoctap-theme');
+        } catch (e) {}
+        var dark = saved === 'dark' || (saved !== 'light' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+        var theme = dark ? 'dark' : 'light';
+        document.documentElement.dataset.theme = theme;
+        document.documentElement.style.colorScheme = theme;
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>

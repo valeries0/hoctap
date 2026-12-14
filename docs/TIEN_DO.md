@@ -3,7 +3,7 @@
 Concept A
 
 - [x] T01 · codex · Tạo schema Prisma đầy đủ và migration PostgreSQL đầu tiên theo DATABASE, bao gồm enum, khóa kép chống ghép sai lớp, CHECK và index.
-- [ ] T02 · gemini · Thiết lập nền giao diện A+, token sáng/tối, typography, Button, form và phản hồi dùng chung, thay tiêu đề mẫu.
+- [x] T02 · gemini · Thiết lập nền giao diện A+, token sáng/tối, typography, Button, form và phản hồi dùng chung, thay tiêu đề mẫu.
 - [x] T03 · codex · Xây dựng khóa transaction, xác thực Bearer JWT, kiểm phiên và ma trận quyền theo vai trò và bản ghi.
 - [x] T04 · codex · Thực hiện R01 trong service tài khoản, bcryptjs, cấp JWT và Session, tự đăng ký STUDENT, đọc/sửa hồ sơ, đổi mật khẩu và thu hồi phiên.
 - [x] T05 · codex · Viết schema Zod dùng chung cho tài khoản và route R01 qua parse, asyncHandler và service auth.
@@ -11,10 +11,10 @@ Concept A
 - [x] T07 · codex · Cài đặt đăng ký, rút và khôi phục R04 an toàn khi tranh chấp.
 - [x] T08 · deepseek · Khai báo Zod và router lớp, tìm kiếm, danh sách, mở/đóng và đăng ký/rút R03–R04.
 - [x] T09 · codex · Thực hiện quản trị R02, đổi quyền, khóa/mở, cấp tài khoản và phân công giảng viên có kiểm tra ràng buộc.
-- [ ] T10 · deepseek · Viết router quản trị R02 với Zod và schema tài khoản dùng chung.
+- [x] T10 · deepseek · Viết router quản trị R02 với Zod và schema tài khoản dùng chung.
 - [ ] T11 · codex · Tích hợp đợt đầu R01–R04 vào Express bằng registry tường minh, giữ health, Swagger và middleware lỗi.
 - [ ] T12 · deepseek · Cập nhật OpenAPI đợt đầu cho tài khoản, quản trị, lớp, đăng ký và health.
-- [ ] T13 · deepseek · Xây dựng fixture kiểm thử dùng chung cho HTTP và Playwright với Ctx và Prisma test riêng.
+- [x] T13 · deepseek · Xây dựng fixture kiểm thử dùng chung cho HTTP và Playwright với Ctx và Prisma test riêng.
 - [ ] T14 · deepseek · Thay kiểm thử backend mẫu bằng kiểm thử sản phẩm R01–R02 và giữ hồi quy health/404.
 - [ ] T15 · deepseek · Kiểm thử HTTP R03–R04, tập trung cạnh tranh và lịch học.
 - [x] T16 · codex · Thiết lập phiên frontend, Axios Bearer, AuthProvider và cô lập cache theo người dùng.
