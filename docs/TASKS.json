@@ -948,6 +948,13 @@
       "reviewer": "deepseek"
     }
   },
-  "checks": [],
+  "checks": [
+    "- Đạt · backend · npm exec --offline -- prisma validate",
+    "- Đạt · backend · npm exec --offline -- prisma migrate deploy",
+    "- Đạt · backend · npm exec --offline -- prisma generate",
+    "- Đạt · backend · npm test",
+    "- Đạt · frontend · npm run build",
+    "- Đạt · frontend · npm run e2e"
+  ],
   "fixes": 0
 }

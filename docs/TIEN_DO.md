@@ -51,4 +51,9 @@ Concept A
 - [x] T47 · deepseek · Thay README mẫu bằng hướng dẫn cài đặt, chạy, kiểm thử và demo hoctap.
 
 ## Kiểm tra
-Chưa chạy.
+- Đạt · backend · npm exec --offline -- prisma validate
+- Đạt · backend · npm exec --offline -- prisma migrate deploy
+- Đạt · backend · npm exec --offline -- prisma generate
+- Đạt · backend · npm test
+- Đạt · frontend · npm run build
+- Đạt · frontend · npm run e2e
