@@ -40,7 +40,7 @@ Concept A
 - [x] T36 · codex · Hoàn tất registry API và Swagger đợt hai R05–R10.
 - [x] T37 · gemini · Dựng dashboard tương tác A+ và tab thống kê lớp với bốn KPI, biểu đồ và danh sách lọc được.
 - [x] T38 · gemini · Dựng lịch tuần desktop và lịch theo ngày mobile có tương tác R09.
-- [ ] T39 · gemini · Kết nối trang chủ sinh viên và hoàn thành route, tab, chuông và điều hướng sản phẩm.
+- [x] T39 · gemini · Kết nối trang chủ sinh viên và hoàn thành route, tab, chuông và điều hướng sản phẩm.
 - [x] T40 · deepseek · Viết kiểm thử HTTP chuyên cần R05.
 - [ ] T41 · gemini · Kiểm thử bảng điểm, snapshot và thông báo R06–R07.
 - [ ] T42 · deepseek · Kiểm thử thống kê, Excel, lịch và dashboard R08–R10.

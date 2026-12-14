@@ -1,4 +1,4 @@
-import { useEffect, useId, useMemo, useRef, useState } from 'react';
+import { Suspense, lazy, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import * as Dialog from '@radix-ui/react-dialog';
@@ -7,9 +7,13 @@ import {
   AlertCircle,
   AlertTriangle,
   ArrowLeft,
+  Award,
+  BarChart3,
   Calendar,
   CheckCircle2,
+  ClipboardCheck,
   Clock,
+  FileSpreadsheet,
   Info,
   Lock,
   RefreshCw,
@@ -22,7 +26,6 @@ import {
   X,
 } from 'lucide-react';
 import { useAuth } from '../auth/AuthProvider';
-import Roster from '../components/Roster';
 import Button from '../components/ui/Button';
 import Feedback from '../components/ui/Feedback';
 import { errMsg } from '../lib/api';
@@ -36,6 +39,12 @@ import {
   useWithdrawMutation,
 } from '../lib/classes';
 import { cn } from '../lib/cn';
+
+const Roster = lazy(() => import('../components/Roster'));
+const AttendancePanel = lazy(() => import('../components/AttendancePanel'));
+const GradebookPanel = lazy(() => import('../components/GradebookPanel'));
+const ResultsPanel = lazy(() => import('../components/ResultsPanel'));
+const StatsPanel = lazy(() => import('../components/StatsPanel'));
 
 const SEMESTER_STRIPS = [
   'bg-brand',
@@ -79,9 +88,23 @@ function getAvailableTabs(role) {
     return [
       { value: 'overview', label: 'Tổng quan', icon: Info },
       { value: 'students', label: 'Sinh viên', icon: Users },
+      { value: 'attendance', label: 'Điểm danh', icon: ClipboardCheck },
+      { value: 'grades', label: 'Bảng điểm', icon: FileSpreadsheet },
+      { value: 'stats', label: 'Thống kê', icon: BarChart3 },
+    ];
+  }
+  if (role === 'STUDENT') {
+    return [
+      { value: 'overview', label: 'Thông tin', icon: Info },
+      { value: 'attendance', label: 'Điểm danh', icon: ClipboardCheck },
+      { value: 'results', label: 'Kết quả', icon: Award },
     ];
   }
   return [{ value: 'overview', label: 'Thông tin', icon: Info }];
+}
+
+function PanelFallback({ label }) {
+  return <Feedback loading loadingText={label} />;
 }
 
 export default function ClassPage() {
@@ -463,7 +486,7 @@ export default function ClassPage() {
                 <Tabs.Trigger
                   key={tab.value}
                   value={tab.value}
-                  className='inline-flex min-h-11 shrink-0 items-center gap-2 rounded-xl px-4 text-sm font-medium text-fg-2 transition-colors duration-150 hover:bg-hover hover:text-fg data-[state=active]:bg-brand data-[state=active]:text-brand-fg'
+                  className='inline-flex min-h-11 shrink-0 items-center gap-2 rounded-xl px-4 text-sm font-medium text-fg-2 motion-safe:transition-colors motion-safe:duration-150 hover:bg-hover hover:text-fg data-[state=active]:bg-brand data-[state=active]:text-brand-fg'
                 >
                   <Icon className='h-4 w-4 shrink-0' strokeWidth={1.75} aria-hidden='true' />
                   <span>{tab.label}</span>
@@ -577,7 +600,7 @@ export default function ClassPage() {
                   className='mt-3 h-2.5 w-full overflow-hidden rounded-full bg-line'
                 >
                   <div
-                    className={cn('h-full rounded-full transition-[width] duration-150', progressBarColor)}
+                    className={cn('h-full rounded-full motion-safe:transition-[width] motion-safe:duration-150', progressBarColor)}
                     style={{ width: `${fillPercent}%` }}
                   />
                 </div>
@@ -585,16 +608,39 @@ export default function ClassPage() {
                   {isFull ? 'Lớp đã đủ sĩ số tối đa.' : `Còn ${remaining} chỗ trống.`}
                 </p>
                 {isTeacher ? (
-                  <div className='mt-4'>
+                  <div className='mt-4 flex flex-wrap gap-2'>
                     <Button
                       type='button'
                       variant='outline'
                       size='md'
                       icon={Users}
                       onClick={() => handleTabChange('students')}
-                      className='w-full'
+                      className='flex-1'
                     >
                       Xem danh sách sinh viên
+                    </Button>
+                  </div>
+                ) : isStudent ? (
+                  <div className='mt-4 flex flex-wrap gap-2'>
+                    <Button
+                      type='button'
+                      variant='outline'
+                      size='sm'
+                      icon={ClipboardCheck}
+                      onClick={() => handleTabChange('attendance')}
+                      className='flex-1'
+                    >
+                      Xem điểm danh
+                    </Button>
+                    <Button
+                      type='button'
+                      variant='outline'
+                      size='sm'
+                      icon={Award}
+                      onClick={() => handleTabChange('results')}
+                      className='flex-1'
+                    >
+                      Xem kết quả
                     </Button>
                   </div>
                 ) : null}
@@ -605,7 +651,41 @@ export default function ClassPage() {
 
         {isTeacher ? (
           <Tabs.Content value='students' className='focus:outline-none'>
-            <Roster classId={classId} />
+            <Suspense fallback={<PanelFallback label='Đang tải danh sách sinh viên…' />}>
+              <Roster classId={classId} />
+            </Suspense>
+          </Tabs.Content>
+        ) : null}
+
+        {isTeacher || isStudent ? (
+          <Tabs.Content value='attendance' className='focus:outline-none'>
+            <Suspense fallback={<PanelFallback label='Đang tải điểm danh…' />}>
+              <AttendancePanel classId={classId} />
+            </Suspense>
+          </Tabs.Content>
+        ) : null}
+
+        {isTeacher ? (
+          <Tabs.Content value='grades' className='focus:outline-none'>
+            <Suspense fallback={<PanelFallback label='Đang tải bảng điểm…' />}>
+              <GradebookPanel classId={classId} />
+            </Suspense>
+          </Tabs.Content>
+        ) : null}
+
+        {isTeacher ? (
+          <Tabs.Content value='stats' className='focus:outline-none'>
+            <Suspense fallback={<PanelFallback label='Đang tải thống kê lớp…' />}>
+              <StatsPanel classId={classId} />
+            </Suspense>
+          </Tabs.Content>
+        ) : null}
+
+        {isStudent ? (
+          <Tabs.Content value='results' className='focus:outline-none'>
+            <Suspense fallback={<PanelFallback label='Đang tải kết quả học tập…' />}>
+              <ResultsPanel classId={classId} />
+            </Suspense>
           </Tabs.Content>
         ) : null}
       </Tabs.Root>

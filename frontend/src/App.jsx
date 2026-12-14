@@ -1,21 +1,39 @@
+import { Suspense, lazy } from 'react';
 import { Navigate, Outlet, Route, Routes } from 'react-router-dom';
-import { ArrowLeft, Clock, FileQuestion } from 'lucide-react';
+import { ArrowLeft, FileQuestion } from 'lucide-react';
 import { AuthProvider, useAuth } from './auth/AuthProvider';
 import RequireRole, { getHomePath } from './auth/RequireRole';
 import AppShell from './components/AppShell';
+import NotificationBell from './components/NotificationBell';
 import Button from './components/ui/Button';
+import Feedback from './components/ui/Feedback';
 import AuthPage from './pages/AuthPage';
-import ProfilePage from './pages/ProfilePage';
-import ClassesPage from './pages/ClassesPage';
-import ClassPage from './pages/ClassPage';
-import UsersPage from './pages/UsersPage';
-import AssignmentsPage from './pages/AssignmentsPage';
+
+const StudentHome = lazy(() => import('./pages/StudentHome'));
+const Dashboard = lazy(() => import('./components/Dashboard'));
+const ProfilePage = lazy(() => import('./pages/ProfilePage'));
+const NotificationsPage = lazy(() => import('./pages/NotificationsPage'));
+const ClassesPage = lazy(() => import('./pages/ClassesPage'));
+const ClassPage = lazy(() => import('./pages/ClassPage'));
+const TimetablePage = lazy(() => import('./pages/TimetablePage'));
+const UsersPage = lazy(() => import('./pages/UsersPage'));
+const AssignmentsPage = lazy(() => import('./pages/AssignmentsPage'));
+
+function RouteFallback() {
+  return (
+    <div className='mx-auto w-full max-w-6xl py-4'>
+      <Feedback loading loadingText='Đang tải trang…' />
+    </div>
+  );
+}
 
 function ProtectedLayout() {
   return (
     <RequireRole>
-      <AppShell>
-        <Outlet />
+      <AppShell bell={<NotificationBell />}>
+        <Suspense fallback={<RouteFallback />}>
+          <Outlet />
+        </Suspense>
       </AppShell>
     </RequireRole>
   );
@@ -27,38 +45,12 @@ function HomeRoute() {
     return <Navigate to='/quan-tri' replace />;
   }
   if (user?.role === 'TEACHER') {
-    return <ClassesPage key='home-teaching' mode='teaching' />;
+    return <Dashboard role='TEACHER' />;
   }
-  return <ClassesPage key='home-mine' mode='mine' />;
-}
-
-function PendingScreen({ title, description }) {
-  const { user } = useAuth();
-  const homePath = getHomePath(user?.role);
-
-  return (
-    <section
-      aria-labelledby='pending-title'
-      className='mx-auto my-8 max-w-lg rounded-[16px] border border-line bg-raised p-6 shadow-[var(--shadow-card)] sm:p-8'
-    >
-      <div className='flex items-start gap-3'>
-        <span className='flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-line bg-canvas text-brand'>
-          <Clock className='h-5 w-5' strokeWidth={1.75} aria-hidden='true' />
-        </span>
-        <div className='min-w-0 space-y-2'>
-          <h1 id='pending-title' className='text-xl font-semibold text-fg'>
-            {title}
-          </h1>
-          <p className='text-sm text-fg-2'>{description}</p>
-        </div>
-      </div>
-      <div className='mt-6'>
-        <Button variant='brand' to={homePath} icon={ArrowLeft}>
-          Quay về trang chính
-        </Button>
-      </div>
-    </section>
-  );
+  if (user?.role === 'STUDENT') {
+    return <StudentHome />;
+  }
+  return <Navigate to='/dang-nhap' replace />;
 }
 
 function NotFoundScreen() {
@@ -102,15 +94,7 @@ export default function App() {
         <Route element={<ProtectedLayout />}>
           <Route index element={<HomeRoute />} />
           <Route path='/ho-so' element={<ProfilePage />} />
-          <Route
-            path='/thong-bao'
-            element={
-              <PendingScreen
-                title='Thông báo'
-                description='Màn hình thông báo kết quả học tập đang được hoàn thiện ở đợt tiếp theo.'
-              />
-            }
-          />
+          <Route path='/thong-bao' element={<NotificationsPage />} />
 
           <Route element={<RequireRole roles={['STUDENT']} />}>
             <Route path='/tim-lop' element={<ClassesPage key='search' mode='search' />} />
@@ -119,15 +103,7 @@ export default function App() {
           </Route>
 
           <Route element={<RequireRole roles={['STUDENT', 'TEACHER']} />}>
-            <Route
-              path='/thoi-khoa-bieu'
-              element={
-                <PendingScreen
-                  title='Thời khóa biểu'
-                  description='Lịch học và lịch giảng dạy theo tuần đang được hoàn thiện ở đợt tiếp theo.'
-                />
-              }
-            />
+            <Route path='/thoi-khoa-bieu' element={<TimetablePage />} />
           </Route>
 
           <Route element={<RequireRole roles={['TEACHER']} />}>
@@ -136,7 +112,7 @@ export default function App() {
           </Route>
 
           <Route element={<RequireRole roles={['ADMIN']} />}>
-            <Route path='/quan-tri' element={<UsersPage />} />
+            <Route path='/quan-tri' element={<Dashboard role='ADMIN' />} />
             <Route path='/quan-tri/tai-khoan' element={<UsersPage />} />
             <Route path='/quan-tri/lop-hoc-phan' element={<AssignmentsPage />} />
           </Route>
