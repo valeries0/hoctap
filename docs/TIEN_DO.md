@@ -20,9 +20,9 @@ Concept A
 - [x] T16 · codex · Thiết lập phiên frontend, Axios Bearer, AuthProvider và cô lập cache theo người dùng.
 - [x] T17 · gemini · Thiết kế AppShell A+ responsive và thẻ lớp có điều kiện đăng ký.
 - [x] T18 · deepseek · Làm form đăng nhập, đăng ký sinh viên, hồ sơ và đổi mật khẩu theo mẫu A+.
-- [ ] T19 · gemini · Kết nối danh mục, lớp của tôi, lớp giảng dạy và form tạo lớp với API R03–R04.
+- [x] T19 · gemini · Kết nối danh mục, lớp của tôi, lớp giảng dạy và form tạo lớp với API R03–R04.
 - [ ] T20 · gemini · Dựng chi tiết lớp đợt đầu, tab thông tin và danh sách sinh viên, mở/đóng đăng ký.
-- [ ] T21 · gemini · Làm trang admin quản lý tài khoản và phân công lớp bằng form, bảng và dialog theo A+.
+- [x] T21 · gemini · Làm trang admin quản lý tài khoản và phân công lớp bằng form, bảng và dialog theo A+.
 - [ ] T22 · gemini · Thay App kiểm tra kết nối bằng Router sản phẩm đợt đầu R01–R04 và guard theo phiên, vai trò.
 - [ ] T23 · gemini · Thay smoke Playwright mẫu bằng luồng dọc R01–R04 và kiểm tra quản trị thật.
 - [x] T24 · gemini · Thực hiện R05 service buổi học, điểm danh theo lô và lịch sử cá nhân.
