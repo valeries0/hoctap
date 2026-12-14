@@ -176,7 +176,7 @@
       "id": "T13",
       "kind": "routine",
       "goal": "Xây dựng fixture kiểm thử dùng chung cho HTTP và Playwright với Ctx và Prisma test riêng.",
-      "accept": "Giữ Ctx.start(t), request hiện có. Export createFixture() trả namespace, tài khoản ba vai trò, hàm tạo lớp, login, request có Bearer và cleanup theo ID. Từ chối ghi nếu schema không phải webkit_test. Không reset, không hardcode bí mật, chạy song song không đụng dữ liệu.",
+      "accept": "Giữ Ctx.start(t), request hiện có. Export createFixture() trả namespace, tài khoản ba vai trò, hàm tạo lớp, login, request có Bearer và cleanup theo ID. Từ chối ghi nếu schema không phải webkit_test. Không reset, không hardcode bí mật, chạy song song không đụng dữ liệu. Cleanup trong transaction phải gom cả lớp do tài khoản fixture tạo qua UI, các liên kết trực tiếp lẫn gián tiếp với fixture userIds và classIds, xóa theo thứ tự khóa ngoại và chỉ xóa dữ liệu tạo bởi test.",
       "dependsOn": [
         "T01"
       ],
