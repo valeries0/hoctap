@@ -9,8 +9,8 @@ Concept A
 - [x] T05 · codex · Viết schema Zod dùng chung cho tài khoản và route R01 qua parse, asyncHandler và service auth.
 - [x] T06 · codex · Thực hiện quy tắc lịch lặp, lớp học phần, phạm vi danh mục, mở/đóng và danh sách sinh viên R03.
 - [x] T07 · codex · Cài đặt đăng ký, rút và khôi phục R04 an toàn khi tranh chấp.
-- [ ] T08 · deepseek · Khai báo Zod và router lớp, tìm kiếm, danh sách, mở/đóng và đăng ký/rút R03–R04.
-- [ ] T09 · codex · Thực hiện quản trị R02, đổi quyền, khóa/mở, cấp tài khoản và phân công giảng viên có kiểm tra ràng buộc.
+- [x] T08 · deepseek · Khai báo Zod và router lớp, tìm kiếm, danh sách, mở/đóng và đăng ký/rút R03–R04.
+- [x] T09 · codex · Thực hiện quản trị R02, đổi quyền, khóa/mở, cấp tài khoản và phân công giảng viên có kiểm tra ràng buộc.
 - [ ] T10 · deepseek · Viết router quản trị R02 với Zod và schema tài khoản dùng chung.
 - [ ] T11 · codex · Tích hợp đợt đầu R01–R04 vào Express bằng registry tường minh, giữ health, Swagger và middleware lỗi.
 - [ ] T12 · deepseek · Cập nhật OpenAPI đợt đầu cho tài khoản, quản trị, lớp, đăng ký và health.
