@@ -23,13 +23,13 @@ Concept A
 - [x] T19 · gemini · Kết nối danh mục, lớp của tôi, lớp giảng dạy và form tạo lớp với API R03–R04.
 - [x] T20 · gemini · Dựng chi tiết lớp đợt đầu, tab thông tin và danh sách sinh viên, mở/đóng đăng ký.
 - [x] T21 · gemini · Làm trang admin quản lý tài khoản và phân công lớp bằng form, bảng và dialog theo A+.
-- [ ] T22 · gemini · Thay App kiểm tra kết nối bằng Router sản phẩm đợt đầu R01–R04 và guard theo phiên, vai trò.
+- [x] T22 · gemini · Thay App kiểm tra kết nối bằng Router sản phẩm đợt đầu R01–R04 và guard theo phiên, vai trò.
 - [ ] T23 · gemini · Thay smoke Playwright mẫu bằng luồng dọc R01–R04 và kiểm tra quản trị thật.
 - [x] T24 · gemini · Thực hiện R05 service buổi học, điểm danh theo lô và lịch sử cá nhân.
 - [x] T25 · deepseek · Viết router Zod và tài liệu OpenAPI module điểm danh R05.
 - [ ] T26 · gemini · Thiết kế và kết nối panel điểm danh hai vai trò, thao tác nhanh và quản lý thay đổi chưa lưu.
 - [x] T27 · gemini · Xây dựng phép tính chính xác và service bảng điểm nháp R06.
-- [ ] T28 · gemini · Thực hiện công bố bất biến, đọc kết quả riêng và thông báo sau commit R07.
+- [x] T28 · gemini · Thực hiện công bố bất biến, đọc kết quả riêng và thông báo sau commit R07.
 - [ ] T29 · deepseek · Viết router Zod và OpenAPI cho cấu hình, điểm, công bố, kết quả và thông báo.
 - [ ] T30 · gemini · Thiết kế bảng điểm giảng viên A+ kết nối R06–R08, nhập nhanh và phản hồi trạng thái.
 - [ ] T31 · gemini · Làm form cấu hình trọng số và gắn vào bảng điểm.
