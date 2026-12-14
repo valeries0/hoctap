@@ -568,7 +568,7 @@
       "id": "T39",
       "kind": "routine",
       "goal": "Kết nối trang chủ sinh viên và hoàn thành route, tab, chuông và điều hướng sản phẩm.",
-      "accept": "StudentHome hiển thị lớp active, lịch hôm nay, số vắng, thông báo. App gắn Dashboard, NotificationsPage, TimetablePage và NotificationBell theo sitemap. ClassPage thêm AttendancePanel, GradebookPanel, ResultsPanel, StatsPanel theo role và query tab. Tất cả liên kết A+ hoạt động, không còn trang tạm hoặc mock.",
+      "accept": "StudentHome hiển thị lớp active, lịch hôm nay, số vắng, thông báo. App gắn Dashboard, NotificationsPage, TimetablePage và NotificationBell theo sitemap. ClassPage thêm AttendancePanel, GradebookPanel, ResultsPanel, StatsPanel theo role và query tab. Tất cả liên kết A+ hoạt động, không còn trang tạm hoặc mock. Dùng React.lazy và Suspense chia bundle cho màn hình lớn theo route để tránh tải toàn bộ khi đăng nhập. Giữ đúng các luồng đã kiểm thử.",
       "dependsOn": [
         "T22",
         "T26",
@@ -662,7 +662,7 @@
       "id": "T45",
       "kind": "routine",
       "goal": "Tạo seed demo phong phú, chạy lại an toàn theo R12.",
-      "accept": "Chạy bằng node prisma/seed.js, yêu cầu DEMO_PASSWORD runtime, bcryptjs, tài khoản hư cấu namespace riêng. Có ba vai trò, nhiều kỳ, lớp mở/đóng/đầy, trùng lịch, bảo lưu, chuyên cần, kết quả thiếu/đủ, bản nháp sau công bố và thông báo. Không reset, không ghi đè dữ liệu ngoài seed. Export hàm seed nhận namespace để test riêng.",
+      "accept": "Chạy bằng node prisma/seed.js, yêu cầu DEMO_PASSWORD runtime, bcryptjs, tài khoản hư cấu namespace riêng. Có ba vai trò, nhiều kỳ, lớp mở/đóng/đầy, trùng lịch, bảo lưu, chuyên cần, kết quả thiếu/đủ, bản nháp sau công bố và thông báo. Không reset, không ghi đè dữ liệu ngoài seed. Export hàm seed nhận namespace để test riêng. Tất cả ID/key, email, mã lớp và mã user phải cách ly theo namespace. Dùng ID UUID xác định, transaction, seed lại không ghi đè dữ liệu mới, cấm xóa theo prefix. Giữ lịch sử điểm lớp đã công bố cho từng sinh viên active kể cả người thiếu điểm, dùng gradeMath tính đúng tổng kết dựa trên snapshot, có sửa nháp sau công bố. Đọc schema thực tế.",
       "dependsOn": [
         "T28",
         "T34"
@@ -671,7 +671,7 @@
         "backend/prisma/seed.js",
         "backend/prisma/demoData.js"
       ],
-      "agent": "deepseek"
+      "agent": "gemini"
     },
     {
       "id": "T46",
