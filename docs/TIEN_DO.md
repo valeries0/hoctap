@@ -13,10 +13,10 @@ Concept A
 - [x] T09 · codex · Thực hiện quản trị R02, đổi quyền, khóa/mở, cấp tài khoản và phân công giảng viên có kiểm tra ràng buộc.
 - [x] T10 · deepseek · Viết router quản trị R02 với Zod và schema tài khoản dùng chung.
 - [x] T11 · codex · Tích hợp đợt đầu R01–R04 vào Express bằng registry tường minh, giữ health, Swagger và middleware lỗi.
-- [ ] T12 · deepseek · Cập nhật OpenAPI đợt đầu cho tài khoản, quản trị, lớp, đăng ký và health.
+- [x] T12 · deepseek · Cập nhật OpenAPI đợt đầu cho tài khoản, quản trị, lớp, đăng ký và health.
 - [x] T13 · deepseek · Xây dựng fixture kiểm thử dùng chung cho HTTP và Playwright với Ctx và Prisma test riêng.
-- [ ] T14 · deepseek · Thay kiểm thử backend mẫu bằng kiểm thử sản phẩm R01–R02 và giữ hồi quy health/404.
-- [ ] T15 · deepseek · Kiểm thử HTTP R03–R04, tập trung cạnh tranh và lịch học.
+- [x] T14 · deepseek · Thay kiểm thử backend mẫu bằng kiểm thử sản phẩm R01–R02 và giữ hồi quy health/404.
+- [x] T15 · deepseek · Kiểm thử HTTP R03–R04, tập trung cạnh tranh và lịch học.
 - [x] T16 · codex · Thiết lập phiên frontend, Axios Bearer, AuthProvider và cô lập cache theo người dùng.
 - [ ] T17 · gemini · Thiết kế AppShell A+ responsive và thẻ lớp có điều kiện đăng ký.
 - [x] T18 · deepseek · Làm form đăng nhập, đăng ký sinh viên, hồ sơ và đổi mật khẩu theo mẫu A+.

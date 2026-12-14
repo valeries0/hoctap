@@ -1,0 +1,300 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const { Ctx } = require('./helpers');
+
+test('Đăng ký tự cấp vai trò STUDENT, chuẩn hóa dữ liệu, chặn nâng quyền và trùng lặp', async (t) => {
+  const ctx = await Ctx.start(t);
+  const fx = await ctx.fixture(t);
+  const code = `${fx.namespace}_sv1`;
+  const email = `${fx.namespace}_SV1@Example.Test`;
+  const password = 'MatKhau@123';
+
+  const elevateAdmin = await fx.request('/auth/register', {
+    method: 'POST',
+    body: { code, email, fullName: 'Nguyễn Văn An', password, role: 'ADMIN' },
+  });
+  assert.equal(elevateAdmin.status, 400);
+  assert.equal((await elevateAdmin.json()).code, 'VALIDATION');
+
+  const elevateTeacher = await fx.request('/auth/register', {
+    method: 'POST',
+    body: { code, email, fullName: 'Nguyễn Văn An', password, role: 'TEACHER' },
+  });
+  assert.equal(elevateTeacher.status, 400);
+  assert.equal((await elevateTeacher.json()).code, 'VALIDATION');
+
+  const shortPassword = await fx.request('/auth/register', {
+    method: 'POST',
+    body: { code, email, fullName: 'Nguyễn Văn An', password: '1234567' },
+  });
+  assert.equal(shortPassword.status, 400);
+  assert.equal((await shortPassword.json()).code, 'VALIDATION');
+
+  const longPassword = await fx.request('/auth/register', {
+    method: 'POST',
+    body: { code, email, fullName: 'Nguyễn Văn An', password: 'á'.repeat(37) },
+  });
+  assert.equal(longPassword.status, 400);
+  assert.equal((await longPassword.json()).code, 'VALIDATION');
+
+  const createdRes = await fx.request('/auth/register', {
+    method: 'POST',
+    body: {
+      code: `  ${code}  `,
+      email: `  ${email}  `,
+      fullName: '  Nguyễn Văn An  ',
+      password,
+    },
+  });
+  assert.equal(createdRes.status, 201);
+  const created = await createdRes.json();
+  assert.equal(typeof created.token, 'string');
+  assert.ok(created.token.length > 0); 
+  assert.equal(typeof created.expiresAt, 'string');
+  assert.equal(created.user.role, 'STUDENT');
+  assert.equal(created.user.code, code.toUpperCase());
+  assert.equal(created.user.email, email.toLowerCase());
+  assert.equal(created.user.fullName, 'Nguyễn Văn An');
+  assert.equal(created.user.phone, null);
+  assert.equal(created.user.locked, false);
+  assert.equal('passwordHash' in created.user, false);
+
+  const meRes = await fx.request('/me', { token: created.token });
+  assert.equal(meRes.status, 200);
+  assert.deepEqual(await meRes.json(), created.user);
+
+  const dupEmail = await fx.request('/auth/register', {
+    method: 'POST',
+    body: {
+      code: `${fx.namespace}_SV2`,
+      email: email.toLowerCase(),
+      fullName: 'Trần Văn B',
+      password,
+    },
+  });
+  assert.equal(dupEmail.status, 409);
+  assert.equal((await dupEmail.json()).code, 'EMAIL_TAKEN');
+
+  const dupCode = await fx.request('/auth/register', {
+    method: 'POST',
+    body: {
+      code: code.toUpperCase(),
+      email: `${fx.namespace}_sv2@example.test`,
+      fullName: 'Trần Văn B',
+      password,
+    },
+  });
+  assert.equal(dupCode.status, 409);
+  assert.equal((await dupCode.json()).code, 'CODE_TAKEN');
+});
+
+test('Đăng nhập bằng email hoặc mã số, báo lỗi chung khi sai và chặn tài khoản khóa', async (t) => {
+  const ctx = await Ctx.start(t);
+  const fx = await ctx.fixture(t);
+
+  const byEmailRes = await fx.request('/auth/login', {
+    method: 'POST',
+    body: { identifier: ` ${fx.student.email.toUpperCase()} `, password: fx.student.password },
+  });
+  assert.equal(byEmailRes.status, 200);
+  const byEmail = await byEmailRes.json();
+  assert.equal(byEmail.user.id, fx.student.id);
+  assert.equal('passwordHash' in byEmail.user, false);
+
+  const byCodeRes = await fx.request('/auth/login', {
+    method: 'POST',
+    body: { identifier: ` ${fx.student.code.toLowerCase()} `, password: fx.student.password },
+  });
+  assert.equal(byCodeRes.status, 200);
+  const byCode = await byCodeRes.json();
+  assert.equal(byCode.user.id, fx.student.id);
+  assert.notEqual(byCode.token, byEmail.token);
+
+  const wrongPassRes = await fx.request('/auth/login', {
+    method: 'POST',
+    body: { identifier: fx.student.email, password: 'SaiMatKhau@123' },
+  });
+  assert.equal(wrongPassRes.status, 401);
+  const wrongPass = await wrongPassRes.json();
+  assert.equal(wrongPass.code, 'INVALID_CREDENTIALS');
+
+  const missingUserRes = await fx.request('/auth/login', {
+    method: 'POST',
+    body: { identifier: `${fx.namespace}_KHONG_CO`, password: 'SaiMatKhau@123' },
+  });
+  assert.equal(missingUserRes.status, 401);
+  const missingUser = await missingUserRes.json();
+  assert.equal(missingUser.code, 'INVALID_CREDENTIALS');
+  assert.equal(missingUser.message, wrongPass.message);
+
+  const lockedUser = await fx.createUser('STUDENT', { locked: true });
+  const lockedWrongPass = await fx.request('/auth/login', {
+    method: 'POST',
+    body: { identifier: lockedUser.code, password: 'SaiMatKhau@123' },
+  });
+  assert.equal(lockedWrongPass.status, 401);
+  assert.equal((await lockedWrongPass.json()).code, 'INVALID_CREDENTIALS');
+
+  const lockedRightPass = await fx.request('/auth/login', {
+    method: 'POST',
+    body: { identifier: lockedUser.code, password: lockedUser.password },
+  });
+  assert.equal(lockedRightPass.status, 403);
+  assert.equal((await lockedRightPass.json()).code, 'ACCOUNT_LOCKED');
+});
+
+test('PATCH /me không ghi đè trường vắng mặt, kiểm dữ liệu và trùng email', async (t) => {
+  const ctx = await Ctx.start(t);
+  const fx = await ctx.fixture(t);
+  const session = await fx.login(fx.student);
+
+  const emptyPatch = await fx.request('/me', {
+    method: 'PATCH',
+    token: session.token,
+    body: {},
+  });
+  assert.equal(emptyPatch.status, 400);
+  assert.equal((await emptyPatch.json()).code, 'VALIDATION');
+
+  const forbiddenField = await fx.request('/me', {
+    method: 'PATCH',
+    token: session.token,
+    body: { role: 'ADMIN' },
+  });
+  assert.equal(forbiddenField.status, 400);
+  assert.equal((await forbiddenField.json()).code, 'VALIDATION');
+
+  const badPhone = await fx.request('/me', {
+    method: 'PATCH',
+    token: session.token,
+    body: { phone: '123-45' },
+  });
+  assert.equal(badPhone.status, 400);
+  assert.equal((await badPhone.json()).code, 'VALIDATION');
+
+  const updateBothRes = await fx.request('/me', {
+    method: 'PATCH',
+    token: session.token,
+    body: { fullName: 'Trần Thị Bình', phone: '+84 912-345-678' },
+  });
+  assert.equal(updateBothRes.status, 200);
+  const afterBoth = await updateBothRes.json();
+  assert.equal(afterBoth.fullName, 'Trần Thị Bình');
+  assert.equal(afterBoth.phone, '+84 912-345-678');
+  assert.equal(afterBoth.email, fx.student.email);
+
+  const updateNameOnlyRes = await fx.request('/me', {
+    method: 'PATCH',
+    token: session.token,
+    body: { fullName: 'Trần Bình' },
+  });
+  assert.equal(updateNameOnlyRes.status, 200);
+  const afterNameOnly = await updateNameOnlyRes.json();
+  assert.equal(afterNameOnly.fullName, 'Trần Bình');
+  assert.equal(afterNameOnly.phone, '+84 912-345-678');
+  assert.equal(afterNameOnly.email, fx.student.email);
+
+  const clearPhoneRes = await fx.request('/me', {
+    method: 'PATCH',
+    token: session.token,
+    body: { phone: null },
+  });
+  assert.equal(clearPhoneRes.status, 200);
+  const afterClearPhone = await clearPhoneRes.json();
+  assert.equal(afterClearPhone.phone, null);
+  assert.equal(afterClearPhone.fullName, 'Trần Bình');
+  assert.equal(afterClearPhone.email, fx.student.email);
+
+  const dupEmailRes = await fx.request('/me', {
+    method: 'PATCH',
+    token: session.token,
+    body: { email: fx.teacher.email },
+  });
+  assert.equal(dupEmailRes.status, 409);
+  assert.equal((await dupEmailRes.json()).code, 'EMAIL_TAKEN');
+});
+
+test('Đổi mật khẩu thu hồi mọi phiên đang hoạt động và yêu cầu mật khẩu mới', async (t) => {
+  const ctx = await Ctx.start(t);
+  const fx = await ctx.fixture(t);
+  const sessionA = await fx.login(fx.student);
+  const sessionB = await fx.login(fx.student, fx.student.code);
+
+  const wrongCurrent = await fx.request('/me/password', {
+    method: 'PUT',
+    token: sessionA.token,
+    body: { currentPassword: 'SaiMatKhau@999', newPassword: 'MatKhauMoi@123' },
+  });
+  assert.equal(wrongCurrent.status, 400);
+  assert.equal((await wrongCurrent.json()).code, 'WRONG_PASSWORD');
+
+  const stillValid = await fx.request('/me', { token: sessionA.token });
+  assert.equal(stillValid.status, 200);
+
+  const newPassword = 'MatKhauMoi@456';
+  const changeRes = await fx.request('/me/password', {
+    method: 'PUT',
+    token: sessionA.token,
+    body: { currentPassword: fx.student.password, newPassword },
+  });
+  assert.equal(changeRes.status, 200);
+  assert.deepEqual(await changeRes.json(), { ok: true });
+
+  const revokedA = await fx.request('/me', { token: sessionA.token });
+  assert.equal(revokedA.status, 401);
+  assert.equal((await revokedA.json()).code, 'UNAUTHENTICATED');
+
+  const revokedB = await fx.request('/me', { token: sessionB.token });
+  assert.equal(revokedB.status, 401);
+  assert.equal((await revokedB.json()).code, 'UNAUTHENTICATED');
+
+  const oldLogin = await fx.request('/auth/login', {
+    method: 'POST',
+    body: { identifier: fx.student.email, password: fx.student.password },
+  });
+  assert.equal(oldLogin.status, 401);
+  assert.equal((await oldLogin.json()).code, 'INVALID_CREDENTIALS');
+
+  const newLogin = await fx.request('/auth/login', {
+    method: 'POST',
+    body: { identifier: fx.student.email, password: newPassword },
+  });
+  assert.equal(newLogin.status, 200);
+});
+
+test('Đăng xuất chỉ thu hồi phiên hiện tại và từ chối body thừa', async (t) => {
+  const ctx = await Ctx.start(t);
+  const fx = await ctx.fixture(t);
+  const sessionA = await fx.login(fx.student);
+  const sessionB = await fx.login(fx.student, fx.student.code);
+
+  const extraBody = await fx.request('/auth/logout', {
+    method: 'POST',
+    token: sessionA.token,
+    body: { all: true },
+  });
+  assert.equal(extraBody.status, 400);
+  assert.equal((await extraBody.json()).code, 'VALIDATION');
+
+  const logoutRes = await fx.request('/auth/logout', {
+    method: 'POST',
+    token: sessionA.token,
+  });
+  assert.equal(logoutRes.status, 200);
+  assert.deepEqual(await logoutRes.json(), { ok: true });
+
+  const reuseMe = await fx.request('/me', { token: sessionA.token });
+  assert.equal(reuseMe.status, 401);
+  assert.equal((await reuseMe.json()).code, 'UNAUTHENTICATED');
+
+  const reuseLogout = await fx.request('/auth/logout', {
+    method: 'POST',
+    token: sessionA.token,
+  });
+  assert.equal(reuseLogout.status, 401);
+  assert.equal((await reuseLogout.json()).code, 'UNAUTHENTICATED');
+
+  const otherSessionMe = await fx.request('/me', { token: sessionB.token });
+  assert.equal(otherSessionMe.status, 200);
+  assert.equal((await otherSessionMe.json()).id, fx.student.id);
+});

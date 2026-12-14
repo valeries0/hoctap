@@ -723,7 +723,10 @@
     "T10",
     "T13",
     "T11",
-    "T18"
+    "T18",
+    "T12",
+    "T14",
+    "T15"
   ],
   "reviews": {
     "T01": {
@@ -781,6 +784,18 @@
     "T18": {
       "author": "codex",
       "reviewer": "gemini"
+    },
+    "T12": {
+      "author": "gemini",
+      "reviewer": "lead"
+    },
+    "T14": {
+      "author": "gemini",
+      "reviewer": "lead"
+    },
+    "T15": {
+      "author": "gemini",
+      "reviewer": "lead"
     }
   },
   "checks": [],
