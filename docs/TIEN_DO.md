@@ -108,3 +108,8 @@ Concept A+ (mã A), kết hợp bảng điểm của B và dashboard của C.
 - Áp dụng migration 20261216000500_reset và 20261216000600_finance trên webkit_test và public. 24 lớp cũ có 2–4 tín chỉ. Đơn giá ban đầu 800.000 đồng, tổng tín chỉ ngành ban đầu 130. Không reset dữ liệu. Xem quy tắc giá, rút lớp và giả lập tại README.
 - Đã tích hợp bộ lọc lớp trên navbar, tiến trình, PDF, tóm tắt cho cố vấn và liên kết một lần trong 15 phút. Đã kiểm tra phiếu tiếng Việt 50 môn, 362 tham chiếu OpenAPI, Prisma, 63/63 bài backend và 2/2 bài frontend.
 - Build Vite thành công. Playwright toàn bộ đạt 77/78, sau khi đồng bộ đóng bộ lọc với điều hướng đã chạy lại riêng bài còn lỗi 12/12 lần thành công ở 375, 768 và 1280 px. Web đã khởi động lại. Chưa tích hợp thu tiền thật hay chữ ký số.
+
+### 15/12/2026 — Mở rộng dữ liệu vận hành mẫu
+
+- Neon tạo danh mục đào tạo, DeepSeek FPT hỗ trợ danh sách tên, địa phương, điểm và chuyên cần. GPT rà soát, chỉnh logic và tích hợp vào seed. Bổ sung 512 tài khoản, 276 lớp học phần, 16 lớp hành chính và 1.079 giao dịch mẫu. Tổng cộng 593 tài khoản demo, có thêm 2 tài khoản ngoài bộ mẫu trên DB hiện tại. Kiểm tra 593 hồ sơ có ngày sinh và số điện thoại. Chạy seed lần hai không phát sinh thêm tài khoản hay lớp.
+- Backend 63/63, chạy lại seed.test.js 3/3 sau khi thêm kiểm tra danh sách quản trị và công nợ. Build Vite đạt. Playwright kiểm tra trực tiếp tiến trình và tài chính ba khóa, tìm lớp, lớp cố vấn và lớp dạy của GV9. Giữ nguyên phiên admin đang hoạt động và kiểm tra API quản trị trên DB test riêng. Web và DB phản hồi bình thường.

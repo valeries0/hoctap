@@ -87,7 +87,11 @@ node --env-file=.env.demo prisma/seed.js
 
 ### Tài khoản demo theo mã (namespace mặc định `DEMO`)
 
-Bộ demo mới có 81 tài khoản gồm 1 quản trị viên, 8 giảng viên (`DEMO_GV1` đến `DEMO_GV8`) và 72 sinh viên (`DEMO_SV1` đến `DEMO_SV72`). Có 3 khoa, 4 ngành, 5 bộ môn, 3 lớp hành chính và 24 lớp học phần, 45 ca học hằng tuần, 450 lượt đăng ký, 189 buổi học, 4.353 bản ghi điểm danh, 1.081 điểm thành phần và 186 thông báo điểm. Khi nâng cấp từ bộ demo cũ, chạy lại seed sau khi áp dụng migration để thêm tài khoản và lớp mới. Lần đầu tạo khoa, seed bổ sung các liên kết còn trống của tài khoản và lớp mẫu cũ. Chạy lại sau đó giữ các phân công đã chỉnh sửa.
+Bộ demo có 593 tài khoản gồm 1 quản trị viên, 136 giảng viên (`DEMO_GV1` đến `DEMO_GV136`) và 456 sinh viên (`DEMO_SV1` đến `DEMO_SV456`). Có 11 khoa, 20 ngành, 21 bộ môn, 19 lớp hành chính và 300 lớp học phần. Dữ liệu gồm 321 ca học hằng tuần, 6.754 lượt đăng ký, 2.541 buổi học, 60.801 bản ghi điểm danh, 14.809 điểm thành phần, 3.738 thông báo điểm và 1.079 giao dịch giả lập cho sinh viên mới.
+
+Các khóa D24, D25, D26 có lịch sử khác nhau ở mốc tháng 12/2026. Dùng `DEMO_SV73`, `DEMO_SV97`, `DEMO_SV121` để xem lần lượt 6, 4 và 2 kỳ gồm cả kỳ mở đăng ký. `DEMO_GV9` là cố vấn của `DEMO_SV73`. Số điện thoại đầu 000 và địa chỉ trong bộ mở rộng là giả lập. Không dùng để liên hệ.
+
+Chạy lại seed để bổ sung dữ liệu sau khi áp dụng migration. Lần đầu mở rộng, hồ sơ mẫu trống được bổ sung nếu tên và vai trò vẫn khớp. Học phí mẫu chỉ được ghi nhận cho tài khoản sinh viên mới, không đánh dấu thanh toán cho tài khoản đã có. Chạy lại không đổi mật khẩu hoặc ghi đè điểm, hồ sơ và giao dịch.
 
 Để xem hồ sơ mẫu, đăng nhập `DEMO_SV7` và mở **Hồ sơ**. Kiểm tra thông tin chung, địa chỉ và học vụ. Các trường số định danh và hộ chiếu được để trống. Khi demo chỉ dùng thông tin giả lập.
 

@@ -54,7 +54,7 @@ async function seed(namespaceOrOptions = {}, extraOptions = {}) {
   const namespace = options.namespace ?? process.env.DEMO_NAMESPACE ?? DEFAULT_NAMESPACE;
   const password = resolvePassword(options.password ?? process.env.DEMO_PASSWORD);
   const passwordHash = await bcrypt.hash(password, HASH_COST);
-  const dataset = buildDemoDataset(namespace, passwordHash);
+  const dataset = buildDemoDataset(namespace, passwordHash, options.expanded ?? true);
   const library = demoLibrary(dataset);
 
   const externalPrisma = options.prisma;
@@ -88,11 +88,12 @@ async function seed(namespaceOrOptions = {}, extraOptions = {}) {
       const newResultIds = new Set(resultsToCreate.map((item) => item.id));
       const notificationsToCreate = dataset.notifications.filter((item) => newResultIds.has(item.resultId));
 
+      const legacy = !await tx.faculty.findUnique({ where: { id: dataset.faculties[0].id } });
       const facultiesCount = await insertManyIfAny(tx.faculty, dataset.faculties);
       const majorsCount = await insertManyIfAny(tx.major, dataset.majors);
       const departmentsCount = await insertManyIfAny(tx.department, dataset.departments);
       const staffCount = await insertManyIfAny(tx.user, usersToCreate.filter(u => u.role !== 'STUDENT'));
-      const linked = facultiesCount ? await linkLegacyStaffAndClasses(tx, dataset, existingUserIds, existingClassIds) : [];
+      const linked = legacy ? await linkLegacyStaffAndClasses(tx, dataset, existingUserIds, existingClassIds) : [];
       const assignable = new Set([...linked, ...usersToCreate.filter(u => u.role === 'TEACHER').map(u => u.id)]);
       for (const { id } of dataset.departments) {
         const connect = dataset.memberships
@@ -124,7 +125,7 @@ async function seed(namespaceOrOptions = {}, extraOptions = {}) {
         return match ? student : { ...student, homeroomId: null };
       });
       const usersCount = staffCount + await insertManyIfAny(tx.user, students);
-      if (facultiesCount && existingUserIds.size) {
+      if (legacy && existingUserIds.size) {
         for (const room of dataset.homerooms) {
           const ids = dataset.users.filter(u => u.homeroomId === room.id && existingUserIds.has(u.id)).map(u => u.id);
           const match = savedRooms.some(r => r.id === room.id && r.majorId === room.majorId);
@@ -134,6 +135,18 @@ async function seed(namespaceOrOptions = {}, extraOptions = {}) {
           });
         }
       }
+      // Không khôi phục các trường người dùng đã xóa khi chạy seed lần sau.
+      if (facultiesCount && existingUserIds.size) {
+        for (const u of dataset.users.filter(u => existingUserIds.has(u.id))) {
+          await tx.user.updateMany({
+            where: { id: u.id, role: u.role, fullName: u.fullName, profile: { equals: {} } },
+            data: { profile: u.profile },
+          });
+        }
+      }
+      const { rate } = await tx.tuitionRate.findUniqueOrThrow({ where: { id: 1 } });
+      const payments = require('./campus').paymentHistory(dataset, students, enrollmentsToCreate, rate);
+      const paymentsCount = await insertManyIfAny(tx.tuitionPayment, payments);
       const classesCount = await insertManyIfAny(tx.courseClass, classesToCreate);
       const slotsCount = await insertManyIfAny(tx.scheduleSlot, slotsToCreate);
       const enrollmentsCount = await insertManyIfAny(tx.enrollment, enrollmentsToCreate);
@@ -148,6 +161,7 @@ async function seed(namespaceOrOptions = {}, extraOptions = {}) {
       await insertManyIfAny(tx.learningChunk, library.map(({ id, data }) => ({ postId: id, position: 0, data })));
 
       return {
+        payments: paymentsCount,
         faculties: facultiesCount,
         majors: majorsCount,
         departments: departmentsCount,
@@ -165,7 +179,7 @@ async function seed(namespaceOrOptions = {}, extraOptions = {}) {
         notifications: notificationsCount,
         library: libraryCount,
       };
-    });
+    }, { timeout: 120000 });
 
     return {
       namespace: dataset.namespace.raw,
@@ -204,8 +218,8 @@ if (require.main === module) {
     .then((result) => {
       console.log(`Đã khởi tạo dữ liệu mẫu [${result.namespace}] (mới thêm ${result.created.users} tài khoản, ${result.created.classes} lớp học phần, ${result.created.faculties} khoa, ${result.created.majors} ngành, ${result.created.departments} bộ môn và ${result.created.homerooms} lớp hành chính).`);
       console.log(`Quản trị: ${result.accounts.admin.code} (${result.accounts.admin.email})`);
-      console.log(`Giảng viên: ${result.accounts.teachers.map((t) => t.code).join(', ')}`);
-      console.log(`Sinh viên: ${result.accounts.students.map((s) => s.code).join(', ')}`);
+      console.log(`Giảng viên: ${result.accounts.teachers.length}`);
+      console.log(`Sinh viên: ${result.accounts.students.length}`);
     })
     .catch((error) => {
       console.error(`Lỗi khởi tạo dữ liệu mẫu: ${error.message}`);

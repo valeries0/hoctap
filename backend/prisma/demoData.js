@@ -499,19 +499,34 @@ const CLASS_SPECS = [
   ...extraClasses,
 ];
 
-function buildDemoDataset(rawNamespace = DEFAULT_NAMESPACE, passwordHash) {
+function legacyProfile(spec) {
+  if (spec.role === 'STUDENT') return studentProfile(Number(spec.key.slice(2)));
+  const i = spec.role === 'ADMIN' ? 0 : Number(spec.key.slice(2));
+  const [province, district, ward] = require('./campusNames').places[i * 2];
+  return {
+    gender: [1, 4, 6, 8].includes(i) ? 'Nữ' : 'Nam', birthDate: (1976 + i * 2) + '-0' + (i + 1) + '-15',
+    nationality: 'Việt Nam', ethnicity: 'Kinh', religion: 'Không', birthType: 'Trong nước',
+    birthProvince: province, hometownProvince: province, hometownDistrict: district, hometownWard: ward,
+    permanentProvince: province, permanentDistrict: district, permanentWard: ward,
+    permanentAddress: 'Căn ' + (201 + i) + ', Khu nhà công vụ mẫu',
+  };
+}
+
+function buildDemoDataset(rawNamespace = DEFAULT_NAMESPACE, passwordHash, expanded = true) {
   if (typeof passwordHash !== 'string' || !passwordHash) {
     throw new Error('Thiếu mã băm mật khẩu để dựng dữ liệu mẫu.');
   }
   const ns = normalizeNamespace(rawNamespace);
   const idOf = (scope, key) => deterministicUuid(ns.raw, scope, key);
 
-  const { faculties, majors, departments, memberships, homerooms, affiliation, courses } = buildOrganization(ns.prefix, idOf);
+  const org = buildOrganization(ns.prefix, idOf);
+  const added = expanded ? require('./campus').campus(ns.prefix, idOf, org) : { users: [], classes: [] };
+  const { faculties, majors, departments, memberships, homerooms, affiliation, courses } = org;
   const users = [];
   const userByKey = new Map();
   const accounts = { admin: null, teachers: [], students: [] };
 
-  for (const spec of USER_SPECS) {
+  for (const spec of [...USER_SPECS, ...added.users]) {
     const id = idOf('user', spec.key);
     const code = `${ns.prefix}_${spec.key}`;
     const email = `${spec.slug}.${ns.emailTag}@demo.hoctap.invalid`;
@@ -522,8 +537,8 @@ function buildDemoDataset(rawNamespace = DEFAULT_NAMESPACE, passwordHash) {
       email,
       fullName: spec.fullName,
       phone: spec.phone,
-      ...affiliation(spec),
-      profile: spec.role === 'STUDENT' ? studentProfile(Number(spec.key.slice(2))) : {},
+      ...(spec.assignment ?? affiliation(spec)),
+      profile: spec.profile ?? legacyProfile(spec),
       passwordHash,
       role: spec.role,
       locked: false,
@@ -557,7 +572,7 @@ function buildDemoDataset(rawNamespace = DEFAULT_NAMESPACE, passwordHash) {
   const publicationResults = [];
   const notifications = [];
 
-  for (const spec of CLASS_SPECS) {
+  for (const spec of [...CLASS_SPECS, ...added.classes]) {
     const classId = idOf('class', spec.key);
     const teacher = userByKey.get(spec.teacherKey);
     const classCreatedAt = utcTime(spec.createdAt);
@@ -733,6 +748,7 @@ function buildDemoDataset(rawNamespace = DEFAULT_NAMESPACE, passwordHash) {
 
   return {
     namespace: ns,
+    paymentId: key => idOf('payment', key),
     accounts,
     faculties,
     majors,
