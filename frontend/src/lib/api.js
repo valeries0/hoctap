@@ -31,7 +31,7 @@ function expireSession() {
 }
 
 function isPublicAuth(url) {
-  return url === '/auth/replace-session' || url === '/auth/login' || url === '/auth/register';
+  return url === '/auth/reset-password' || url === '/auth/replace-session' || url === '/auth/login' || url === '/auth/register';
 }
 
 // Gắn phiên ngay lúc gọi API để yêu cầu cũ không dùng token vừa đăng nhập.

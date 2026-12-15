@@ -26,6 +26,7 @@ enum Approval {
 }
 
 model User {
+  payments TuitionPayment[]
   id            String        @id @default(uuid()) @db.Uuid
   code          String        @unique
   email         String        @unique
@@ -33,6 +34,8 @@ model User {
   phone         String?
   profile       Json          @default("{}")
   passwordHash  String
+  resetHash     String? @unique
+  resetExpiresAt DateTime? @db.Timestamptz(3)
   role          Role          @default(STUDENT)
   locked        Boolean       @default(false)
   approval      Approval      @default(APPROVED)
@@ -75,6 +78,7 @@ model Session {
 }
 
 model CourseClass {
+  credits Int
   id               String           @id @default(uuid()) @db.Uuid
   code             String           @unique
   name             String
@@ -120,6 +124,8 @@ model ScheduleSlot {
 }
 
 model Enrollment {
+  paymentId String? @db.Uuid
+  payment TuitionPayment? @relation(fields: [paymentId], references: [id], onDelete: Restrict)
   id          String              @id @default(uuid()) @db.Uuid
   classId     String              @db.Uuid
   studentId   String              @db.Uuid
@@ -256,6 +262,7 @@ model Faculty {
 }
 
 model Major {
+  totalCredits Int @default(130)
   id String @id @default(uuid()) @db.Uuid
   code String @unique
   name String
@@ -381,4 +388,25 @@ model LearningNotice {
 
   @@unique([userId, postId])
   @@index([userId, readAt])
+}
+
+model TuitionRate {
+  id Int @id @default(1)
+  rate Int @default(800000)
+}
+
+model TuitionPayment {
+  id String @id @default(uuid()) @db.Uuid
+  studentId String @db.Uuid
+  student User @relation(fields: [studentId], references: [id], onDelete: Restrict)
+  academicYear String
+  semester String
+  rate Int
+  amount Decimal @db.Decimal(15, 0)
+  status String @default("PENDING")
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  finishedAt DateTime? @db.Timestamptz(3)
+  enrollments Enrollment[]
+
+  @@index([studentId, createdAt])
 }

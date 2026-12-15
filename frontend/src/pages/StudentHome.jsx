@@ -331,7 +331,7 @@ export default function StudentHome() {
                             {cls.name}
                           </h3>
                           <p className='text-xs text-fg-2 tabular-nums'>
-                            {cls.semester} · {cls.academicYear}
+                            {cls.semester} · {cls.academicYear} · {cls.credits} tín chỉ
                           </p>
                         </div>
 

@@ -234,17 +234,38 @@ async function changePassword(actor, input) {
 
   return withTransaction(async (tx) => {
     const user = await requireUser(tx, actor);
-    const updated = await tx.user.updateMany({
-      where: { id: user.id, passwordHash: account.passwordHash },
-      data: { passwordHash },
-    });
-    if (updated.count !== 1) throw wrongPassword();
-    await tx.session.updateMany({
-      where: { userId: user.id, revokedAt: null },
-      data: { revokedAt: new Date() },
-    });
-    return { ok: true };
+    return replacePassword(tx, user.id, { passwordHash: account.passwordHash }, passwordHash, wrongPassword);
   });
 }
 
-module.exports = { register, login, replaceSession, logout, getMe, updateMe, privateProfile, changePassword };
+// Sau khi khóa hàng User, đổi mật khẩu và thu hồi phiên trong cùng giao dịch.
+async function replacePassword(tx, id, condition, passwordHash, invalid) {
+  const updated = await tx.user.updateMany({
+    where: { id, ...condition },
+    data: { passwordHash, resetHash: null, resetExpiresAt: null },
+  });
+  if (updated.count !== 1) throw invalid();
+  await tx.session.updateMany({
+    where: { userId: id, revokedAt: null },
+    data: { revokedAt: new Date() },
+  });
+  return { ok: true };
+}
+
+async function resetPassword({ token, newPassword }) {
+  const invalid = () => new HttpError(400, 'Liên kết không hợp lệ hoặc đã hết hạn. Hãy xin cấp liên kết mới.', 'INVALID_RESET');
+  const resetHash = createHash('sha256').update(token).digest('hex');
+  const eligible = () => ({
+    resetHash, resetExpiresAt: { gt: new Date() }, locked: false, approval: 'APPROVED',
+    role: { in: ['TEACHER', 'STUDENT'] },
+  });
+  const account = await prisma.user.findUnique({ where: eligible(), select: { id: true } });
+  if (!account) throw invalid();
+  const passwordHash = await bcrypt.hash(newPassword, HASH_COST);
+  return withTransaction(async tx => {
+    await lockUser(tx, account.id);
+    return replacePassword(tx, account.id, eligible(), passwordHash, invalid);
+  });
+}
+
+module.exports = { resetPassword, register, login, replaceSession, logout, getMe, updateMe, privateProfile, changePassword };

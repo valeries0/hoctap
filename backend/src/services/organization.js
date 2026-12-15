@@ -151,4 +151,8 @@ function assignClass(actor, id, data) {
   });
 }
 
-module.exports = { catalog, organization, myOrganization, homerooms, createUnit, saveRoom, assignUser, assignClass };
+function updateCredits(actor, id, data) {
+  return write(actor, tx => tx.major.update({ where: { id }, data }));
+}
+
+module.exports = { updateCredits, catalog, organization, myOrganization, homerooms, createUnit, saveRoom, assignUser, assignClass };

@@ -514,7 +514,7 @@ export default function AssignmentsPage() {
                   </td>
                   <td className='px-4 py-3 whitespace-nowrap tabular-nums'>
                     <div className='text-fg'>{course.semester}</div>
-                    <div className='text-xs text-fg-2'>{course.academicYear}</div>
+                    <div className='text-xs text-fg-2'>{course.academicYear} · {course.credits} tín chỉ</div>
                   </td>
                   <td className='px-4 py-3'>
                     {course.teacher ? (
@@ -576,7 +576,7 @@ export default function AssignmentsPage() {
                       {course.code}
                     </span>
                     <span className='text-xs text-fg-2 tabular-nums'>
-                      {course.semester} · {course.academicYear}
+                      {course.semester} · {course.academicYear} · {course.credits} tín chỉ
                     </span>
                   </div>
                   <h2 className='text-base font-semibold text-fg [overflow-wrap:anywhere]'>{course.name}</h2>

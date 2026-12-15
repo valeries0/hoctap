@@ -9,6 +9,7 @@ const {
   updateMeSchema,
   updateProfileSchema,
   changePasswordSchema,
+  passwordSchema,
 } = require('../schemas/users');
 
 const router = express.Router();
@@ -19,6 +20,14 @@ function parseRequest(req, bodySchema = emptySchema) {
   parse(emptySchema, req.query);
   return parse(bodySchema, req.body);
 }
+
+router.post('/auth/reset-password', asyncHandler(async (req, res) => {
+  const input = parseRequest(req, z.strictObject({
+    token: z.string().regex(/^[A-Za-z0-9_-]{43}$/),
+    newPassword: passwordSchema,
+  }));
+  res.set('Cache-Control', 'no-store').json(await auth.resetPassword(input));
+}));
 
 router.post('/auth/register', asyncHandler(async (req, res) => {
   const input = parseRequest(req, registerSchema);

@@ -24,6 +24,7 @@ const INITIAL_FORM = {
   academicYear: '',
   startsOn: '',
   endsOn: '',
+  credits: '',
   capacity: '',
 };
 
@@ -190,6 +191,21 @@ export default function ClassForm({ onSuccess, onCancel, className }) {
             />
           </FormField>
 
+          <FormField id='class-credits' label='Số tín chỉ' required error={errors.credits}>
+            <input
+              name='credits'
+              type='number'
+              required
+              min={1}
+              max={10000}
+              step={1}
+              inputMode='numeric'
+              placeholder='3'
+              value={values.credits}
+              onChange={event => handleFieldChange('credits', event.target.value)}
+              className={cn(inputClass(Boolean(errors.credits)), 'tabular-nums')}
+            />
+          </FormField>
           <FormField
             id='class-capacity'
             label='Sĩ số tối đa'
@@ -211,9 +227,8 @@ export default function ClassForm({ onSuccess, onCancel, className }) {
               className={cn(inputClass(Boolean(errors.capacity)), 'tabular-nums')}
             />
           </FormField>
+          <AcademicSelect role='COURSE' />
         </div>
-
-        <AcademicSelect role='COURSE' />
         <FormField
           id='class-name'
           label='Tên học phần'

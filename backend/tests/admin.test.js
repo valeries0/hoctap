@@ -59,6 +59,7 @@ test('Từ chối API sai quyền giữa STUDENT, TEACHER, ADMIN và kiểm UUID
       academicYear: '2026-2027',
       startsOn: '2026-09-01',
       endsOn: '2026-12-31',
+      credits: 3,
       capacity: 20,
       slots: [{ weekday: 1, start: '08:00', end: '09:30' }],
     },

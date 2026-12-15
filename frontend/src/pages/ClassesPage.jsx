@@ -3,6 +3,7 @@ import { useSearchParams } from 'react-router-dom';
 import * as Dialog from '@radix-ui/react-dialog';
 import { ArrowRight, BookOpen, CheckCircle2, FilterX, Plus, Search, UserPlus, X } from 'lucide-react';
 import { useAuth } from '../auth/AuthProvider';
+import ClassFilters from '../components/ClassFilters';
 import ClassCard from '../components/ClassCard';
 import ClassForm from '../components/ClassForm';
 import Button from '../components/ui/Button';
@@ -89,21 +90,6 @@ export default function ClassesPage({ mode = 'search' }) {
   const items = classesQuery.data?.items || [];
   const terms = classesQuery.data?.terms || [];
 
-  const academicYears = useMemo(() => {
-    const set = new Set(terms.map(term => term.academicYear).filter(Boolean));
-    if (academicYear) set.add(academicYear);
-    return [...set].sort((a, b) => b.localeCompare(a));
-  }, [terms, academicYear]);
-
-  const semesters = useMemo(() => {
-    const scoped = academicYear
-      ? terms.filter(term => term.academicYear === academicYear)
-      : terms;
-    const set = new Set(scoped.map(term => term.semester).filter(Boolean));
-    if (semester) set.add(semester);
-    return [...set].sort((a, b) => a.localeCompare(b, 'vi'));
-  }, [terms, academicYear, semester]);
-
   const hasFilters = Boolean(q || academicYear || semester || isOpen);
 
   function updateFilters(patch) {
@@ -124,21 +110,6 @@ export default function ClassesPage({ mode = 'search' }) {
     const trimmed = searchInput.trim().slice(0, MAX_SEARCH_LENGTH);
     setSearchInput(trimmed);
     updateFilters({ q: trimmed });
-  }
-
-  function handleYearChange(nextYear) {
-    if (!nextYear) {
-      updateFilters({ academicYear: '' });
-      return;
-    }
-    const nextYearSemesters = new Set(
-      terms.filter(term => term.academicYear === nextYear).map(term => term.semester)
-    );
-    const keepSemester = !semester || nextYearSemesters.size === 0 || nextYearSemesters.has(semester);
-    updateFilters({
-      academicYear: nextYear,
-      semester: keepSemester ? semester : '',
-    });
   }
 
   function clearFilters() {
@@ -260,9 +231,6 @@ export default function ClassesPage({ mode = 'search' }) {
     };
   }, [hasFilters, mode, canCreate]);
 
-  const selectClass =
-    'min-h-11 w-full min-w-0 rounded-input border border-line-2 bg-canvas px-3 py-2 text-sm text-fg focus:border-brand';
-
   const pendingEnrollSlots = Array.isArray(pendingEnroll?.slots) ? pendingEnroll.slots : [];
   const pendingEnrollRange =
     pendingEnroll?.startsOn && pendingEnroll?.endsOn
@@ -359,60 +327,7 @@ export default function ClassesPage({ mode = 'search' }) {
           </div>
 
           <div className='grid min-w-0 gap-3 sm:grid-cols-2 lg:grid-cols-4'>
-            <div className='min-w-0 space-y-1'>
-              <label htmlFor='filter-academic-year' className='block text-xs font-medium text-fg-2'>
-                Năm học
-              </label>
-              <select
-                id='filter-academic-year'
-                value={academicYear}
-                onChange={event => handleYearChange(event.target.value)}
-                className={selectClass}
-              >
-                <option value=''>Tất cả năm học</option>
-                {academicYears.map(year => (
-                  <option key={year} value={year}>
-                    {year}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div className='min-w-0 space-y-1'>
-              <label htmlFor='filter-semester' className='block text-xs font-medium text-fg-2'>
-                Học kỳ
-              </label>
-              <select
-                id='filter-semester'
-                value={semester}
-                onChange={event => updateFilters({ semester: event.target.value })}
-                className={selectClass}
-              >
-                <option value=''>Tất cả học kỳ</option>
-                {semesters.map(item => (
-                  <option key={item} value={item}>
-                    {item}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div className='min-w-0 space-y-1'>
-              <label htmlFor='filter-status' className='block text-xs font-medium text-fg-2'>
-                Trạng thái đăng ký
-              </label>
-              <select
-                id='filter-status'
-                value={isOpen}
-                onChange={event => updateFilters({ isOpen: event.target.value })}
-                className={selectClass}
-              >
-                <option value=''>Tất cả trạng thái</option>
-                <option value='true'>Đang mở</option>
-                <option value='false'>Đã đóng</option>
-              </select>
-            </div>
-
+            <ClassFilters terms={terms} values={{ academicYear, semester, isOpen }} onChange={updateFilters} />
             <div className='flex items-end'>
               {hasFilters ? (
                 <Button
@@ -510,7 +425,7 @@ export default function ClassesPage({ mode = 'search' }) {
                   <Dialog.Description className='mt-2 text-sm text-fg-2 [overflow-wrap:anywhere]'>
                     Bạn muốn đăng ký lớp{' '}
                     <span className='font-medium text-fg [overflow-wrap:anywhere]'>{pendingEnroll.name}</span> (
-                    {pendingEnroll.semester} · {pendingEnroll.academicYear})?
+                    {pendingEnroll.semester} · {pendingEnroll.academicYear} · {pendingEnroll.credits} tín chỉ)?
                   </Dialog.Description>
 
                   {pendingEnrollSlots.length > 0 || pendingEnrollRange ? (

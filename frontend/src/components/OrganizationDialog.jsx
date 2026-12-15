@@ -22,6 +22,7 @@ function Pick({ title, items, value, setValue, optional, hint, disabled = false 
 }
 
 function OrganizationForm({ kind, record, data, onClose, saving, onSave, error, initialFaculty }) {
+  const editingCredits = kind === 'majors' && record;
   const isRoom = kind === 'homerooms';
   const isStudent = kind === 'students';
   const isTeacher = kind === 'teachers';
@@ -56,6 +57,10 @@ function OrganizationForm({ kind, record, data, onClose, saving, onSave, error, 
     const fields = new FormData(event.currentTarget);
     const code = fields.get('code')?.trim();
     const name = fields.get('name')?.trim();
+    if (kind === 'majors') {
+      const totalCredits = Number(fields.get('totalCredits'));
+      return onSave(record ? { totalCredits } : { code, name, facultyId, totalCredits });
+    }
     if (isRoom) return onSave({ code, cohort: fields.get('cohort').trim(), majorId, advisorId });
     if (isStudent) return onSave({ majorId, homeroomId: homeroomId || null });
     if (isTeacher) return onSave({ facultyId, departmentIds: fields.getAll('departmentIds') });
@@ -66,7 +71,7 @@ function OrganizationForm({ kind, record, data, onClose, saving, onSave, error, 
   return (
     <form className='mt-4 space-y-4' onSubmit={submit}>
       <fieldset disabled={saving} className='min-w-0 space-y-3'>
-        {!isAssignment && (
+        {!isAssignment && !editingCredits && (
           <>
             <FormField label='Mã' required hint='Dùng chữ cái không dấu, chữ số, dấu chấm, gạch dưới hoặc gạch ngang.'>
               <input name='code' required pattern='[A-Za-z0-9._\-]+' maxLength={40}
@@ -78,7 +83,12 @@ function OrganizationForm({ kind, record, data, onClose, saving, onSave, error, 
             </FormField>
           </>
         )}
-        {kind !== 'faculties' && (
+        {kind === 'majors' && (
+          <FormField label='Tổng tín chỉ chương trình' required>
+            <input name='totalCredits' type='number' min='1' required className={fieldStyle} defaultValue={record?.totalCredits ?? 130} />
+          </FormField>
+        )}
+        {kind !== 'faculties' && !editingCredits && (
           <Pick title='Khoa' items={data.faculties} value={facultyId} setValue={changeFaculty}
             hint={!data.faculties.length ? 'Hãy tạo khoa trước.' : undefined} />
         )}
@@ -135,7 +145,7 @@ function OrganizationForm({ kind, record, data, onClose, saving, onSave, error, 
 export default function OrganizationDialog({ data, kind, title, record, onSaved, initialFaculty, userId }) {
   const [open, setOpen] = useState(false);
   const client = useQueryClient();
-  const action = !record ? 'Thêm ' + title.toLowerCase() : kind === 'homerooms' ? 'Sửa lớp hành chính' : 'Phân công';
+  const action = !record ? 'Thêm ' + title.toLowerCase() : kind === 'homerooms' ? 'Sửa lớp hành chính' : kind === 'majors' ? 'Sửa tổng tín chỉ' : 'Phân công';
   const route = ['students', 'teachers'].includes(kind) ? 'users' : kind;
   const path = '/organization/' + route;
   const save = useMutation({

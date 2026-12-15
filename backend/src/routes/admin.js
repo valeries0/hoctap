@@ -34,6 +34,11 @@ router.post('/admin/users', authenticate, adminOnly, asyncHandler(async (req, re
   res.status(201).json(await admin.createUser(req.user, body));
 }));
 
+router.post('/admin/users/:id/password-reset', authenticate, adminOnly, asyncHandler(async (req, res) => {
+  const { params } = parseRequest(req, { params: adminParams });
+  res.set('Cache-Control', 'no-store').json(await admin.issueReset(req.user, params.id));
+}));
+
 router.patch('/admin/users/:id', authenticate, adminOnly, asyncHandler(async (req, res) => {
   const { params, body } = parseRequest(req, { params: adminParams, body: updateUserSchema });
   res.json(await admin.updateUser(req.user, params.id, body));

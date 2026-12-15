@@ -347,7 +347,7 @@ function TeacherDashboardView({
                       {cls.code}
                     </span>
                     <span className='text-xs text-fg-2 tabular-nums'>
-                      {cls.semester} · {cls.academicYear}
+                      {cls.semester} · {cls.academicYear} · {cls.credits} tín chỉ
                     </span>
                     <OpenBadge isOpen={cls.isOpen} />
                     <PublicationBadge state={cls.publicationState} />
@@ -676,7 +676,7 @@ function AdminDashboardView({
                       {cls.code}
                     </span>
                     <span className='text-xs text-fg-2 tabular-nums'>
-                      {cls.semester} · {cls.academicYear}
+                      {cls.semester} · {cls.academicYear} · {cls.credits} tín chỉ
                     </span>
                   </div>
                   <p className='mt-1.5 text-sm font-semibold text-fg [overflow-wrap:anywhere]'>
@@ -751,7 +751,7 @@ function AdminDashboardView({
                         <p className='text-xs text-fg-2 [overflow-wrap:anywhere]'>{cls.name}</p>
                       </td>
                       <td className='px-3 py-2.5 whitespace-nowrap text-fg-2 tabular-nums'>
-                        {cls.semester} · {cls.academicYear}
+                        {cls.semester} · {cls.academicYear} · {cls.credits} tín chỉ
                       </td>
                       <td className='px-3 py-2.5 text-fg [overflow-wrap:anywhere]'>
                         {cls.teacher?.fullName || '—'}

@@ -7,7 +7,7 @@ const YEAR_RE = /^(\d{4})-(\d{4})$/;
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 const START_TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
 const END_TIME_RE = /^(([01]\d|2[0-3]):[0-5]\d|24:00)$/;
-const ENROLLMENT_RESOURCES = ['classes', 'class', 'roster', 'dashboard', 'timetable', 'results', 'notifications', '/materials'];
+const ENROLLMENT_RESOURCES = ['classes', 'class', 'roster', 'dashboard', 'timetable', 'results', 'notifications', '/materials', 'finance', 'progress'];
 const CLASS_RESOURCES = ['classes', 'class', 'roster', 'dashboard', 'timetable'];
 
 export const MAX_SLOTS = 50;
@@ -114,6 +114,14 @@ export function validateClassInput(draft) {
     errors.endsOn = 'Ngày kết thúc phải bằng hoặc sau ngày bắt đầu.';
   }
 
+  const creditsRaw = String(draft?.credits ?? '').trim();
+  const credits = Number(creditsRaw);
+  if (!creditsRaw) {
+    errors.credits = 'Vui lòng nhập số tín chỉ.';
+  } else if (!/^\d+$/.test(creditsRaw) || credits < 1 || credits > 10000) {
+    errors.credits = 'Số tín chỉ phải là số nguyên từ 1 đến 10000.';
+  }
+
   const capacityRaw = String(draft?.capacity ?? '').trim();
   let capacity = null;
   if (!capacityRaw) {
@@ -208,6 +216,7 @@ export function validateClassInput(draft) {
           academicYear,
           startsOn,
           endsOn,
+          credits,
           capacity,
           slots: parsedSlots.map(({ weekday, start, end }) => ({ weekday, start, end })),
         }

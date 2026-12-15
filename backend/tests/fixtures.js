@@ -47,6 +47,7 @@ async function removeFixture(tx, userIds, classIds, facultyIds) {
   await tx.gradeComponent.deleteMany({ where: byClass });
   await tx.classSession.deleteMany({ where: byClass });
   await tx.enrollment.deleteMany({ where: enrollment });
+  await tx.tuitionPayment.deleteMany({ where: { studentId: users } });
   await tx.scheduleSlot.deleteMany({ where: byClass });
   await tx.courseClass.deleteMany({ where: { id: classes } });
   await tx.session.deleteMany({ where: { userId: users } });
@@ -147,6 +148,7 @@ async function createFixture(ctx = 'http://localhost:4000/api') {
         academicYear: overrides.academicYear ?? '2026-2027',
         startsOn: new Date(overrides.startsOn ?? '2026-09-01'),
         endsOn: new Date(overrides.endsOn ?? '2026-12-31'),
+        credits: overrides.credits ?? 3,
         capacity: overrides.capacity ?? 30,
         isOpen: overrides.isOpen ?? false,
         teacherId: overrides.teacherId ?? teacher.id,

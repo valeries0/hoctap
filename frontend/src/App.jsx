@@ -9,6 +9,9 @@ import Button from './components/ui/Button';
 import Feedback from './components/ui/Feedback';
 import AuthPage from './pages/AuthPage';
 
+import { ResetPage } from './pages/ResetPage.jsx';
+const FinancePage = lazy(() => import('./pages/FinancePage'));
+const ProgressPage = lazy(() => import('./pages/ProgressPage'));
 const ScanPage = lazy(() => import('./pages/ScanPage'));
 const OrganizationPage = lazy(() => import('./pages/OrganizationPage'));
 const LearningPanel = lazy(() => import('./components/LearningPanel'));
@@ -95,6 +98,7 @@ export default function App() {
       <Routes>
         <Route path='/dang-nhap' element={<AuthPage mode='login' />} />
         <Route path='/dang-ky' element={<AuthPage mode='register' />} />
+        <Route path='/dat-lai-mat-khau' element={<ResetPage />} />
 
         <Route element={<ProtectedLayout />}>
           <Route index element={<HomeRoute />} />
@@ -106,6 +110,10 @@ export default function App() {
 
           <Route element={<RequireRole roles={['STUDENT']} />}>
             <Route path='/diem-danh' element={<ScanPage />} />
+            <Route path='/tien-trinh-hoc-tap' element={<ProgressPage />} />
+            <Route path='/tai-chinh' element={<Navigate to='/tai-chinh/cong-no' replace />} />
+            <Route path='/tai-chinh/cong-no' element={<FinancePage />} />
+            <Route path='/tai-chinh/lich-su' element={<FinancePage history />} />
             <Route path='/tim-lop' element={<ClassesPage key='search' mode='search' />} />
             <Route path='/lop-cua-toi' element={<ClassesPage key='mine' mode='mine' />} />
             <Route path='/lop-cua-toi/:classId' element={<ClassPage />} />
@@ -122,6 +130,7 @@ export default function App() {
 
           <Route element={<RequireRole roles={['ADMIN']} />}>
             <Route path='/quan-tri' element={<Dashboard role='ADMIN' />} />
+            <Route path='/quan-tri/tai-chinh' element={<FinancePage admin />} />
             <Route path='/quan-tri/to-chuc' element={<OrganizationPage />} />
             <Route path='/quan-tri/tai-khoan' element={<UsersPage />} />
             <Route path='/quan-tri/lop-hoc-phan' element={<AssignmentsPage />} />

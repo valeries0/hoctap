@@ -74,3 +74,10 @@ User.approval có ba giá trị PENDING, APPROVED và REJECTED. Đăng ký công
 ## Lịch công bố điểm
 
 CourseClass.scheduledAt có kiểu TIMESTAMPTZ(3), có chỉ mục để lấy các lớp đến hạn. Trigger cancel_outdated_release xóa lịch khi gradeVersion, publishedVersion hoặc teacherId thay đổi. Khóa tài khoản giảng viên cũng hủy lịch trong giao dịch. Máy chủ quét khi khởi động rồi sau mỗi lượt 2 giây. Tác vụ khóa User trước CourseClass, kiểm tra lại người phụ trách, phiên bản và thời điểm rồi dùng chung quy trình tạo bản công bố, kết quả và thông báo. Lỗi tạm thời được thử lại ở lượt sau.
+
+## Bổ sung tài chính, tín chỉ và khôi phục tài khoản
+
+- Migration 20261216000500_reset thêm User.resetHash duy nhất và resetExpiresAt, cả hai được xóa khi dùng mã thành công.
+- Migration 20261216000600_finance thêm CourseClass.credits và Major.totalCredits với CHECK dương. Mỗi lớp có số tín chỉ cố định từ khi tạo.
+- TuitionRate lưu một dòng đơn giá. TuitionPayment lưu giao dịch theo sinh viên và kỳ, thời gian, số tiền và đơn giá tại lúc khởi tạo. Chỉ mục duy nhất có điều kiện giới hạn một giao dịch PENDING cho mỗi sinh viên và kỳ. Chỉ chuyển từ PENDING sang PAID hoặc CANCELLED.
+- Enrollment.paymentId trỏ tới giao dịch đã thu. Khoản chưa thu tính trên đăng ký chưa rút. Khoản đã thu giữ đơn giá giao dịch, kể cả sau khi rút. Giao dịch khóa sinh viên trước khi đọc công nợ và khóa chia sẻ dòng đơn giá tới lúc hoàn tất. Không cập nhật lại số tiền lịch sử khi thay đổi đơn giá.

@@ -19,6 +19,7 @@ const classSelect = {
   academicYear: true,
   startsOn: true,
   endsOn: true,
+  credits: true,
   capacity: true,
   isOpen: true,
   teacherId: true,

@@ -57,7 +57,7 @@ function buildLists(data) {
 
   return {
     faculties: faculties.map(f => entry(f, f.id, majorsIn(f.id) + ' ngành', departmentsIn(f.id) + ' bộ môn', teachersIn(f.id) + ' giảng viên')),
-    majors: majors.map(m => entry(m, m.facultyId, roomsOf(m.id) + ' lớp hành chính', studentsOf(m.id) + ' sinh viên')),
+    majors: majors.map(m => entry(m, m.facultyId, m.totalCredits + ' tín chỉ', roomsOf(m.id) + ' lớp hành chính', studentsOf(m.id) + ' sinh viên')),
     departments: departments.map(d => entry(d, d.facultyId, teachersOf(d.id) + ' giảng viên', classesOf(d.id) + ' lớp học phần')),
     homerooms: homerooms.map(r => entry(r, major.get(r.majorId)?.facultyId, major.get(r.majorId)?.name,
       'Cố vấn ' + teacher.get(r.advisorId)?.fullName, rosterSize(r.id) + ' sinh viên')),
@@ -133,7 +133,7 @@ function OrganizationLists({ data, userId }) {
                 </div>
                 {kind !== 'faculties' && <p className='[overflow-wrap:anywhere]'>{facultyName || 'Chưa phân khoa'}</p>}
                 <p className='text-fg-2 [overflow-wrap:anywhere] md:col-span-1'>{summary}</p>
-                {(!canCreate || kind === 'homerooms') && (
+                {(!canCreate || kind === 'homerooms' || kind === 'majors') && (
                   <div className='md:justify-self-end'><OrganizationDialog {...dialogProps} record={record} /></div>
                 )}
               </li>

@@ -21,6 +21,7 @@ const classSelect = {
   name: true,
   semester: true,
   academicYear: true,
+  credits: true,
   capacity: true,
   isOpen: true,
   teacherId: true,
@@ -88,6 +89,7 @@ function toClass(actor, record, context) {
     academicYear: record.academicYear,
     startsOn: dateString(record.startsOn),
     endsOn: dateString(record.endsOn),
+    credits: record.credits,
     capacity: record.capacity,
     slots: record.slots.map(slotDto),
     isOpen: record.isOpen,
@@ -173,6 +175,9 @@ async function createClass(actor, input) {
       if (!years || Number(years[2]) !== Number(years[1]) + 1) {
         invalid('Năm học phải gồm hai năm liên tiếp, ví dụ 2025-2026.');
       }
+      if (!Number.isInteger(input.credits) || input.credits < 1 || input.credits > 10000) {
+        invalid('Số tín chỉ phải là số nguyên từ 1 đến 10000.');
+      }
       if (!Number.isInteger(input.capacity) || input.capacity < 1 || input.capacity > 10000) {
         invalid('Sĩ số tối đa phải là số nguyên từ 1 đến 10000.');
       }
@@ -188,6 +193,7 @@ async function createClass(actor, input) {
           academicYear,
           startsOn,
           endsOn,
+          credits: input.credits,
           capacity: input.capacity,
           teacherId: teacher.id,
           departmentId: input.departmentId,

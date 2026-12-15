@@ -101,3 +101,10 @@ Concept A+ (mã A), kết hợp bảng điểm của B và dashboard của C.
 - Đã áp dụng migration 20261216000400_release cho webkit_test và public, xác minh trigger PostgreSQL. Hẹn giờ dùng múi giờ Việt Nam. Hủy lịch nếu đổi bản nháp, danh sách đăng ký, người phụ trách, khóa tài khoản giảng viên hay công bố thủ công. Đã bổ sung 5 tài liệu vào 3 mẫu cũ, giữ nguyên tài liệu người dùng.
 - Đạt 59/59 backend, 2/2 frontend, build Vite và 63/63 Playwright. Sau khi bổ sung kiểm thử giao diện hẹn giờ, đổi, hủy, đã chạy lại 27/27 bài liên quan ở 375, 768, 1280 px. Kiểm tra 353 tham chiếu OpenAPI, thử tìm không dấu ở thư viện và chọn lịch bằng tài khoản demo sinh viên, kiểm tra màu bìa ở 1560 px. Đã khởi động lại web và kiểm tra /api/health/db.
 - Tuần 1 dựa vào thời gian mở các lớp trong phạm vi từng người dùng. Phân loại thư viện suy ra từ tiêu đề. Chưa có lịch tuần chuẩn riêng toàn trường.
+
+### 15/12/2026 — Tín chỉ, tài chính, tiến trình và hỗ trợ tài khoản
+
+- GPT điều phối và tích hợp. DeepSeek FPT viết bản đầu của bộ lọc, tiến trình và tài chính. Gemini Neon hỗ trợ đặt lại mật khẩu, rà soát và sửa giao diện tài chính.
+- Áp dụng migration 20261216000500_reset và 20261216000600_finance trên webkit_test và public. 24 lớp cũ có 2–4 tín chỉ. Đơn giá ban đầu 800.000 đồng, tổng tín chỉ ngành ban đầu 130. Không reset dữ liệu. Xem quy tắc giá, rút lớp và giả lập tại README.
+- Đã tích hợp bộ lọc lớp trên navbar, tiến trình, PDF, tóm tắt cho cố vấn và liên kết một lần trong 15 phút. Đã kiểm tra phiếu tiếng Việt 50 môn, 362 tham chiếu OpenAPI, Prisma, 63/63 bài backend và 2/2 bài frontend.
+- Build Vite thành công. Playwright toàn bộ đạt 77/78, sau khi đồng bộ đóng bộ lọc với điều hướng đã chạy lại riêng bài còn lỗi 12/12 lần thành công ở 375, 768 và 1280 px. Web đã khởi động lại. Chưa tích hợp thu tiền thật hay chữ ký số.

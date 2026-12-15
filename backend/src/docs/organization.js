@@ -8,15 +8,17 @@ const list = items => ({ type: 'array', items });
 const nullable = schema => ({ ...schema, nullable: true });
 const faculty = object({ id, code, name });
 const subunit = object({ id, code, name, facultyId: id });
+const totalCredits = { type: 'integer', minimum: 1, default: 130 };
+const major = object({ ...subunit.properties, totalCredits });
 const roomFields = { code, cohort, majorId: id, advisorId: id };
-const catalog = { faculties: list(faculty), majors: list(subunit), departments: list(subunit) };
+const catalog = { faculties: list(faculty), majors: list(major), departments: list(subunit) };
 const person = { $ref: '#/components/schemas/Person' };
 const course = { id, code, name };
 const schemas = {
   AcademicCatalog: object(catalog),
   CourseDepartment: object({ ...subunit.properties, faculty }),
   MyOrganization: object({
-    faculty: nullable(faculty), major: nullable(object({ ...subunit.properties, faculty })),
+    faculty: nullable(faculty), major: nullable(object({ ...major.properties, faculty })),
     departments: list(subunit), homeroom: nullable(object({ id, code, cohort })),
   }),
   Organization: object({
@@ -58,15 +60,21 @@ const paths = {
 for (const [path, label, input] of [
   ['faculties', 'khoa', { code, name }],
   ['departments', 'bộ môn', { code, name, facultyId: id }],
-  ['majors', 'ngành', { code, name, facultyId: id }],
+
   ['homerooms', 'lớp hành chính', roomFields],
 ]) {
   paths['/api/organization/' + path] = { post: operation('Tạo ' + label + ' (ADMIN)', object({ id, ...input }), object(input), 'post') };
 }
+paths['/api/organization/majors'] = {
+  post: operation('Tạo ngành (ADMIN)', major, {
+    ...object({ code, name, facultyId: id, totalCredits }), required: ['code', 'name', 'facultyId'],
+  }, 'post'),
+};
 for (const [path, label, input, response] of [
   ['users', 'Phân công giảng viên hoặc sinh viên', { oneOf: [
     object({ facultyId: id, departmentIds: { ...list(id), uniqueItems: true, description: 'Toàn bộ bộ môn giảng dạy, có thể khác khoa. Gửi mảng rỗng để gỡ hết.' } }), object({ majorId: id, homeroomId: optionalId }),
   ] }, person],
+  ['majors', 'Cập nhật số tín chỉ chương trình (ADMIN)', object({ totalCredits }), major],
   ['classes', 'Gán bộ môn cho lớp học phần', object({ departmentId: id }), object(course)],
   ['homerooms', 'Sửa lớp hành chính', object(roomFields), object({ id, ...roomFields })],
 ]) {

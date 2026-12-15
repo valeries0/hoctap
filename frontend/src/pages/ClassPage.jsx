@@ -320,7 +320,7 @@ export default function ClassPage() {
                 {course.code}
               </span>
               <span className='text-[13px] leading-[18px] text-fg-2 tabular-nums'>
-                {course.semester} · {course.academicYear}
+                {course.semester} · {course.academicYear} · {course.credits} tín chỉ
               </span>
               {isStudent && course.enrolled ? (
                 <span className='inline-flex items-center gap-1 rounded-full border border-brand/40 bg-hover px-2.5 py-0.5 text-xs font-medium text-fg'>
@@ -522,7 +522,7 @@ export default function ClassPage() {
                 <div className='grid grid-cols-1 gap-1 py-3 sm:grid-cols-3 sm:gap-3'>
                   <dt className='text-fg-2'>Học kỳ / Năm học</dt>
                   <dd className='text-fg tabular-nums sm:col-span-2'>
-                    {course.semester} · {course.academicYear}
+                    {course.semester} · {course.academicYear} · {course.credits} tín chỉ
                   </dd>
                 </div>
                 <div className='grid grid-cols-1 gap-1 py-3 sm:grid-cols-3 sm:gap-3'>

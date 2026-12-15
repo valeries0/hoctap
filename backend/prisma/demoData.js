@@ -571,6 +571,7 @@ function buildDemoDataset(rawNamespace = DEFAULT_NAMESPACE, passwordHash) {
       academicYear: spec.academicYear,
       startsOn: utcDate(spec.startsOn),
       endsOn: utcDate(spec.endsOn),
+      credits: 2 + (parseInt(classId.slice(0, 8), 16) % 3),
       capacity: spec.capacity,
       isOpen: spec.isOpen,
       teacherId: teacher.id,

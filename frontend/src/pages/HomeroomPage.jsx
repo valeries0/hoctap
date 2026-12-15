@@ -7,6 +7,7 @@ import { GraduationCap, RefreshCw, School, Search, UsersRound } from 'lucide-rea
 import { useAuth } from '../auth/AuthProvider';
 import { get } from '../lib/api';
 import { cn } from '../lib/cn';
+import Modal from '../components/ui/Modal';
 import Button from '../components/ui/Button';
 import Feedback from '../components/ui/Feedback';
 
@@ -26,7 +27,38 @@ function Member({ person, self = false }) {
   );
 }
 
+function Advisee({ user, student, close }) {
+  const { data, isLoading, error, refetch } = useQuery({
+    queryKey: [user.id, 'advisee', student.id],
+    queryFn: () => get('/progress/advisees/' + student.id),
+    gcTime: 0,
+  });
+  return (
+    <Modal title={student.fullName} description={student.code} close={close}>
+      <Feedback loading={isLoading} error={error} onRetry={() => refetch()}>
+        {data && <div className='mt-4 space-y-4'>
+          <dl className='space-y-2 text-sm'>
+            {[['Email', data.email], ['Lớp hành chính', data.homeroom], ['Khóa', data.cohort],
+              ['Khoa', data.faculty], ['Ngành', data.major]].map(([key, value]) =>
+              <div key={key} className='grid grid-cols-[7rem_1fr] gap-2'>
+                <dt className='text-fg-2'>{key}</dt>
+                <dd className='[overflow-wrap:anywhere]'>{value}</dd>
+              </div>)}
+          </dl>
+          <div className='rounded-card bg-brand/10 p-3'>
+            <h3 className='text-sm'>Tiến trình học tập</h3>
+            <p className='my-1 text-lg font-semibold text-brand'>{data.completedCredits} / {data.totalCredits} tín chỉ</p>
+            <progress className='block h-2 w-full accent-brand' aria-label='Tín chỉ đã hoàn thành'
+              max={data.totalCredits} value={Math.min(data.completedCredits, data.totalCredits)} />
+          </div>
+        </div>}
+      </Feedback>
+    </Modal>
+  );
+}
+
 function Roster({ room, user }) {
+  const [selected, setSelected] = useState(null);
   const [query, setQuery] = useState('');
   const search = fold(query);
   const students = room.students.filter(student =>
@@ -62,6 +94,7 @@ function Roster({ room, user }) {
           <div className='p-4'><Member person={room.advisor} self={room.advisor.id === user.id} /></div>
         </section>
       </div>
+      {selected && <Advisee student={selected} user={user} close={() => setSelected(null)} />}
       <section aria-labelledby='roster-title' className='min-w-0 space-y-3 pt-2'>
         <div className='flex flex-wrap items-center justify-between gap-2'>
           <h2 id='roster-title' className='flex items-center gap-2 text-base'>
@@ -83,7 +116,12 @@ function Roster({ room, user }) {
             {students.map(student => (
               <li key={student.id} className={cn('min-w-0 rounded-card border border-line bg-raised p-3 shadow-card',
                 student.id === user.id && 'border-brand bg-hover')}>
-                <Member person={student} self={student.id === user.id} />
+                {user.role === 'TEACHER' ? (
+                  <button type='button' className='block w-full cursor-pointer rounded-input text-left hover:text-brand'
+                    onClick={() => setSelected(student)}>
+                    <Member person={student} />
+                  </button>
+                ) : <Member person={student} self={student.id === user.id} />}
               </li>
             ))}
           </ul>

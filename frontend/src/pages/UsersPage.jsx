@@ -4,7 +4,10 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import * as Dialog from '@radix-ui/react-dialog';
 import {
   AlertCircle,
+  Check,
   CheckCircle2,
+  Copy,
+  KeyRound,
   Lock,
   RotateCcw,
   Search,
@@ -100,6 +103,20 @@ function pickDefaultNextRole(currentRole) {
   return 'TEACHER';
 }
 
+function canResetPassword(item) {
+  return (
+    item.approval === 'APPROVED' &&
+    !item.locked &&
+    (item.role === 'STUDENT' || item.role === 'TEACHER')
+  );
+}
+
+function formatDateTime(value) {
+  if (!value) return '';
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? String(value) : date.toLocaleString('vi-VN');
+}
+
 function RoleBadge({ role }) {
   return (
     <span
@@ -166,6 +183,15 @@ export default function UsersPage() {
   // Dialog khóa / mở khóa
   const [lockTarget, setLockTarget] = useState(null);
   const [lockError, setLockError] = useState(null);
+
+  // Dialog tạo liên kết đặt lại mật khẩu (chỉ lưu state cục bộ, không cache)
+  const [resetTarget, setResetTarget] = useState(null);
+  const [resetBusy, setResetBusy] = useState(false);
+  const [resetError, setResetError] = useState('');
+  const [resetResult, setResetResult] = useState(null);
+  const [resetCopied, setResetCopied] = useState(false);
+  const resetUrlInputRef = useRef(null);
+  const resetSubmittingRef = useRef(false);
 
   useEffect(() => {
     setQInput(filters.q);
@@ -396,6 +422,60 @@ export default function UsersPage() {
     lockMutation.mutate({ id: lockTarget.id, locked: !lockTarget.locked });
   }
 
+  function openResetDialog(target) {
+    setResetTarget(target);
+    setResetBusy(false);
+    setResetError('');
+    setResetResult(null);
+    setResetCopied(false);
+  }
+
+  function closeResetDialog() {
+    if (resetBusy) return;
+    setResetTarget(null);
+    setResetError('');
+    setResetResult(null);
+    setResetCopied(false);
+  }
+
+  async function handleResetGenerate() {
+    if (!resetTarget || resetSubmittingRef.current) return;
+    resetSubmittingRef.current = true;
+    setResetBusy(true);
+    setResetError('');
+    setResetCopied(false);
+    try {
+      const { data } = await api.post(`/admin/users/${resetTarget.id}/password-reset`, {});
+      const url = `${window.location.origin}/dat-lai-mat-khau#${data.token}`;
+      setResetResult({
+        url,
+        expiresAt: data.expiresAt,
+      });
+    } catch (error) {
+      setResetError(errMsg(error));
+    } finally {
+      resetSubmittingRef.current = false;
+      setResetBusy(false);
+    }
+  }
+
+  async function handleCopyResetUrl() {
+    if (!resetResult?.url) return;
+    setResetError('');
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(resetResult.url);
+      } else {
+        resetUrlInputRef.current?.select();
+        if (!document.execCommand('copy')) throw new Error();
+      }
+      setResetCopied(true);
+    } catch {
+      resetUrlInputRef.current?.select();
+      setResetError('Không thể tự động sao chép. Hãy chọn và sao chép liên kết thủ công.');
+    }
+  }
+
   return (
     <div className='w-full space-y-panel'>
       <header className='flex flex-wrap items-start justify-between gap-4'>
@@ -416,8 +496,12 @@ export default function UsersPage() {
           <div className='space-y-1 py-4 [overflow-wrap:anywhere]'>
             <p className='font-semibold'>{review.fullName}</p>
             <p>{review.code}</p>
+            <div className='pt-0.5'>
+              <RoleBadge role={review.role} />
+            </div>
             <p>{review.email}</p>
-            <p>{review.major?.name}</p>
+            <p className='tabular-nums'>SĐT: {review.phone || 'Chưa cập nhật'}</p>
+            {review.major?.name && <p>{review.major.name}</p>}
             {approvalMutation.isError && <p role='alert' className='text-danger'>{errMsg(approvalMutation.error)}</p>}
           </div>
           <div className='flex flex-wrap justify-end gap-2'>
@@ -562,7 +646,13 @@ export default function UsersPage() {
                     {item.code}
                   </span>
                 </div>
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <RoleBadge role={item.role} />
+                </div>
                 <p className="truncate text-sm text-fg-2">{item.email}</p>
+                <p className="truncate text-sm text-fg-2 tabular-nums">
+                  SĐT: {item.phone || 'Chưa cập nhật'}
+                </p>
                 {item.major?.name && (
                   <p className="truncate text-sm text-fg-2">{item.major.name}</p>
                 )}
@@ -617,6 +707,9 @@ export default function UsersPage() {
                   Email
                 </th>
                 <th scope='col' className='px-4 py-3'>
+                  Số điện thoại
+                </th>
+                <th scope='col' className='px-4 py-3'>
                   Vai trò
                 </th>
                 <th scope='col' className='px-4 py-3'>
@@ -644,6 +737,9 @@ export default function UsersPage() {
                     </td>
                     <td className='px-4 py-3 font-medium text-fg'>{item.fullName}</td>
                     <td className='px-4 py-3 text-fg-2 break-all'>{item.email}</td>
+                    <td className='px-4 py-3 text-fg-2 tabular-nums whitespace-nowrap'>
+                      {item.phone || '—'}
+                    </td>
                     <td className='px-4 py-3 whitespace-nowrap'>
                       <RoleBadge role={item.role} />
                     </td>
@@ -652,6 +748,16 @@ export default function UsersPage() {
                     </td>
                     <td className='px-4 py-3 text-right whitespace-nowrap'>
                       {item.approval !== 'APPROVED' ? reviewButton(item) : (<div className='inline-flex items-center justify-end gap-2'>
+                        {canResetPassword(item) ? (
+                          <Button
+                            variant='outline'
+                            size='sm'
+                            icon={KeyRound}
+                            onClick={() => openResetDialog(item)}
+                          >
+                            Đặt lại mật khẩu
+                          </Button>
+                        ) : null}
                         <Button
                           variant='outline'
                           size='sm'
@@ -700,6 +806,7 @@ export default function UsersPage() {
                     </div>
                     <h2 className='text-base font-semibold text-fg [overflow-wrap:anywhere]'>{item.fullName}</h2>
                     <p className='text-sm text-fg-2 break-all'>{item.email}</p>
+                    <p className='text-sm text-fg-2 tabular-nums'>SĐT: {item.phone || 'Chưa cập nhật'}</p>
                   </div>
                   <div className='flex flex-wrap items-center gap-1.5'>
                     <RoleBadge role={item.role} />
@@ -707,6 +814,17 @@ export default function UsersPage() {
                   </div>
                 </div>
                 {item.approval !== 'APPROVED' ? reviewButton(item) : (<div className='flex flex-wrap items-center gap-2 pt-1'>
+                  {canResetPassword(item) ? (
+                    <Button
+                      variant='outline'
+                      size='sm'
+                      icon={KeyRound}
+                      onClick={() => openResetDialog(item)}
+                      className='flex-1'
+                    >
+                      Đặt lại mật khẩu
+                    </Button>
+                  ) : null}
                   <Button
                     variant='outline'
                     size='sm'
@@ -1041,6 +1159,102 @@ export default function UsersPage() {
           </Dialog.Content>
         </Dialog.Portal>
       </Dialog.Root>
+
+      {resetTarget && (
+        <Modal
+          title={resetResult ? 'Liên kết đặt lại mật khẩu' : 'Tạo liên kết đặt lại mật khẩu'}
+          description={`${resetTarget.fullName} (${resetTarget.code}) · ${ROLE_LABELS[resetTarget.role]}`}
+          close={closeResetDialog}
+          busy={resetBusy}
+        >
+          {!resetResult && (
+            <p className='mt-4 text-sm'>
+              Liên kết chỉ dùng được một lần trong 15 phút. Tạo liên kết mới sẽ vô hiệu hóa liên kết cũ.
+            </p>
+          )}
+          {resetError ? (
+            <div
+              role='alert'
+              className='mt-4 flex items-start gap-2.5 rounded-xl border border-danger/60 bg-canvas p-3.5 text-sm text-danger'
+            >
+              <AlertCircle className='mt-0.5 h-5 w-5 shrink-0' strokeWidth={1.75} aria-hidden='true' />
+              <span>{resetError}</span>
+            </div>
+          ) : null}
+
+          {resetResult ? (
+            <div className='mt-4 space-y-4'>
+              <div className='space-y-1.5'>
+                <label htmlFor='reset-password-url' className='block text-sm font-medium text-fg'>
+                  Đường dẫn đặt lại mật khẩu
+                </label>
+                <div className='flex items-center gap-2'>
+                  <input
+                    ref={resetUrlInputRef}
+                    id='reset-password-url'
+                    type='text'
+                    readOnly
+                    value={resetResult.url}
+                    onFocus={event => event.target.select()}
+                    className={cn(inputClass, 'font-mono text-xs')}
+                  />
+                  <Button
+                    type='button'
+                    variant='outline'
+                    size='md'
+                    icon={resetCopied ? Check : Copy}
+                    onClick={handleCopyResetUrl}
+                    className='shrink-0'
+                  >
+                    {resetCopied ? 'Đã sao chép' : 'Sao chép'}
+                  </Button>
+                </div>
+              </div>
+
+              {resetResult.expiresAt ? (
+                <p className='text-sm text-fg-2'>
+                  Hết hạn lúc:{' '}
+                  <strong className='font-medium text-fg tabular-nums'>
+                    {formatDateTime(resetResult.expiresAt)}
+                  </strong>
+                </p>
+              ) : null}
+
+              <div
+                role='note'
+                className='rounded-xl border border-warning/40 bg-canvas p-3.5 text-sm text-fg-2'
+              >
+                Hãy sao chép trước khi đóng và chỉ gửi riêng cho chủ tài khoản.
+              </div>
+
+              <div className='flex justify-end pt-2'>
+                <Dialog.Close asChild>
+                  <Button variant='brand' size='md'>
+                    Đóng
+                  </Button>
+                </Dialog.Close>
+              </div>
+            </div>
+          ) : (
+            <div className='mt-6 flex flex-wrap justify-end gap-2'>
+              <Dialog.Close asChild>
+                <Button variant='outline' size='md' disabled={resetBusy}>
+                  Hủy
+                </Button>
+              </Dialog.Close>
+              <Button
+                variant='brand'
+                size='md'
+                icon={KeyRound}
+                loading={resetBusy}
+                onClick={handleResetGenerate}
+              >
+                Tạo liên kết
+              </Button>
+            </div>
+          )}
+        </Modal>
+      )}
     </div>
   );
 }

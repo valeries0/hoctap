@@ -12,6 +12,7 @@ function classPayload(code, overrides = {}) {
     academicYear: '2026-2027',
     startsOn: '2026-09-01',
     endsOn: '2026-12-31',
+    credits: 4,
     capacity: 30,
     slots: [{ weekday: 1, start: '08:00', end: '09:30' }],
     ...overrides,
@@ -40,6 +41,7 @@ test('Tạo lớp mặc định đóng, DTO đúng vai trò, chuẩn hóa mã v�
   assert.equal(createdRes.status, 201);
   const created = await createdRes.json();
   assert.equal(created.code, rawCode.toUpperCase());
+  assert.equal(created.credits, 4);
   assert.equal(created.isOpen, false);
   assert.equal(created.enrolledCount, 0);
   assert.equal(created.publicationState, 'UNPUBLISHED');
@@ -87,6 +89,9 @@ test('Từ chối slot sai, ngày sai, năm học sai, sĩ số sai và UUID sai
   const teacherAuth = await fixture.login(fixture.teacher);
 
   const invalidPayloads = [
+    ...[undefined, null, '', 0, -1, 1.5, 10001].map(credits =>
+      classPayload(fixture.namespace + '_V0', { credits })
+    ),
     classPayload(`${fixture.namespace}_V1`, {
       slots: [{ weekday: 1, start: '10:00', end: '10:00' }],
     }),

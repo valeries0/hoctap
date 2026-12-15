@@ -172,7 +172,7 @@ export default function ClassCard({
                 {item.code}
               </span>
               <span className='text-[13px] leading-[18px] text-fg-2 tabular-nums [overflow-wrap:anywhere]'>
-                {item.semester} · {item.academicYear}
+                {item.semester} · {item.academicYear} · {item.credits} tín chỉ
               </span>
             </div>
 

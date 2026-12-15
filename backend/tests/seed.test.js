@@ -46,6 +46,7 @@ test('Các nhóm demo đủ sĩ số, hồ sơ hợp lệ, không trùng lịch 
     const slots = demo.slots.filter(s => s.classId === course.id);
     const schedule = validateSchedule({ ...course, slots });
     const active = demo.enrollments.filter(e => e.classId === course.id && !e.withdrawnAt);
+    assert.ok([2, 3, 4].includes(course.credits));
     assert.ok(active.length <= course.capacity);
     for (const id of [course.teacherId, ...active.map(e => e.studentId)]) {
       const timetable = timetables.get(id);

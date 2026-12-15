@@ -6,6 +6,8 @@ import * as Tooltip from '@radix-ui/react-tooltip';
 import * as VisuallyHidden from '@radix-ui/react-visually-hidden';
 import {
   Bell,
+  Wallet,
+  ChartNoAxesCombined,
   BookOpen,
   Calendar,
   ChevronDown,
@@ -29,6 +31,7 @@ import {
 import { useAuth } from '../auth/AuthProvider';
 import { cn } from '../lib/cn';
 import Button from './ui/Button';
+import ClassFilterDialog from './ClassFilterDialog';
 import ThemeToggle from './ui/ThemeToggle';
 
 const MAX_SEARCH_LENGTH = 100;
@@ -44,6 +47,8 @@ const SIDEBAR_NAV = {
     { to: '/', label: 'Trang chủ', icon: Home, end: true },
     { to: '/tim-lop', label: 'Tìm lớp', icon: Search },
     { to: '/lop-cua-toi', label: 'Lớp của tôi', icon: BookOpen },
+    { to: '/tien-trinh-hoc-tap', label: 'Tiến trình học tập', icon: ChartNoAxesCombined },
+    { to: '/tai-chinh', label: 'Tài chính', icon: Wallet },
     { to: '/thoi-khoa-bieu', label: 'Lịch học', icon: Calendar },
     { to: '/tai-lieu-hoc-tap', label: 'Tài liệu học tập', icon: Library },
     { to: '/lop-hanh-chinh', label: 'Lớp hành chính', icon: School },
@@ -64,6 +69,7 @@ const SIDEBAR_NAV = {
   ADMIN: [
     { to: '/quan-tri', label: 'Tổng quan', icon: LayoutDashboard, end: true },
     { to: '/quan-tri/to-chuc', label: 'Tổ chức đào tạo', icon: Network },
+    { to: '/quan-tri/tai-chinh', label: 'Tài chính', icon: Wallet },
     { to: '/quan-tri/tai-khoan', label: 'Tài khoản', icon: Users },
     { to: '/quan-tri/lop-hoc-phan', label: 'Phân công', icon: FolderKanban },
     { to: '/tai-lieu-hoc-tap', label: 'Tài liệu học tập', icon: Library },
@@ -137,6 +143,10 @@ function getSearchConfig(role, pathname) {
 
 function getPageTitle(pathname, role) {
   if (pathname === '/') return 'Trang chủ';
+  if (pathname === '/tien-trinh-hoc-tap') return 'Tiến trình học tập';
+  if (pathname === '/tai-chinh/cong-no') return 'Công nợ';
+  if (pathname === '/tai-chinh/lich-su') return 'Lịch sử giao dịch';
+  if (pathname === '/quan-tri/tai-chinh') return 'Tài chính';
   if (pathname === '/tim-lop') return 'Tìm lớp';
   if (pathname === '/lop-cua-toi') return 'Lớp của tôi';
   if (pathname.startsWith('/lop-cua-toi/')) return 'Chi tiết lớp học phần';
@@ -378,42 +388,47 @@ export default function AppShell({ children, bell = null, title }) {
               </span>
             </div>
 
-            <form
-              role='search'
-              onSubmit={handleSearchSubmit}
-              className='hidden max-w-md flex-1 items-center md:flex'
-            >
-              <label htmlFor={searchId} className='sr-only'>
-                {searchConfig.label}
-              </label>
-              <div className='relative flex w-full items-center'>
-                <Search
-                  className='pointer-events-none absolute left-3 h-5 w-5 text-fg-2'
-                  strokeWidth={1.75}
-                  aria-hidden='true'
-                />
-                <input
-                  id={searchId}
-                  type='search'
-                  maxLength={MAX_SEARCH_LENGTH}
-                  value={searchValue}
-                  onChange={handleSearchChange}
-                  placeholder={searchConfig.placeholder}
-                  aria-invalid={searchError ? 'true' : undefined}
-                  aria-describedby={searchError ? searchErrorId : undefined}
-                  className='h-11 w-full rounded-input border border-line-2 bg-canvas py-2 pr-3 pl-10 text-sm text-fg placeholder:text-fg-2 focus:border-brand'
-                />
-                {searchError ? (
-                  <p
-                    id={searchErrorId}
-                    role='alert'
-                    className='absolute top-full right-0 left-0 z-40 mt-1 rounded-lg border border-danger/40 bg-raised px-3 py-1.5 text-xs font-medium text-danger shadow-[var(--shadow-card)]'
-                  >
-                    {searchError}
-                  </p>
-                ) : null}
-              </div>
-            </form>
+            <div className='flex min-w-0 items-center gap-2 max-md:ml-auto max-md:shrink-0 md:max-w-lg md:flex-1'>
+              <form
+                role='search'
+                onSubmit={handleSearchSubmit}
+                className='hidden min-w-0 flex-1 items-center md:flex'
+              >
+                <label htmlFor={searchId} className='sr-only'>
+                  {searchConfig.label}
+                </label>
+                <div className='relative flex w-full items-center'>
+                  <Search
+                    className='pointer-events-none absolute left-3 h-5 w-5 text-fg-2'
+                    strokeWidth={1.75}
+                    aria-hidden='true'
+                  />
+                  <input
+                    id={searchId}
+                    type='search'
+                    maxLength={MAX_SEARCH_LENGTH}
+                    value={searchValue}
+                    onChange={handleSearchChange}
+                    placeholder={searchConfig.placeholder}
+                    aria-invalid={searchError ? 'true' : undefined}
+                    aria-describedby={searchError ? searchErrorId : undefined}
+                    className='h-11 w-full rounded-input border border-line-2 bg-canvas py-2 pr-3 pl-10 text-sm text-fg placeholder:text-fg-2 focus:border-brand'
+                  />
+                  {searchError ? (
+                    <p
+                      id={searchErrorId}
+                      role='alert'
+                      className='absolute top-full right-0 left-0 z-40 mt-1 rounded-lg border border-danger/40 bg-raised px-3 py-1.5 text-xs font-medium text-danger shadow-[var(--shadow-card)]'
+                    >
+                      {searchError}
+                    </p>
+                  ) : null}
+                </div>
+              </form>
+              {searchConfig.targetPath !== '/quan-tri/tai-khoan' && (
+                <ClassFilterDialog userId={user?.id} targetPath={searchConfig.targetPath} searchValue={searchValue} />
+              )}
+            </div>
 
             <div className='flex shrink-0 items-center gap-1 md:gap-2'>
               {bell ? <div className='flex items-center'>{bell}</div> : null}

@@ -10,9 +10,24 @@ test('Tìm lớp không dấu và chuyển lịch theo ngày hoặc tuần', asy
 
   await loginViaUi(page, fx.teacher.code, fx.teacher.password)
 
-  await page.goto('/giang-day/lop?q=lap%20trinh')
+  const trigger = page.getByRole('button', { name: 'Bộ lọc lớp học phần' })
+  await trigger.click()
+  const dialog = page.getByRole('dialog', { name: 'Bộ lọc lớp học phần' })
+  await dialog.getByLabel('Từ khóa').fill('lap trinh')
+  await dialog.getByLabel('Năm học').selectOption('2026-2027')
+  await dialog.getByLabel('Học kỳ').selectOption('HK1')
+  await dialog.getByLabel('Trạng thái đăng ký').selectOption('true')
+  await expectNoHorizontalOverflow(page)
+  await dialog.getByRole('button', { name: 'Tìm kiếm' }).click()
+  await expect(page).toHaveURL(/giang-day\/lop\?q=lap\+trinh&academicYear=2026-2027&semester=HK1&isOpen=true/)
   await expect(page.getByText('Lập trình Đồ họa')).toBeVisible()
   await expectNoHorizontalOverflow(page)
+
+  await trigger.click()
+  await expect(dialog.getByLabel('Học kỳ')).toHaveValue('HK1')
+  await dialog.getByRole('button', { name: 'Xóa bộ lọc' }).click()
+  await dialog.getByRole('button', { name: 'Tìm kiếm' }).click()
+  await expect(page).toHaveURL(/giang-day\/lop$/)
 
   await page.goto('/thoi-khoa-bieu')
   await expect(page.getByLabel('Tuần học')).toBeVisible()

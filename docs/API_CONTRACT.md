@@ -137,3 +137,12 @@ Tiền tố `/classes/:id`. Tất cả version là số nguyên >=0. Trọng s�
 | GET /announcements/:id/file hoặc /materials/:id/file | Kiểm tra lại quyền với bài đăng tương ứng | 200 tệp nhị phân, 404 nếu thiếu tệp hoặc mất quyền |
 
 Với tìm kiếm lớp và tài khoản, hệ thống chuẩn hóa dấu tiếng Việt, chữ hoa, chữ thường và khoảng trắng. Kết quả trùng toàn bộ được ưu tiên trước tiền tố, chuỗi con và các từ trong cùng trường.
+
+## Bổ sung tín chỉ và tài chính
+
+Chi tiết kiểu dữ liệu trong OpenAPI tại `/api/docs/`. Khi tạo lớp, `credits` bắt buộc, nguyên 1–10000. Ngành có `totalCredits` mặc định 130. Quản trị cập nhật qua PUT `/api/organization/majors/:id`.
+
+- Sinh viên dùng GET `/api/finance` xem công nợ và giao dịch cá nhân, POST cùng đường dẫn kèm `academicYear`, `semester` để khởi tạo hoặc tiếp tục giao dịch. POST `/api/finance/:id/pay` hoặc `/api/finance/:id/cancel` chỉ áp dụng khi còn chờ. Máy chủ xác định số tiền bằng đồng Việt Nam.
+- Quản trị dùng GET `/api/admin/finance` xem tổng từng kỳ, PUT kèm `rate` nguyên từ 1 đến 100.000.000 đồng để thay đơn giá.
+- GET `/api/progress` và `/api/progress/recognition` dành cho sinh viên. Xuất PDF yêu cầu `classId` hoặc cặp `academicYear`, `semester`. GET `/api/progress/advisees/:id` chỉ cho cố vấn của sinh viên.
+- POST `/api/admin/users/:id/password-reset` cấp mã một lần. POST `/api/auth/reset-password` nhận `token` và `newPassword`. Chỉ lưu mã đã băm trong DB.

@@ -307,3 +307,13 @@ Không chỉ kiểm tra việc ẩn nút trên giao diện; kiểm chứng cả 
 ### 4. Thư viện tài liệu & Quản lý người dùng
 - Tài liệu thư viện tự động gán bìa sách có màu và phân loại theo tiêu đề.
 - Danh sách quản lý người dùng gom nhóm các tài khoản đang chờ duyệt lên đầu trang để xử lý nhanh hơn.
+
+### Tín chỉ, học phí và tiến trình
+
+Sau khi cập nhật mã nguồn, chạy `npm ci`, `npx prisma generate` và `npx prisma migrate deploy` trong `backend`. Migration gán ngẫu nhiên 2–4 tín chỉ cho lớp cũ, giữ nguyên dữ liệu khác. Các lớp tạo mới cần số tín chỉ nguyên dương. Quản trị viên vào **Tổ chức đào tạo → Ngành** để thiết lập tổng tín chỉ của từng ngành, mặc định 130.
+
+- **Tài chính → Công nợ** hiển thị giá từng lớp và số đã nộp, còn nợ từng kỳ. Giá mặc định 800.000 đồng/tín chỉ. Nút thanh toán mở giao dịch giả lập của phần chưa đóng. Đóng hộp thoại giữ giao dịch chờ, có thể mở lại hoặc hủy ở **Lịch sử giao dịch**. Giao dịch thành công không thể hủy và không chuyển tiền thật.
+- **Tài chính** của quản trị viên cho phép lọc năm học, học kỳ và đổi đơn giá cho các khoản chưa trả. Đổi giá sẽ hủy các giao dịch đang chờ theo đơn giá cũ. Đăng ký hoặc rút lớp hủy giao dịch chờ của sinh viên trong kỳ đó. Rút lớp đã trả vẫn giữ lịch sử và không tự hoàn tiền. Đăng ký lại đúng lớp đó không thu lần hai.
+- **Tiến trình học tập** liệt kê lớp đã kết thúc trước ngày hiện tại ở Việt Nam, bỏ qua lớp đã rút. Tín chỉ tích lũy dựa trên kết quả đạt ở bản công bố hiện hành. **Công nhận kết quả học tập** xuất PDF theo lớp hoặc học kỳ có điểm công bố. Đây là mẫu tham khảo, chưa ký xác nhận. Cố vấn mở **Lớp hành chính**, chọn sinh viên để xem thông tin cơ bản và số tín chỉ tích lũy.
+- Nút cạnh ô tìm lớp mở bộ lọc chung theo năm học, học kỳ và trạng thái đăng ký. Trên điện thoại, nhập từ khóa ngay trong hộp lọc.
+- Tại **Tài khoản**, quản trị viên có thể tạo liên kết đặt lại mật khẩu cho giảng viên hoặc sinh viên đã duyệt, chưa khóa. Chuyển riêng cho chủ tài khoản. Liên kết dùng một lần trong 15 phút. Cấp lại sẽ làm mất hiệu lực liên kết trước. Đặt lại thành công thu hồi phiên đăng nhập hiện hành.

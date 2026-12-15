@@ -60,7 +60,7 @@ const schemas = {
   },
   ClassInput: {
     type: 'object',
-    required: ['code', 'name', 'semester', 'academicYear', 'startsOn', 'endsOn', 'capacity', 'slots'],
+    required: ['code', 'name', 'semester', 'academicYear', 'startsOn', 'endsOn', 'credits', 'capacity', 'slots'],
     additionalProperties: false,
     properties: {
       departmentId: { type: 'string', format: 'uuid' },
@@ -70,6 +70,7 @@ const schemas = {
       academicYear: { type: 'string', pattern: '^\\d{4}-\\d{4}$', example: '2025-2026' },
       startsOn: { type: 'string', format: 'date', example: '2025-09-01' },
       endsOn: { type: 'string', format: 'date', example: '2025-12-20' },
+      credits: { type: 'integer', minimum: 1, maximum: 10000, example: 3 },
       capacity: { type: 'integer', minimum: 1, maximum: 10000, example: 60 },
       slots: {
         type: 'array',
@@ -89,6 +90,7 @@ const schemas = {
       'academicYear',
       'startsOn',
       'endsOn',
+      'credits',
       'capacity',
       'slots',
       'isOpen',
@@ -105,6 +107,7 @@ const schemas = {
       academicYear: { type: 'string', example: '2025-2026' },
       startsOn: { type: 'string', format: 'date', example: '2025-09-01' },
       endsOn: { type: 'string', format: 'date', example: '2025-12-20' },
+      credits: { type: 'integer', minimum: 1, maximum: 10000, example: 3 },
       capacity: { type: 'integer', minimum: 1, maximum: 10000, example: 60 },
       slots: { type: 'array', items: { $ref: '#/components/schemas/Slot' } },
       isOpen: { type: 'boolean', example: true },

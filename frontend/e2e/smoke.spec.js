@@ -49,12 +49,16 @@ test.describe('Luồng dọc R01–R04 và kiểm tra giao diện cơ bản', ()
       await createDialog.locator('input[name="slots[0].start"]').fill('08:00');
       await createDialog.locator('input[name="slots[0].end"]').fill('10:00');
       await createDialog.getByRole('button', { name: 'Tạo lớp học phần' }).click();
+      await expect(createDialog.getByText('Vui lòng nhập số tín chỉ.')).toBeVisible();
+      await createDialog.getByLabel(/Số tín chỉ/i).fill('3');
+      await createDialog.getByRole('button', { name: 'Tạo lớp học phần' }).click();
 
       await expect(page.getByText(`Đã tạo lớp ${classCode}`)).toBeVisible();
       const teacherCard = page.locator('article').filter({ hasText: classCode });
       await expect(teacherCard).toBeVisible();
       await expect(teacherCard).toContainText('Đã đóng');
       await expect(teacherCard).toContainText('0/2');
+      await expect(teacherCard).toContainText('3 tín chỉ');
 
       await teacherCard.getByRole('link', { name: 'Quản lý lớp' }).click();
       await expect(page).toHaveURL(/\/giang-day\/lop\//);

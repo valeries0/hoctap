@@ -1,3 +1,4 @@
+const { randomBytes, createHash } = require('node:crypto');
 const { search } = require('./search');
 const bcrypt = require('bcryptjs');
 const { HttpError } = require('../utils/http');
@@ -141,7 +142,7 @@ function updateUser(actor, id, input) {
       }
     }
 
-    const data = {};
+    const data = { resetHash: null, resetExpiresAt: null };
     if (roleChanged) Object.assign(data, {
       role: input.role, majorId: null, homeroomId: null, facultyId: null, departments: { set: [] },
       ...await affiliation(tx, input),
@@ -193,4 +194,22 @@ function assignTeacher(actor, id, teacherId) {
   });
 }
 
-module.exports = { listUsers, createUser, updateUser, assignTeacher };
+function issueReset(actor, id) {
+  return withTransaction(async tx => {
+    await lockAdminAndTarget(tx, actor, id);
+    const user = await findUser(tx, id);
+    if (user.role === 'ADMIN' || user.locked || user.approval !== 'APPROVED') {
+      throw new HttpError(409, 'Chỉ cấp liên kết cho sinh viên hoặc giảng viên đang hoạt động.', 'RESET_UNAVAILABLE');
+    }
+    const token = randomBytes(32).toString('base64url');
+    const expiresAt = new Date(Date.now() + 15 * 60 * 1000);
+    await tx.user.update({
+      where: { id },
+      data: { resetHash: createHash('sha256').update(token).digest('hex'), resetExpiresAt: expiresAt },
+      select: { id: true },
+    });
+    return { token, expiresAt };
+  });
+}
+
+module.exports = { issueReset, listUsers, createUser, updateUser, assignTeacher };

@@ -1,3 +1,4 @@
+const { invalidateTerm } = require('./finance');
 const { HttpError } = require('../utils/http');
 const { withTransaction, lockClass } = require('./locking');
 const { requireUser } = require('./permissions');
@@ -16,6 +17,7 @@ async function lockRegistration(tx, actor, id) {
 }
 
 async function membershipResult(tx, student, course, enrollment) {
+  await invalidateTerm(tx, student.id, course);
   await tx.courseClass.update({
     where: { id: course.id },
     data: { gradeVersion: { increment: 1 } },

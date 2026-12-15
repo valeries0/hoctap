@@ -42,6 +42,7 @@ const createClassSchema = z.strictObject({
   academicYear,
   startsOn: date,
   endsOn: date,
+  credits: z.number({ error: 'Vui lòng nhập số tín chỉ.' }).int().min(1).max(10000),
   capacity: z.number().int().min(1).max(10000),
   slots: z.array(slotSchema).min(1).max(50),
 }).refine((input) => input.startsOn <= input.endsOn, {
