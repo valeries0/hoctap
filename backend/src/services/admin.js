@@ -152,6 +152,10 @@ function assignTeacher(actor, id, teacherId) {
       select: { teacherId: true },
     });
     if (current.teacherId !== teacher.id) {
+      await tx.classSession.updateMany({
+        where: { classId: course.id, qrHash: { not: null } },
+        data: { qrHash: null, qrExpiresAt: null, qrTeacherId: null },
+      });
       await tx.courseClass.update({
         where: { id: course.id },
         data: { teacherId: teacher.id },

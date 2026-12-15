@@ -13,12 +13,12 @@ Dùng schema hiện có với provider postgresql và prisma-client-js. Tạo mi
 
 | Model | Trường ngoài id, createdAt | Khóa và index |
 |---|---|---|
-| User | code String, email String, fullName String, phone String?, passwordHash String, role Role default STUDENT, locked Boolean default false, updatedAt | unique code, unique email, index(role,locked) |
+| User | code String, email String, fullName String, phone String?, profile Json mặc định {}, passwordHash String, role Role default STUDENT, locked Boolean default false, updatedAt | unique code, unique email, index(role,locked) |
 | Session | userId → User, expiresAt, revokedAt? | index(userId,revokedAt), index(expiresAt) |
 | CourseClass | code String, name String, semester String, academicYear String, startsOn Date, endsOn Date, capacity Int, isOpen Boolean default false, teacherId → User, gradeVersion Int default 0, publishedVersion Int?, publishedAt?, updatedAt | unique code, index(teacherId,academicYear,semester), index(academicYear,semester,isOpen) |
 | ScheduleSlot | classId → CourseClass, weekday Int, startMinute Int, endMinute Int | unique(classId,weekday,startMinute,endMinute), index(weekday,startMinute,endMinute) |
 | Enrollment | classId → CourseClass, studentId → User, joinedAt default now(), withdrawnAt?, updatedAt | unique(classId,studentId), index(studentId,withdrawnAt), index(classId,withdrawnAt) |
-| ClassSession | classId → CourseClass, date Date, version Int default 0, updatedAt | unique(classId,date), unique(id,classId) |
+| ClassSession | classId → CourseClass, date Date, version Int default 0, qrHash String?, qrExpiresAt Instant?, qrTeacherId UUID?, updatedAt | unique(qrHash), unique(classId,date), unique(id,classId) |
 | Attendance | classId UUID, sessionId UUID, enrollmentId UUID, status AttendanceStatus, updatedAt | unique(sessionId,enrollmentId), index(enrollmentId,classId), FK(sessionId,classId) → ClassSession(id,classId), FK(enrollmentId,classId) → Enrollment(id,classId) |
 | GradeComponent | classId → CourseClass, name String, weight Decimal(5,2), position Int, updatedAt | unique(id,classId), index(classId,position) |
 | Score | classId UUID, enrollmentId UUID, componentId UUID, value Decimal(4,2), updatedAt | unique(enrollmentId,componentId), index(componentId,classId), FK(enrollmentId,classId) → Enrollment(id,classId), FK(componentId,classId) → GradeComponent(id,classId) |

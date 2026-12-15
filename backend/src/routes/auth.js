@@ -7,6 +7,7 @@ const {
   registerSchema,
   loginSchema,
   updateMeSchema,
+  updateProfileSchema,
   changePasswordSchema,
 } = require('../schemas/users');
 
@@ -42,6 +43,16 @@ router.get('/me', authenticate, asyncHandler(async (req, res) => {
 router.patch('/me', authenticate, asyncHandler(async (req, res) => {
   const input = parseRequest(req, updateMeSchema);
   res.json(await auth.updateMe(req.user, input));
+}));
+
+router.get('/me/profile', authenticate, asyncHandler(async (req, res) => {
+  parseRequest(req);
+  res.set('Cache-Control', 'no-store').json(await auth.privateProfile(req.user));
+}));
+
+router.patch('/me/profile', authenticate, asyncHandler(async (req, res) => {
+  const input = parseRequest(req, updateProfileSchema);
+  res.set('Cache-Control', 'no-store').json(await auth.privateProfile(req.user, input));
 }));
 
 router.put('/me/password', authenticate, asyncHandler(async (req, res) => {

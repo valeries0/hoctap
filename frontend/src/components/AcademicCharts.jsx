@@ -1,4 +1,5 @@
 import { useId } from 'react';
+import { SCORE_BANDS, countInBand } from '../lib/scoreBands';
 import { RotateCcw } from 'lucide-react';
 import { cn } from '../lib/cn';
 import Button from './ui/Button';
@@ -45,20 +46,6 @@ const TONE_STYLES = {
   },
 };
 
-export const HISTOGRAM_BUCKETS = [
-  { index: 0, shortLabel: '0', label: '0 đến dưới 1', rangeLabel: '[0, 1)', passing: false },
-  { index: 1, shortLabel: '1', label: '1 đến dưới 2', rangeLabel: '[1, 2)', passing: false },
-  { index: 2, shortLabel: '2', label: '2 đến dưới 3', rangeLabel: '[2, 3)', passing: false },
-  { index: 3, shortLabel: '3', label: '3 đến dưới 4', rangeLabel: '[3, 4)', passing: false },
-  { index: 4, shortLabel: '4', label: '4 đến dưới 5', rangeLabel: '[4, 5)', passing: false },
-  { index: 5, shortLabel: '5', label: '5 đến dưới 6', rangeLabel: '[5, 6)', passing: true },
-  { index: 6, shortLabel: '6', label: '6 đến dưới 7', rangeLabel: '[6, 7)', passing: true },
-  { index: 7, shortLabel: '7', label: '7 đến dưới 8', rangeLabel: '[7, 8)', passing: true },
-  { index: 8, shortLabel: '8', label: '8 đến dưới 9', rangeLabel: '[8, 9)', passing: true },
-  { index: 9, shortLabel: '9', label: '9 đến dưới 10', rangeLabel: '[9, 10)', passing: true },
-  { index: 10, shortLabel: '10', label: 'Đúng 10,0', rangeLabel: '10', passing: true },
-];
-
 export function formatDecimal(value) {
   if (value === null || value === undefined || value === '') return '—';
   const num = Number(value);
@@ -84,13 +71,6 @@ export function safePercent(part, total) {
   const t = Number(total);
   if (!Number.isFinite(p) || !Number.isFinite(t) || t <= 0 || p <= 0) return 0;
   return Math.round((p / t) * 1000) / 10;
-}
-
-export function safeBarPercent(value, max) {
-  const v = Number(value);
-  const m = Number(max);
-  if (!Number.isFinite(v) || !Number.isFinite(m) || m <= 0 || v <= 0) return 0;
-  return Math.max(6, Math.min(100, Math.round((v / m) * 100)));
 }
 
 export function KpiCard({ label, value, hint, icon: Icon, tone = 'default', className }) {
@@ -227,12 +207,9 @@ export function ScoreHistogramChart({
   className,
 }) {
   const headingId = useId();
-  const counts = HISTOGRAM_BUCKETS.map(bucket => {
-    const raw = Array.isArray(histogram) ? Number(histogram[bucket.index]) : 0;
-    return Number.isFinite(raw) && raw > 0 ? raw : 0;
-  });
+  const counts = SCORE_BANDS.map(band => countInBand(histogram, band));
   const total = counts.reduce((sum, count) => sum + count, 0);
-  const maxCount = counts.reduce((max, count) => Math.max(max, count), 0);
+  const maxCount = Math.max(...counts);
 
   return (
     <section
@@ -259,109 +236,66 @@ export function ScoreHistogramChart({
           Chưa có dữ liệu điểm tổng kết để vẽ phổ điểm.
         </p>
       ) : (
-        <div
-          role='region'
-          aria-label={`${title} — biểu đồ cột`}
-          className='mt-4 overflow-x-auto pb-1'
-        >
-          <div className='grid min-w-[484px] grid-cols-11 items-end gap-1.5 pt-2'>
-            {HISTOGRAM_BUCKETS.map(bucket => {
-              const count = counts[bucket.index];
-              const pct = safePercent(count, total);
-              const barHeight = count > 0 ? safeBarPercent(count, maxCount) : 0;
-              const isSelected = selectedBucket === bucket.index;
-              const ariaLabel = `Nhóm điểm ${bucket.label}: ${formatInt(count)} ${unitLabel} (${formatPercent(pct)})`;
-
-              return (
-                <button
-                  key={bucket.index}
-                  type='button'
-                  aria-pressed={isSelected}
-                  aria-label={ariaLabel}
-                  onClick={() => onSelectBucket?.(isSelected ? null : bucket.index)}
-                  className={cn(
-                    'group flex min-h-44 flex-col items-center justify-end gap-1.5 rounded-xl border p-1.5 text-center motion-safe:transition-colors motion-safe:duration-150',
-                    isSelected
-                      ? 'border-brand bg-hover text-fg ring-2 ring-brand'
-                      : 'border-transparent bg-canvas/60 text-fg hover:border-line-2 hover:bg-hover'
-                  )}
-                >
-                  <span className='text-xs font-semibold text-fg tabular-nums'>{formatInt(count)}</span>
-                  <span className='flex h-28 w-full items-end justify-center'>
-                    <span
-                      aria-hidden='true'
-                      className={cn(
-                        'block w-full max-w-7 rounded-t-md motion-safe:transition-[height] motion-safe:duration-150',
-                        count === 0
-                          ? 'h-1 bg-line'
-                          : bucket.passing
-                            ? 'bg-success'
-                            : 'bg-danger'
-                      )}
-                      style={count > 0 ? { height: `${barHeight}%` } : undefined}
-                    />
-                  </span>
-                  <span className='text-xs font-medium text-fg-2 tabular-nums group-hover:text-fg'>
-                    {bucket.shortLabel}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
+        <div className='mt-4 overflow-x-auto'>
+          <table className='w-full min-w-[294px] table-fixed border-collapse text-center text-xs tabular-nums sm:text-sm'>
+            <caption className='sr-only'>{title} theo số lượng và tỷ lệ {unitLabel} đủ điểm</caption>
+            <colgroup span={2} />
+            <colgroup span={4} />
+            <thead>
+              <tr>
+                <th scope='colgroup' colSpan={2} className='border-b-2 border-danger bg-danger/10 py-2 text-danger'>
+                  Chưa đạt
+                </th>
+                <th scope='colgroup' colSpan={4} className='border-b-2 border-success bg-success/10 py-2 text-success'>
+                  Đạt
+                </th>
+              </tr>
+              <tr className='divide-x divide-line border-b border-line'>
+                {SCORE_BANDS.map(band => (
+                  <th key={band.range} scope='col' className='py-2 font-semibold'>
+                    {band.range}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              <tr className='divide-x divide-line border-b border-line'>
+                {SCORE_BANDS.map((band, index) => {
+                  const count = counts[index];
+                  const percent = formatPercent(safePercent(count, total));
+                  const isSelected = selectedBucket === index;
+                  return (
+                    <td key={band.range} className='p-0'>
+                      <button
+                        type='button'
+                        aria-pressed={isSelected}
+                        aria-label={`Nhóm điểm ${band.label}: ${formatInt(count)} ${unitLabel} (${percent})`}
+                        onClick={() => onSelectBucket?.(isSelected ? null : index)}
+                        className={cn(
+                          'flex w-full flex-col items-center gap-2 py-3 hover:bg-hover focus-visible:-outline-offset-3',
+                          isSelected && 'bg-hover ring-2 ring-brand ring-inset'
+                        )}
+                      >
+                        <span className='text-base font-semibold'>{formatInt(count)}</span>
+                        <span className='flex h-32 w-full items-end justify-center sm:h-44 2xl:h-64' aria-hidden='true'>
+                          <span
+                            className={cn(
+                              'w-3/5 max-w-14 rounded-t-md motion-safe:transition-[height]',
+                              band.bins[0] >= 5 ? 'bg-success' : 'bg-danger'
+                            )}
+                            style={{ height: `${(count / maxCount) * 100}%` }}
+                          />
+                        </span>
+                        <span className='w-full border-t border-line pt-2 text-fg-2'>{percent}</span>
+                      </button>
+                    </td>
+                  );
+                })}
+              </tr>
+            </tbody>
+          </table>
         </div>
       )}
-
-      <div className='mt-3 flex flex-wrap items-center gap-4 text-[13px] leading-[18px] text-fg-2'>
-        <span className='inline-flex items-center gap-1.5'>
-          <span className='h-2.5 w-2.5 rounded-sm bg-danger' aria-hidden='true' />
-          <span>Chưa đạt (&lt; 5,0)</span>
-        </span>
-        <span className='inline-flex items-center gap-1.5'>
-          <span className='h-2.5 w-2.5 rounded-sm bg-success' aria-hidden='true' />
-          <span>Đạt (≥ 5,0)</span>
-        </span>
-      </div>
-
-      <div
-        role='region'
-        aria-label={`Bảng số liệu ${title}`}
-        className='mt-4 overflow-x-auto border-t border-line pt-3'
-      >
-        <table className='w-full min-w-[320px] border-collapse text-left text-sm'>
-          <caption className='sr-only'>{`Bảng số liệu tương đương cho ${title}`}</caption>
-          <thead>
-            <tr className='border-b border-line text-[13px] text-fg-2'>
-              <th scope='col' className='py-1.5 pr-3 font-medium'>
-                Khoảng điểm
-              </th>
-              <th scope='col' className='px-3 py-1.5 text-right font-medium'>
-                Số lượng
-              </th>
-              <th scope='col' className='py-1.5 pl-3 text-right font-medium'>
-                Tỷ lệ
-              </th>
-            </tr>
-          </thead>
-          <tbody className='divide-y divide-line'>
-            {HISTOGRAM_BUCKETS.map(bucket => {
-              const count = counts[bucket.index];
-              const pct = total > 0 ? safePercent(count, total) : null;
-              const isSelected = selectedBucket === bucket.index;
-              return (
-                <tr key={bucket.index} className={cn(isSelected && 'bg-hover')}>
-                  <td className='py-1.5 pr-3 text-fg tabular-nums'>{bucket.rangeLabel}</td>
-                  <td className='px-3 py-1.5 text-right font-medium text-fg tabular-nums'>
-                    {formatInt(count)}
-                  </td>
-                  <td className='py-1.5 pl-3 text-right text-fg-2 tabular-nums'>
-                    {pct === null ? '—' : formatPercent(pct)}
-                  </td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
-      </div>
     </section>
   );
 }

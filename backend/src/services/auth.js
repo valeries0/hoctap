@@ -4,6 +4,7 @@ const prisma = require('../utils/prisma');
 const { HttpError } = require('../utils/http');
 const { withTransaction, lockUser } = require('./locking');
 const { requireUser } = require('./permissions');
+const { vietnamToday } = require('./timetable');
 
 const HASH_COST = 12;
 const SESSION_SECONDS = 8 * 60 * 60;
@@ -126,6 +127,29 @@ async function updateMe(actor, input) {
   }).catch(handleUniqueError);
 }
 
+// Hồ sơ riêng không đi kèm tài khoản trong phiên đăng nhập hay danh sách lớp.
+async function privateProfile(actor, changes) {
+  return withTransaction(async (tx) => {
+    // requireUser giữ khóa hàng khi gộp PATCH để hai cập nhật khác trường không ghi đè nhau.
+    const { id } = await requireUser(tx, actor);
+    const { profile } = await tx.user.findUniqueOrThrow({ where: { id }, select: { profile: true } });
+    if (!changes) return profile;
+    for (const [key, value] of Object.entries(changes)) {
+      if (value === null) delete profile[key];
+      else profile[key] = value;
+    }
+    const today = vietnamToday();
+    if (profile.birthDate > today || profile.identityIssuedOn > today) {
+      throw new HttpError(400, 'Ngày sinh và ngày cấp không được ở tương lai.', 'VALIDATION');
+    }
+    if (profile.birthDate && profile.identityIssuedOn && profile.identityIssuedOn < profile.birthDate) {
+      throw new HttpError(400, 'Ngày cấp không được trước ngày sinh.', 'VALIDATION');
+    }
+    await tx.user.update({ where: { id }, data: { profile }, select: { id: true } });
+    return profile;
+  });
+}
+
 async function changePassword(actor, input) {
   const account = await withTransaction(async (tx) => {
     const user = await requireUser(tx, actor);
@@ -151,4 +175,4 @@ async function changePassword(actor, input) {
   });
 }
 
-module.exports = { register, login, logout, getMe, updateMe, changePassword };
+module.exports = { register, login, logout, getMe, updateMe, privateProfile, changePassword };

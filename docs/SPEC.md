@@ -15,6 +15,7 @@ Chọn **A+**, mã pipeline A theo mục 7 của CONCEPTS. Giữ điều hướn
 | `/ho-so` | Cả ba | Xem mã số, vai trò, sửa thông tin, đổi mật khẩu, đăng xuất |
 | `/thong-bao` | Cả ba | Danh sách riêng, đánh dấu đã đọc, mở kết quả nếu còn quyền |
 | `/tim-lop` | Sinh viên | Tìm, lọc, kiểm tra điều kiện, đăng ký hoặc rút |
+| `/diem-danh` | Sinh viên | Quét QR qua camera, ảnh trên thiết bị hoặc liên kết, xem buổi học và xác nhận |
 | `/lop-cua-toi`, `/lop-cua-toi/:classId` | Sinh viên | Lớp đang học, thông tin và lịch, điểm danh, kết quả đã công bố |
 | `/thoi-khoa-bieu` | Sinh viên, giảng viên | Học kỳ, tuần trước/sau, hôm nay, lịch theo ngày và tuần |
 | `/giang-day/lop`, `/giang-day/lop/:classId` | Giảng viên | Tìm, tạo, mở/đóng lớp. Tổng quan, Sinh viên, Điểm danh, Bảng điểm, Thống kê |
@@ -32,7 +33,7 @@ Tất cả các mục sau đều bắt buộc. Thứ tự demo nghiệp vụ là
 | R02 | Admin tạo, tìm, đổi quyền, khóa/mở và phân công | Giảng viên tự phụ trách lớp mình tạo. Đổi phân công có hiệu lực ngay trên API. Phiên bị thu hồi khi đổi quyền hoặc khóa | Chặn tự khóa/hạ quyền, vai trò đang ràng buộc, phân công sai đối tượng. Hướng dẫn chuyển lớp hoặc xử lý đăng ký trước |
 | R03 | Giảng viên tạo lớp đủ thông tin, mở/đóng, tìm theo mã, tên, học kỳ | Lớp mới đóng, đổi trạng thái và tải lại vẫn đúng. Chỉ giảng viên phụ trách chỉnh được | Báo mã trùng, lịch không hợp lệ, sĩ số không hợp lệ, sai quyền |
 | R04 | Sinh viên tìm, đăng ký, rút và đăng ký lại | Sĩ số và danh sách khớp sau tải lại. Một chỗ cuối chỉ có một người thành công. Hai lớp trùng giờ chỉ đăng ký được một. Rút giữ nguyên lịch sử, đăng ký lại phục hồi | Hiển thị lớp trùng lịch, hết chỗ, đóng, đã đăng ký. Làm mới điều kiện sau xung đột. Chỉ rút khi còn mở |
-| R05 | Giảng viên tạo buổi, ghi và sửa điểm danh. Sinh viên xem lịch sử | Chỉ thay đổi đúng người và buổi. Đếm riêng Có mặt, Vắng, Có phép và hiển thị chưa ghi nhận | Chặn trùng ngày, người ngoài lớp, sai lớp, sửa đồng thời. Giữ thay đổi chưa lưu và cho tải lại |
+| R05 | Giảng viên tạo buổi, ghi và sửa điểm danh. Sinh viên quét mã QR, xác nhận và xem lịch sử | Chỉ thay đổi đúng người và buổi. Đếm riêng Có mặt, Vắng, Có phép và hiển thị chưa ghi nhận | Chặn trùng ngày, người ngoài lớp, sai lớp, sửa đồng thời. Giữ thay đổi chưa lưu và cho tải lại |
 | R06 | Giảng viên cấu hình trọng số, nhập và sửa điểm | Tổng đúng 100%, điểm 0–10, số 0 khác ô trống. Thiếu bất kỳ thành phần nào hiện Chưa có điểm và chưa xét đạt. Tổng kết làm tròn một chữ số rồi xét đạt từ 5,0 | Báo lệch trọng số, điểm sai, xung đột phiên bản. Không ghi một phần lô lỗi |
 | R07 | Giảng viên công bố, sửa, công bố lại. Sinh viên mở chuông và xem kết quả | Chưa công bố không thấy điểm. Sau sửa vẫn thấy bản cũ đến khi công bố lại. Mỗi lần công bố thành công tạo một thông báo cho từng sinh viên đang học, đánh dấu đọc được | Chặn công bố chưa có cấu hình, lớp rỗng, bản cũ hoặc không thay đổi. Không rò điểm nháp, kể cả qua thông báo |
 | R08 | Giảng viên xem thống kê và xuất Excel | Sĩ số, thiếu điểm, trung bình và tỷ lệ đạt khớp bảng điểm hiện hành. Hai chỉ số cuối chỉ tính người đủ điểm. Biểu đồ lọc được danh sách. Tệp `.xlsx` mở được, giữ dấu tiếng Việt, điểm trống và số 0 | Không có tổng kết hiển thị —, không chia cho 0. Từ chối xuất lớp ngoài quyền |
@@ -51,3 +52,9 @@ Tất cả các mục sau đều bắt buộc. Thứ tự demo nghiệp vụ là
 ## Ngoài phạm vi
 
 Không thêm thanh toán, học phí, chat, học liệu, thi trực tuyến, gửi email/SMS, xếp lịch tự động, nhập Excel, đăng nhập bên thứ ba hay quy trình phê duyệt. Không có yêu cầu P1 riêng được chốt. Không hoãn các tính năng bổ sung đã yêu cầu.
+
+## Mở rộng hồ sơ, điểm danh và phổ điểm
+
+- Hồ sơ riêng gồm thông tin chung, định danh, nơi sinh, quê quán, địa chỉ thường trú và học vụ. Các thông tin tự khai không thay đổi quyền hoặc dữ liệu lớp. Chỉ chủ tài khoản có quyền xem và cập nhật, số định danh và hộ chiếu được che khi hiển thị.
+- Giảng viên chiếu mã cho buổi đã chọn, đóng hoặc cấp lại. Mỗi mã ngẫu nhiên có 256 bit, máy chủ chỉ lưu SHA-256 và kiểm tra hạn 5 phút cùng quyền phụ trách. Chỉ ghi Có mặt cho chính sinh viên đang đăng ký và chưa được đánh dấu. Thao tác khóa lớp, tăng phiên bản và giữ quyền sửa thủ công của giảng viên.
+- Dashboard giảng viên và thống kê lớp dùng chung bảng phổ điểm. Gộp 11 ô API thành [0,4), [4,5), [5,7), [7,8), [8,9), [9,10]. Mỗi cột có số lượng, thanh so sánh, tỷ lệ và thao tác lọc. Không tính điểm thiếu.

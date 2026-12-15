@@ -21,8 +21,8 @@ import {
 import { useAuth } from '../auth/AuthProvider';
 import { get } from '../lib/api';
 import { cn } from '../lib/cn';
+import { SCORE_BANDS, countInBand } from '../lib/scoreBands';
 import {
-  HISTOGRAM_BUCKETS,
   KpiCard,
   ScoreHistogramChart,
   SegmentedBarChart,
@@ -138,7 +138,8 @@ function TeacherDashboardView({
   const filteredClasses = useMemo(() => {
     if (!chartFilter) return classes;
     if (chartFilter.type === 'bucket') {
-      return classes.filter(item => (Number(item?.stats?.histogram?.[chartFilter.value]) || 0) > 0);
+      const band = SCORE_BANDS[chartFilter.value];
+      return classes.filter(item => countInBand(item?.stats?.histogram, band) > 0);
     }
     if (chartFilter.type === 'result') {
       if (chartFilter.value === 'passed') {
@@ -171,7 +172,7 @@ function TeacherDashboardView({
 
   const activeFilterLabel = chartFilter
     ? chartFilter.type === 'bucket'
-      ? `Phổ điểm ${HISTOGRAM_BUCKETS[chartFilter.value]?.label ?? chartFilter.value}`
+      ? `Phổ điểm ${SCORE_BANDS[chartFilter.value]?.label ?? chartFilter.value}`
       : chartFilter.type === 'result'
         ? TEACHER_RESULT_LABELS[chartFilter.value]
         : TEACHER_ATTENDANCE_LABELS[chartFilter.value]
@@ -247,7 +248,7 @@ function TeacherDashboardView({
         />
       </div>
 
-      <div className='grid min-w-0 grid-cols-1 gap-panel lg:grid-cols-4'>
+      <div className='grid min-w-0 grid-cols-1 gap-panel md:grid-cols-2 2xl:grid-cols-4'>
         <ScoreHistogramChart
           histogram={histogram}
           selectedBucket={chartFilter?.type === 'bucket' ? chartFilter.value : null}
@@ -257,30 +258,28 @@ function TeacherDashboardView({
           unitLabel='lượt học'
           title='Phổ điểm các lớp phụ trách'
           subtitle='Chọn một cột để lọc các lớp có sinh viên thuộc khoảng điểm đó.'
-          className='lg:col-span-2'
+          className='md:col-span-2'
         />
 
-        <div className='space-y-panel lg:col-span-2'>
-          <SegmentedBarChart
-            title='Kết quả học tập'
-            subtitle='Chọn nhóm để lọc danh sách lớp phụ trách.'
-            items={resultItems}
-            selectedKey={chartFilter?.type === 'result' ? chartFilter.value : null}
-            onSelectKey={key => setChartFilter(key === null ? null : { type: 'result', value: key })}
-            unitLabel='lượt học'
-          />
+        <SegmentedBarChart
+          title='Kết quả học tập'
+          subtitle='Chọn nhóm để lọc danh sách lớp phụ trách.'
+          items={resultItems}
+          selectedKey={chartFilter?.type === 'result' ? chartFilter.value : null}
+          onSelectKey={key => setChartFilter(key === null ? null : { type: 'result', value: key })}
+          unitLabel='lượt học'
+        />
 
-          <SegmentedBarChart
-            title='Chuyên cần đã ghi nhận'
-            subtitle='Chọn trạng thái để lọc các lớp có lượt điểm danh tương ứng.'
-            items={attendanceItems}
-            selectedKey={chartFilter?.type === 'attendance' ? chartFilter.value : null}
-            onSelectKey={key =>
-              setChartFilter(key === null ? null : { type: 'attendance', value: key })
-            }
-            unitLabel='lượt'
-          />
-        </div>
+        <SegmentedBarChart
+          title='Chuyên cần đã ghi nhận'
+          subtitle='Chọn trạng thái để lọc danh sách lớp.'
+          items={attendanceItems}
+          selectedKey={chartFilter?.type === 'attendance' ? chartFilter.value : null}
+          onSelectKey={key =>
+            setChartFilter(key === null ? null : { type: 'attendance', value: key })
+          }
+          unitLabel='lượt'
+        />
       </div>
 
       <section

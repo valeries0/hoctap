@@ -5,6 +5,7 @@ import { LockKeyhole, LogOut, UserRound } from 'lucide-react';
 import { useAuth } from '../auth/AuthProvider';
 import Button from '../components/ui/Button';
 import api, { errMsg, sessionVersion } from '../lib/api';
+import PrivateProfile from '../components/PrivateProfile';
 import { AccountForm } from './AuthPage';
 
 const roleLabels = {
@@ -77,42 +78,49 @@ export default function ProfilePage() {
       <header className='flex flex-wrap items-center justify-between gap-3'>
         <div className='min-w-0 space-y-1'>
           <h1>Hồ sơ cá nhân</h1>
-          <p className='break-words text-sm text-fg-2'>Quản lý thông tin liên hệ và bảo mật tài khoản.</p>
+          <p className='break-words text-sm text-fg-2'>Thông tin bổ sung là tùy chọn và chỉ hiển thị cho bạn. Để trống rồi lưu để xóa một mục.</p>
         </div>
         <Button variant='outline' icon={LogOut} disabled={Boolean(operation)} loading={operation === 'logout'} onClick={() => run('logout', logout)}>Đăng xuất</Button>
       </header>
-      <div className='grid min-w-0 items-start gap-panel md:grid-cols-2'>
-        <section aria-labelledby='profile-title' className='min-w-0 space-y-5 rounded-card border border-line bg-raised p-4 shadow-card sm:p-6'>
-          <div className='flex items-center gap-3'>
-            <span className='grid size-11 shrink-0 place-items-center rounded-button bg-brand/10 text-brand'><UserRound aria-hidden='true' strokeWidth={1.75} /></span>
-            <h2 id='profile-title' className='text-xl'>Thông tin cá nhân</h2>
-          </div>
-          <dl className='grid gap-3 rounded-input bg-canvas p-4 text-sm sm:grid-cols-2'>
-            <div className='min-w-0'>
-              <dt className='text-fg-2'>Mã số</dt>
-              <dd className='mt-1 break-all font-semibold'>{user.code}</dd>
+      <div className='grid min-w-0 items-start gap-panel lg:grid-cols-3 2xl:grid-cols-4'>
+        <div className='min-w-0 space-y-panel'>
+          <section aria-labelledby='profile-title' className='min-w-0 space-y-4 rounded-card border border-line bg-raised p-4 shadow-card'>
+            <div className='flex items-center gap-3'>
+              <span className='grid size-11 shrink-0 place-items-center rounded-button bg-brand/10 text-brand'><UserRound aria-hidden='true' strokeWidth={1.75} /></span>
+              <div className='min-w-0'>
+                <h2 id='profile-title' className='text-base font-semibold [overflow-wrap:anywhere]'>{profile.fullName}</h2>
+                <p className='text-sm text-fg-2'>Thông tin liên hệ</p>
+              </div>
             </div>
-            <div>
-              <dt className='text-fg-2'>Vai trò</dt>
-              <dd className='mt-1 font-semibold'>{roleLabels[user.role]}</dd>
-            </div>
-          </dl>
-          <AccountForm mode='profile' initial={profile} submitLabel='Lưu thay đổi' onSave={saveProfile} disabled={Boolean(operation) && operation !== 'profile'} />
-          {refreshError && (
-            <div className='space-y-2'>
-              <p role='alert' className='text-sm text-danger'>{refreshError}</p>
-              <Button variant='outline' disabled={Boolean(operation)} onClick={() => run('refresh', reloadProfile)}>Thử đồng bộ lại</Button>
-            </div>
-          )}
-        </section>
-        <section aria-labelledby='password-title' className='min-w-0 space-y-5 rounded-card border border-line bg-raised p-4 shadow-card sm:p-6'>
-          <div className='flex items-center gap-3'>
-            <span className='grid size-11 shrink-0 place-items-center rounded-button bg-brand/10 text-brand'><LockKeyhole aria-hidden='true' strokeWidth={1.75} /></span>
-            <h2 id='password-title' className='text-xl'>Đổi mật khẩu</h2>
-          </div>
-          <p className='rounded-input bg-canvas p-4 text-sm text-fg-2'>Sau khi đổi mật khẩu, bạn sẽ đăng xuất trên tất cả thiết bị và cần đăng nhập lại.</p>
-          <AccountForm mode='password' submitLabel='Đổi mật khẩu' onSave={changePassword} disabled={Boolean(operation) && operation !== 'password'} />
-        </section>
+            <dl className='grid gap-3 rounded-input bg-canvas p-4 text-sm sm:grid-cols-2'>
+              <div className='min-w-0'>
+                <dt className='text-fg-2'>Mã số</dt>
+                <dd className='mt-1 break-all font-semibold'>{user.code}</dd>
+              </div>
+              <div>
+                <dt className='text-fg-2'>Vai trò</dt>
+                <dd className='mt-1 font-semibold'>{roleLabels[user.role]}</dd>
+              </div>
+            </dl>
+            <AccountForm mode='profile' initial={profile} submitLabel='Lưu thay đổi' onSave={saveProfile} disabled={Boolean(operation) && operation !== 'profile'} />
+            {refreshError && (
+              <div className='space-y-2'>
+                <p role='alert' className='text-sm text-danger'>{refreshError}</p>
+                <Button variant='outline' disabled={Boolean(operation)} onClick={() => run('refresh', reloadProfile)}>Thử đồng bộ lại</Button>
+              </div>
+            )}
+          </section>
+          <details className='min-w-0 space-y-4 rounded-card border border-line bg-raised p-4 shadow-card'>
+            <summary className='min-h-11 cursor-pointer py-2 font-semibold'>
+              <LockKeyhole className='mr-2 inline size-5 text-brand' aria-hidden='true' />Đổi mật khẩu
+            </summary>
+            <p className='rounded-input bg-canvas p-4 text-sm text-fg-2'>Sau khi đổi mật khẩu, bạn sẽ đăng xuất trên tất cả thiết bị và cần đăng nhập lại.</p>
+            <AccountForm mode='password' submitLabel='Đổi mật khẩu' onSave={changePassword} disabled={Boolean(operation) && operation !== 'password'} />
+          </details>
+        </div>
+        <div className='min-w-0 lg:col-span-2 2xl:col-span-3'>
+          <PrivateProfile userId={user.id} run={run} disabled={Boolean(operation)} />
+        </div>
       </div>
     </div>
   );

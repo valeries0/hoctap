@@ -155,13 +155,15 @@ export default function AuthPage({ mode = 'login' }) {
   const registering = mode === 'register';
   const [pending, setPending] = useState(false);
 
-  if (user) return <Navigate to='/' replace />;
+  const from = location.state?.from;
+  const destination = from?.pathname === '/diem-danh' ? { pathname: '/diem-danh', hash: from.hash } : '/';
+  if (user) return <Navigate to={destination} replace />;
 
   async function authenticate(input) {
     setPending(true);
     try {
       const account = await (registering ? register(input) : login(input));
-      if (account) navigate('/', { replace: true });
+      if (account) navigate(destination, { replace: true });
     } finally {
       setPending(false);
     }

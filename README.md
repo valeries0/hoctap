@@ -87,19 +87,25 @@ node --env-file=.env.demo prisma/seed.js
 
 ### Tài khoản demo theo mã (namespace mặc định `DEMO`)
 
-Các tài khoản dưới đây dùng mật khẩu `DEMO_PASSWORD` ở lần tạo đầu tiên. Chạy lại seed với mật khẩu mới không đổi mật khẩu của tài khoản đã tạo.
+Bộ demo mới có 81 tài khoản gồm 1 quản trị viên, 8 giảng viên (`DEMO_GV1` đến `DEMO_GV8`) và 72 sinh viên (`DEMO_SV1` đến `DEMO_SV72`). Có 24 lớp, 45 ca học hằng tuần, 450 lượt đăng ký, 189 buổi học, 4.353 bản ghi điểm danh, 1.081 điểm thành phần và 186 thông báo. Khi nâng cấp từ bộ demo cũ, chạy lại seed sau khi áp dụng migration để thêm tài khoản và lớp mới. Hồ sơ và dữ liệu trong các lớp có sẵn được giữ nguyên.
+
+Để xem hồ sơ mẫu, đăng nhập `DEMO_SV7` và mở **Hồ sơ**. Kiểm tra thông tin chung, địa chỉ và học vụ. Các trường số định danh và hộ chiếu được để trống. Khi demo chỉ dùng thông tin giả lập.
+
+Các tài khoản tiêu biểu dưới đây dùng mật khẩu `DEMO_PASSWORD` ở lần tạo đầu tiên. Chạy lại seed với mật khẩu mới không đổi mật khẩu của tài khoản đã tạo.
 
 | Vai trò | Mã đăng nhập | Email | Họ tên | Ghi chú dữ liệu |
 |---|---|---|---|---|
 | `ADMIN` | `DEMO_AD1` | `admin.demo@demo.hoctap.invalid` | Nguyễn Minh Quân | Quản trị tài khoản và phân công lớp |
-| `TEACHER` | `DEMO_GV1` | `gv.ha.demo@demo.hoctap.invalid` | Trần Thu Hà | Phụ trách `DEMO_CS101`, `DEMO_CS102`, `DEMO_CS202` |
-| `TEACHER` | `DEMO_GV2` | `gv.nam.demo@demo.hoctap.invalid` | Lê Hoàng Nam | Phụ trách `DEMO_CS103`, `DEMO_CS201`, `DEMO_CS203` |
+| `TEACHER` | `DEMO_GV1` | `gv.ha.demo@demo.hoctap.invalid` | Trần Thu Hà | Phụ trách `DEMO_CS101`, `DEMO_CS102`, `DEMO_CS202`, `DEMO_CS210`, `DEMO_CS301` |
+| `TEACHER` | `DEMO_GV2` | `gv.nam.demo@demo.hoctap.invalid` | Lê Hoàng Nam | Phụ trách `DEMO_CS103`, `DEMO_CS201`, `DEMO_CS203`, `DEMO_CS211`, `DEMO_CS307` |
 | `STUDENT` | `DEMO_SV1` | `sv.huy.demo@demo.hoctap.invalid` | Phạm Gia Huy | Học `DEMO_CS101`, `DEMO_CS102`, `DEMO_CS201`, `DEMO_CS202` |
 | `STUDENT` | `DEMO_SV2` | `sv.linh.demo@demo.hoctap.invalid` | Vũ Thảo Linh | Học `DEMO_CS101` (có bản công bố v1 và bản nháp v2), `DEMO_CS102` (thiếu điểm cuối kỳ), `DEMO_CS201` |
 | `STUDENT` | `DEMO_SV3` | `sv.bao.demo@demo.hoctap.invalid` | Đặng Quốc Bảo | Học `DEMO_CS101`, `DEMO_CS201`, `DEMO_CS202` |
 | `STUDENT` | `DEMO_SV4` | `sv.vy.demo@demo.hoctap.invalid` | Bùi Khánh Vy | Học `DEMO_CS101`, `DEMO_CS201` (có điểm `0`), `DEMO_CS203` |
 | `STUDENT` | `DEMO_SV5` | `sv.anh.demo@demo.hoctap.invalid` | Hoàng Đức Anh | Học `DEMO_CS101` (có buổi chưa ghi điểm danh, v1 thiếu điểm cuối kỳ), `DEMO_CS202` |
 | `STUDENT` | `DEMO_SV6` | `sv.truc.demo@demo.hoctap.invalid` | Ngô Thanh Trúc | Đã rút `DEMO_CS101` (bảo lưu lịch sử), đang học `DEMO_CS103`, `DEMO_CS201` |
+
+Ba nhóm sinh viên 1–24, 25–48 và 49–72 lần lượt học các lớp `DEMO_CS301`–`DEMO_CS304`, `DEMO_CS305`–`DEMO_CS308` và `DEMO_CS309`–`DEMO_CS312` trong HK1 năm học 2026–2027. Các lớp `DEMO_CS210`–`DEMO_CS212` thuộc học kỳ trước và `DEMO_CS401`–`DEMO_CS403` thuộc học kỳ sau.
 
 Các lớp demo tiêu biểu:
 
@@ -204,6 +210,17 @@ Chuẩn bị trước khi demo: khởi động PostgreSQL, chạy `prisma migrat
 
 ### Luồng 2: Điểm danh
 
+#### Quét mã QR
+
+1. Mở hai phiên đăng nhập độc lập, chẳng hạn cửa sổ thường và cửa sổ riêng tư. Trong phiên giảng viên `DEMO_GV1`, mở **Lớp dạy → DEMO_CS301 → Điểm danh**, chọn buổi **15/12/2026** và bấm **Chiếu mã QR**. Đây là buổi để trống khi tạo dữ liệu mẫu.
+2. Trong phiên sinh viên `DEMO_SV7`, chọn **Trang chủ → Quét QR**. Bấm **Mở camera** hoặc **Chọn ảnh QR**. Kiểm tra tên lớp và ngày học rồi bấm **Xác nhận điểm danh**. Có thể thử trên một máy bằng cách chụp riêng vùng mã ở cửa sổ giảng viên và chọn ảnh đó ở cửa sổ sinh viên.
+3. Thử quét lại khi mã còn hiệu lực để kiểm tra mỗi sinh viên chỉ được tính có mặt một lần. Sinh viên đã được đánh dấu vắng hoặc có phép cần liên hệ giảng viên để sửa.
+4. Kiểm tra số người có mặt trên màn hình giảng viên, bấm **Đóng điểm danh QR**, rồi đối chiếu trạng thái của `DEMO_SV7` trong danh sách. Mã hết hạn sau 5 phút. **Cấp mã mới** làm mã trước đó mất hiệu lực ngay.
+
+Camera trong trình duyệt cần HTTPS hoặc `localhost` và quyền truy cập camera. Nếu dùng ứng dụng camera của điện thoại để mở liên kết trực tiếp, giảng viên cần mở web bằng địa chỉ mà điện thoại cũng truy cập được trước khi chiếu mã. Địa chỉ `localhost` trong liên kết trên điện thoại trỏ về chính điện thoại.
+
+#### Điểm danh thủ công
+
 1. Đăng nhập Giảng viên (`DEMO_GV1`), mở lớp `DEMO_CS101` → tab **Điểm danh**.
 2. Chọn buổi có sẵn (ví dụ `2026-09-28` có ô chưa ghi nhận của `DEMO_SV5`) hoặc tạo buổi điểm danh mới trong khoảng ngày học của lớp, đánh dấu **Có mặt / Vắng / Có phép** và lưu.
 3. Đăng nhập Sinh viên (`DEMO_SV5` hoặc `DEMO_SV1`), mở `/lop-cua-toi` → `DEMO_CS101` → tab **Điểm danh** để xác nhận số buổi Có mặt, Vắng, Có phép và Chưa ghi nhận hiển thị khớp.
@@ -215,7 +232,8 @@ Chuẩn bị trước khi demo: khởi động PostgreSQL, chạy `prisma migrat
    - Khi lớp ở trạng thái có thay đổi chưa công bố lại (`CHANGED`), đăng nhập `DEMO_SV2` hoặc `DEMO_SV5` mở tab **Kết quả** để kiểm chứng sinh viên chỉ thấy bản công bố v1, không rò điểm nháp.
 2. Quay lại Giảng viên `DEMO_GV1`, bấm **Công bố lại**.
 3. Đăng nhập Sinh viên (`DEMO_SV2` hoặc `DEMO_SV5`), kiểm tra biểu tượng chuông và trang `/thong-bao`, đánh dấu đã đọc và mở sang tab **Kết quả** để xem snapshot mới.
-4. Quay lại Giảng viên `DEMO_GV1`, mở tab **Thống kê** (4 chỉ số KPI, biểu đồ phổ điểm lọc danh sách sinh viên), bấm **Xuất Excel** tải tệp `.xlsx`, và kiểm tra Dashboard (`/`) với bộ lọc năm học/học kỳ.
+4. Quay lại Giảng viên `DEMO_GV1`, mở lớp `DEMO_CS301` → **Thống kê**. Phổ điểm của lớp có dữ liệu ở cả sáu khoảng `[0, 4)`, `[4, 5)`, `[5, 7)`, `[7, 8)`, `[8, 9)` và `[9, 10]`. Chọn một cột để lọc danh sách sinh viên. Khoảng cuối bao gồm cả điểm 10.
+5. Bấm **Xuất Excel** để tải tệp `.xlsx`. Mở Dashboard (`/`), chọn năm học và học kỳ rồi chọn một cột trên bảng phổ điểm để lọc các lớp.
 
 ## 8. Kiểm tra phân quyền và thu hồi phiên
 

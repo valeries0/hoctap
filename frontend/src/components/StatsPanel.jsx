@@ -14,8 +14,8 @@ import {
 import { useAuth } from '../auth/AuthProvider';
 import { get } from '../lib/api';
 import { cn } from '../lib/cn';
+import { SCORE_BANDS, isInBand } from '../lib/scoreBands';
 import {
-  HISTOGRAM_BUCKETS,
   KpiCard,
   ScoreHistogramChart,
   SegmentedBarChart,
@@ -34,14 +34,6 @@ const RESULT_LABELS = {
 
 export function statsQueryKey(userId, classId) {
   return [userId, 'stats', classId];
-}
-
-function getScoreBucket(finalScore) {
-  if (finalScore === null || finalScore === undefined) return null;
-  const num = Number(finalScore);
-  if (!Number.isFinite(num)) return null;
-  if (num >= 10) return 10;
-  return Math.max(0, Math.min(9, Math.floor(num)));
 }
 
 function ResultStatusBadge({ passed }) {
@@ -92,7 +84,7 @@ export default function StatsPanel({ classId }) {
     if (!isTeacher) return [];
     if (!filter) return rows;
     if (filter.type === 'bucket') {
-      return rows.filter(row => getScoreBucket(row.finalScore) === filter.value);
+      return rows.filter(row => isInBand(row.finalScore, SCORE_BANDS[filter.value]));
     }
     if (filter.type === 'result') {
       if (filter.value === 'passed') return rows.filter(row => row.passed === true);
@@ -151,7 +143,7 @@ export default function StatsPanel({ classId }) {
 
   const activeFilterLabel = filter
     ? filter.type === 'bucket'
-      ? `Nhóm điểm ${HISTOGRAM_BUCKETS[filter.value]?.label ?? filter.value}`
+      ? `Nhóm điểm ${SCORE_BANDS[filter.value]?.label ?? filter.value}`
       : `Kết quả: ${RESULT_LABELS[filter.value] ?? filter.value}`
     : null;
 
@@ -221,35 +213,33 @@ export default function StatsPanel({ classId }) {
         />
       </div>
 
-      <div className='grid min-w-0 grid-cols-1 gap-panel lg:grid-cols-4'>
+      <div className='grid min-w-0 grid-cols-1 gap-panel md:grid-cols-2 2xl:grid-cols-4'>
         <ScoreHistogramChart
           histogram={histogram}
           selectedBucket={filter?.type === 'bucket' ? filter.value : null}
           onSelectBucket={handleSelectBucket}
           unitLabel='sinh viên'
           title='Phổ điểm tổng kết'
-          subtitle='Nhấn cột hoặc phím Enter/Space để lọc danh sách sinh viên theo khoảng điểm.'
-          className='lg:col-span-2'
+          subtitle='Chọn một cột để lọc sinh viên theo khoảng điểm.'
+          className='md:col-span-2'
         />
 
-        <div className='space-y-panel lg:col-span-2'>
-          <SegmentedBarChart
-            title='Kết quả học tập'
-            subtitle='Chọn nhóm để lọc danh sách sinh viên bên dưới.'
-            items={resultItems}
-            selectedKey={filter?.type === 'result' ? filter.value : null}
-            onSelectKey={handleSelectResult}
-            unitLabel='sinh viên'
-          />
+        <SegmentedBarChart
+          title='Kết quả học tập'
+          subtitle='Chọn nhóm để lọc danh sách sinh viên bên dưới.'
+          items={resultItems}
+          selectedKey={filter?.type === 'result' ? filter.value : null}
+          onSelectKey={handleSelectResult}
+          unitLabel='sinh viên'
+        />
 
-          <SegmentedBarChart
-            title='Chuyên cần đã ghi nhận'
-            subtitle='Tổng hợp tất cả lượt điểm danh đã ghi của sinh viên đang học.'
-            items={attendanceItems}
-            interactive={false}
-            unitLabel='lượt'
-          />
-        </div>
+        <SegmentedBarChart
+          title='Chuyên cần đã ghi nhận'
+          subtitle='Tổng hợp tất cả lượt điểm danh đã ghi của sinh viên đang học.'
+          items={attendanceItems}
+          interactive={false}
+          unitLabel='lượt'
+        />
       </div>
 
       {isTeacher ? (

@@ -25,6 +25,7 @@ model User {
   email         String        @unique
   fullName      String
   phone         String?
+  profile       Json          @default("{}")
   passwordHash  String
   role          Role          @default(STUDENT)
   locked        Boolean       @default(false)
@@ -112,6 +113,9 @@ model Enrollment {
 }
 
 model ClassSession {
+  qrHash      String?      @unique
+  qrExpiresAt DateTime?    @db.Timestamptz(3)
+  qrTeacherId String?      @db.Uuid
   id          String       @id @default(uuid()) @db.Uuid
   classId     String       @db.Uuid
   date        DateTime     @db.Date

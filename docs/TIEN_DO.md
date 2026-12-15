@@ -72,3 +72,10 @@ Concept A+ (mã A), kết hợp bảng điểm của B và dashboard của C.
 - Khung trang phủ chiều ngang màn hình, sidebar bám trái, lưới bốn cột co giãn, khoảng cách thẻ 8–10 px và bo góc thẻ 8 px. Thông báo chia hai cột trên màn hình rộng.
 - Sửa tràn 4 px của thanh tab lớp ở 768 px. Đã kiểm tra Trang chủ và Thông báo ở 375, 768, 1024, 1280 và 1733 px. Bổ sung kiểm tra vị trí sidebar, hồ sơ và các cột ở 1733 px trong dashboard.spec.js.
 - Build Vite thành công, backend đạt 45/45, Playwright đạt 39/39. Không còn lỗi bố cục đã biết trong các ca trên.
+
+## Hồ sơ, QR, phổ điểm và dữ liệu demo ngày 15/12/2026
+
+- Đã áp dụng hai migration bổ sung trên webkit_test và public. Hồ sơ có 24 trường tùy chọn trong 6 nhóm, định danh được che khi xem. Dùng dữ liệu giả lập.
+- Điểm danh bằng mã hiệu lực 5 phút, có cấp lại và đóng, kiểm tra sinh viên thuộc lớp. Máy chiếu cập nhật sĩ số mỗi 3 giây. Đã kiểm tra ảnh QR, đăng nhập từ liên kết và luồng camera giả lập. Chưa thử camera điện thoại thật. Để dùng trên nhiều thiết bị, phục vụ ứng dụng qua địa chỉ HTTPS chung.
+- Phổ điểm gộp thành 6 cột tương tác. Đã xác minh trên public có 72 sinh viên, 8 giảng viên, 1 quản trị viên, 24 lớp, 45 ca lặp, 450 lượt đăng ký, 189 buổi, 4.353 bản ghi điểm danh và 1.081 điểm.
+- Prisma validate, generate và deploy đạt. Backend 48/48, kiểm thử nhóm điểm 2/2, Vite build và Playwright 45/45 đạt. Chạy lại riêng hồ sơ và QR 6/6 đạt sau khi bổ sung camera giả lập. Đã xem các ảnh demo của DEMO_SV7 và DEMO_GV1. Mã trong ảnh đã đóng.

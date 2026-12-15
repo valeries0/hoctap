@@ -9,6 +9,7 @@ import Button from './components/ui/Button';
 import Feedback from './components/ui/Feedback';
 import AuthPage from './pages/AuthPage';
 
+const ScanPage = lazy(() => import('./pages/ScanPage'));
 const StudentHome = lazy(() => import('./pages/StudentHome'));
 const Dashboard = lazy(() => import('./components/Dashboard'));
 const ProfilePage = lazy(() => import('./pages/ProfilePage'));
@@ -97,6 +98,7 @@ export default function App() {
           <Route path='/thong-bao' element={<NotificationsPage />} />
 
           <Route element={<RequireRole roles={['STUDENT']} />}>
+            <Route path='/diem-danh' element={<ScanPage />} />
             <Route path='/tim-lop' element={<ClassesPage key='search' mode='search' />} />
             <Route path='/lop-cua-toi' element={<ClassesPage key='mine' mode='mine' />} />
             <Route path='/lop-cua-toi/:classId' element={<ClassPage />} />

@@ -46,6 +46,39 @@ const updateMeSchema = z.strictObject({
   phone: phoneSchema.optional(),
 }).refine((input) => Object.values(input).some((value) => value !== undefined), 'Cần cung cấp ít nhất một trường để cập nhật hồ sơ.');
 
+const profileText = z.string().trim().min(1).max(120);
+const profileFields = {
+  gender: z.enum(['Nam', 'Nữ', 'Khác']),
+  birthDate: z.iso.date(),
+  nationality: profileText,
+  ethnicity: profileText,
+  religion: profileText,
+  identityNumber: z.string().trim().regex(/^[0-9]{12}$/, 'Số định danh phải có 12 chữ số.'),
+  identityIssuedOn: z.iso.date(),
+  identityIssuedBy: z.string().trim().min(1).max(250),
+  passportNumber: z.string().trim().regex(/^[a-zA-Z0-9]{5,20}$/, 'Số hộ chiếu gồm 5–20 chữ cái không dấu và chữ số.'),
+  birthType: z.enum(['Trong nước', 'Nước ngoài']),
+  birthProvince: profileText,
+  hometownProvince: profileText,
+  hometownDistrict: profileText,
+  hometownWard: profileText,
+  postalCode: z.string().trim().regex(/^[a-zA-Z0-9 -]{3,12}$/, 'Mã bưu chính không hợp lệ.'),
+  permanentProvince: profileText,
+  permanentDistrict: profileText,
+  permanentWard: profileText,
+  permanentAddress: z.string().trim().min(1).max(300),
+  faculty: profileText,
+  program: z.string().trim().min(1).max(250),
+  major: profileText,
+  specialization: profileText,
+  studyStatus: profileText,
+};
+
+const profileSchema = z.strictObject(profileFields).partial();
+const updateProfileSchema = z.strictObject(Object.fromEntries(
+  Object.entries(profileFields).map(([key, field]) => [key, field.nullish()]),
+)).refine((input) => Object.keys(input).length > 0, 'Cần cung cấp ít nhất một trường hồ sơ.');
+
 const changePasswordSchema = z.strictObject({
   currentPassword: credentialSchema,
   newPassword: passwordSchema,
@@ -77,6 +110,8 @@ module.exports = {
   registerSchema,
   loginSchema,
   updateMeSchema,
+  profileSchema,
+  updateProfileSchema,
   changePasswordSchema,
   createUserSchema,
   updateUserSchema,

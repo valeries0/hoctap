@@ -5,6 +5,8 @@ const { authenticate, allow } = require('../middlewares/auth');
 const attendance = require('../services/attendance');
 const { uuid, version } = require('../schemas/classes');
 
+const qr = require('../services/attendanceQr');
+const qrToken = z.string().regex(/^[A-Za-z0-9_-]{43}$/, 'Mã QR không hợp lệ.');
 const router = express.Router();
 const emptySchema = z.strictObject({});
 const teacher = allow('TEACHER');
@@ -79,6 +81,26 @@ router.put('/classes/:id/sessions/:sessionId/attendance', authenticate, teacher,
 router.get('/classes/:id/my-attendance', authenticate, student, asyncHandler(async (req, res) => {
   const { params } = parseRequest(req, { params: classParams });
   res.json(await attendance.myAttendance(req.user, params.id));
+}));
+
+const qrPath = '/classes/:id/sessions/:sessionId/qr';
+router.post(qrPath, authenticate, teacher, asyncHandler(async (req, res) => {
+  const { params } = parseRequest(req, { params: sessionParams });
+  res.set('Cache-Control', 'no-store').json(await qr.issue(req.user, params.id, params.sessionId));
+}));
+
+router.delete(qrPath, authenticate, teacher, asyncHandler(async (req, res) => {
+  const { params, body } = parseRequest(req, {
+    params: sessionParams, body: z.strictObject({ token: qrToken }),
+  });
+  res.json(await qr.close(req.user, params.id, params.sessionId, body.token));
+}));
+
+router.post('/attendance/qr', authenticate, student, asyncHandler(async (req, res) => {
+  const { body } = parseRequest(req, {
+    body: z.strictObject({ token: qrToken, confirm: z.boolean() }),
+  });
+  res.json(await qr.checkIn(req.user, body.token, body.confirm));
 }));
 
 module.exports = router;

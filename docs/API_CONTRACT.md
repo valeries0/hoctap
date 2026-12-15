@@ -23,6 +23,8 @@ Lỗi `{message:string,code:string}` thông điệp tiếng Việt có nguyên n
 | POST /auth/login | Khách, đăng nhập `{identifier,password}` email hoặc mã, identifier 1–254, password không rỗng tối đa 72 byte | Auth, tạo sid mới | 401 INVALID_CREDENTIALS thông báo chung, 403 ACCOUNT_LOCKED sau kiểm mật khẩu đúng |
 | POST /auth/logout | U, menu hồ sơ, không body | Ok thu hồi sid, dùng lại token trả 401 | 401 UNAUTHENTICATED |
 | GET /me | U, khởi động/hồ sơ | User | 401 |
+| GET /me/profile | U, chỉ chính chủ | PrivateProfile, 24 trường tùy chọn theo OpenAPI, không kèm trong User | 401 |
+| PATCH /me/profile | U, tối thiểu một trường, null để xóa | PrivateProfile sau khi gộp | 400 VALIDATION nếu trường lạ hoặc ngày không hợp lệ |
 | PATCH /me | U, hồ sơ `{fullName?,email?,phone?}` | User sau sửa | 409 EMAIL_TAKEN |
 | PUT /me/password | U, hồ sơ `{currentPassword,newPassword}` | Ok, thu hồi mọi phiên, về đăng nhập | 400 WRONG_PASSWORD nếu sai mật khẩu hiện tại |
 | GET /admin/users | A, tài khoản và chọn giảng viên `?q&role&locked` | `{items:User[]}` | 403 |
@@ -52,7 +54,11 @@ Lỗi `{message:string,code:string}` thông điệp tiếng Việt có nguyên n
 | POST /sessions | T `{date}` thuộc khoảng ngày lớp | 201 Lesson version 0 | 409 SESSION_EXISTS, ngày ngoài khoảng 400 VALIDATION |
 | GET /sessions/:sessionId/attendance | T chọn buổi | `{session:Lesson,rows:[{enrollmentId,student:Person,status:Mark|null}]}` chỉ active | 404 nếu buổi sai lớp |
 | PUT /sessions/:sessionId/attendance | T `{version,entries:[{enrollmentId,status:Mark}]}` lô 1–10000, version nguyên >=0, không trùng enrollmentId | Cùng kiểu GET, chỉ upsert các hàng gửi, tăng version một lần | 404 sai buổi, 409 STALE_VERSION hoặc INVALID_ENROLLMENT khi bất kỳ người nào không active đúng lớp |
+| POST /sessions/:sessionId/qr | T phụ trách, không body | {token,expiresAt,code,name}, thay mã cũ, hiệu lực 5 phút | 403, 404 |
+| DELETE /sessions/:sessionId/qr | T phụ trách, {token} | Ok, chỉ đóng mã khớp | 403 |
 | GET /my-attendance | S active tab Điểm danh | `{present,absent,excused,unmarked,items:[{sessionId,date,status:Mark|null}]}` gồm tất cả buổi lớp, null chưa ghi | 403 |
+
+Sinh viên gọi `POST /api/attendance/qr` với `{token,confirm}`. Giá trị false xem trước, true xác nhận Có mặt. Phản hồi `{classId,code,name,date,present}`. Lặp xác nhận không tăng phiên bản. Trả 403 nếu không còn đăng ký, 409 ATTENDANCE_MARKED nếu giảng viên đã ghi vắng hoặc có phép, 410 QR_EXPIRED nếu mã không còn hiệu lực.
 
 ## Bảng điểm, kết quả và Excel — R06, R07, R08
 

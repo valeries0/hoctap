@@ -298,3 +298,35 @@ test('Đăng xuất chỉ thu hồi phiên hiện tại và từ chối body th�
   assert.equal(otherSessionMe.status, 200);
   assert.equal((await otherSessionMe.json()).id, fx.student.id);
 });
+
+test('Hồ sơ mở rộng riêng tư, giữ các trường vắng mặt và cho phép xóa bằng null', async (t) => {
+  const ctx = await Ctx.start(t);
+  const fx = await ctx.fixture(t);
+  const { token } = await fx.login(fx.student);
+  const admin = await fx.login(fx.admin);
+  const patch = (body) => fx.request('/me/profile', { method: 'PATCH', token, body });
+
+  assert.equal((await fx.request('/me/profile')).status, 401);
+  assert.equal((await fx.request(`/me/profile?userId=${fx.student.id}`, { token: admin.token })).status, 400);
+  for (const body of [{}, { role: 'ADMIN' }, { id: fx.teacher.id }, { gender: 'X' }, { birthDate: '2001-02-29' },
+    { identityIssuedOn: '2999-12-31' }, { identityNumber: '0000' }, { program: 'A'.repeat(251) }]) {
+    assert.equal((await patch(body)).status, 400);
+  }
+  const input = { identityNumber: '000000000000', birthDate: '2004-02-29', major: 'Kỹ thuật', birthType: 'Trong nước' };
+  const created = await patch(input);
+  assert.equal(created.status, 200);
+  assert.deepEqual(await created.json(), input);
+  assert.equal((await patch({ identityIssuedOn: '2004-02-28' })).status, 400);
+  const updated = await Promise.all([patch({ permanentAddress: '  Địa chỉ thử  ' }), patch({ major: null })]);
+  assert.deepEqual(updated.map((item) => item.status), [200, 200]);
+  const own = await fx.request('/me/profile', { token });
+  assert.equal(own.headers.get('cache-control'), 'no-store');
+  assert.deepEqual(await own.json(), {
+    identityNumber: input.identityNumber, birthDate: input.birthDate, birthType: input.birthType, permanentAddress: 'Địa chỉ thử',
+  });
+  assert.deepEqual(await (await fx.request('/me/profile', { token: admin.token })).json(), {});
+  assert.equal('profile' in await (await fx.request('/me', { token })).json(), false);
+  const { items } = await (await fx.request(`/admin/users?q=${fx.student.code}`, { token: admin.token })).json();
+  assert.ok(items.some((user) => user.id === fx.student.id));
+  assert.ok(items.every((user) => !('profile' in user)));
+});

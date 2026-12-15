@@ -48,7 +48,8 @@ api.interceptors.request.use(config => {
 function discardCredentials(config) {
   if (!config) return;
   config.headers?.delete?.('Authorization');
-  if (isPublicAuth(config.url) || config.url === '/me/password' ||
+  if (isPublicAuth(config.url) || config.url === '/me/password' || config.url === '/me/profile' ||
+      config.url?.endsWith('/qr') ||
       (config.url === '/admin/users' && config.method === 'post')) {
     delete config.data;
   }

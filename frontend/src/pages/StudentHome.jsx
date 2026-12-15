@@ -12,6 +12,7 @@ import {
   ClipboardCheck,
   Clock,
   Lock,
+  QrCode,
   RefreshCw,
   Search,
   User,
@@ -202,6 +203,7 @@ export default function StudentHome() {
           <Button variant='brand' size='md' icon={Search} to='/tim-lop'>
             Tìm lớp học phần
           </Button>
+          <Button variant='outline' icon={QrCode} to='/diem-danh'>Quét QR</Button>
           <Button variant='outline' size='md' icon={BookOpen} to='/lop-cua-toi'>
             Lớp của tôi
           </Button>

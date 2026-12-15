@@ -1,5 +1,6 @@
 const { createHash } = require('node:crypto');
 const { calculate } = require('../src/services/gradeMath');
+const { extraUsers, extraClasses, studentProfile } = require('./demoCohorts');
 
 const DEFAULT_NAMESPACE = 'DEMO';
 
@@ -125,6 +126,7 @@ const USER_SPECS = [
     role: 'STUDENT',
     createdAt: '2025-12-01T01:40:00.000Z',
   },
+  ...extraUsers,
 ];
 
 const CLASS_SPECS = [
@@ -493,6 +495,7 @@ const CLASS_SPECS = [
     draftScores: {},
     publications: [],
   },
+  ...extraClasses,
 ];
 
 function buildDemoDataset(rawNamespace = DEFAULT_NAMESPACE, passwordHash) {
@@ -517,6 +520,7 @@ function buildDemoDataset(rawNamespace = DEFAULT_NAMESPACE, passwordHash) {
       email,
       fullName: spec.fullName,
       phone: spec.phone,
+      profile: spec.role === 'STUDENT' ? studentProfile(Number(spec.key.slice(2))) : {},
       passwordHash,
       role: spec.role,
       locked: false,
@@ -652,9 +656,9 @@ function buildDemoDataset(rawNamespace = DEFAULT_NAMESPACE, passwordHash) {
       });
     }
 
-    const draftTime = publishedAt
-      ? new Date(publishedAt.getTime() + 3600000)
-      : new Date(classCreatedAt.getTime() + 3600000);
+    const draftTime = spec.gradedAt
+      ? utcTime(spec.gradedAt)
+      : new Date((publishedAt ?? classCreatedAt).getTime() + 3600000);
 
     for (const [studentKey, scoreByComp] of Object.entries(spec.draftScores)) {
       const enrollment = enrollmentByStudentKey.get(studentKey);

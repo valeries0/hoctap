@@ -607,3 +607,47 @@ test('Kiểm tra xác thực, phân quyền theo vai trò, phạm vi lớp và q
     assert.equal((await myRes.json()).code, 'FORBIDDEN');
   }
 });
+
+test('QR kiểm quyền, cấp lại, đóng, hết hạn và không ghi đè điểm danh', async t => {
+  const ctx = await Ctx.start(t);
+  const fx = await ctx.fixture(t);
+  const teacher = (await fx.login(fx.teacher)).token;
+  const student = (await fx.login(fx.student)).token;
+  const other = (await fx.login(await fx.createUser('TEACHER'))).token;
+  const { id } = await fx.createClass({ startsOn: '2026-01-01', endsOn: '2026-12-31', isOpen: true });
+  const session = await createSession(fx, id, teacher, '2026-09-12');
+  const path = `/classes/${id}/sessions/${session.id}/qr`;
+  const issue = async () => {
+    const response = await fx.request(path, { method: 'POST', token: teacher });
+    assert.equal(response.status, 200);
+    return (await response.json()).token;
+  };
+  const close = token => fx.request(path, { method: 'DELETE', token: teacher, body: { token } });
+  const scan = (token, confirm = true) => fx.request('/attendance/qr', {
+    method: 'POST', token: student, body: { token, confirm },
+  });
+  for (const token of [student, other]) {
+    assert.equal((await fx.request(path, { method: 'POST', token })).status, 403);
+  }
+  const first = await issue();
+  assert.equal((await scan(first)).status, 403);
+  const enrollmentId = await enrollStudent(fx, id, student);
+  const next = await issue();
+  assert.equal((await scan(first)).status, 410);
+  assert.equal((await close(first)).status, 200);
+  assert.equal((await (await scan(next, false)).json()).present, false);
+  const results = await Promise.all([scan(next), scan(next)]);
+  for (const response of results) assert.equal((await response.json()).present, true);
+  const where = { id: session.id };
+  assert.equal((await fx.prisma.classSession.findUnique({ where })).version, 1);
+  assert.equal((await close(next)).status, 200);
+  assert.equal((await scan(next)).status, 410);
+  const expired = await issue();
+  await fx.prisma.classSession.update({ where, data: { qrExpiresAt: new Date(0) } });
+  assert.equal((await scan(expired)).status, 410);
+  const manual = await fx.request(`/classes/${id}/sessions/${session.id}/attendance`, {
+    method: 'PUT', token: teacher, body: { version: 1, entries: [{ enrollmentId, status: 'EXCUSED' }] },
+  });
+  assert.equal(manual.status, 200);
+  assert.equal((await scan(await issue())).status, 409);
+});

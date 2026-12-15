@@ -467,6 +467,18 @@ test.describe('Lịch học, dashboard, theme và khả năng truy cập R09–R
       await expect(classSection).toContainText(classFail.code);
       await expect(classSection).not.toContainText(classOtherTerm.code);
 
+      // Gộp điểm 3,5 vào nhóm 0 đến dưới 4, lọc được bằng bàn phím và bỏ lọc.
+      const distribution = page.getByRole('table', { name: /Phổ điểm các lớp phụ trách/ });
+      await expect(distribution.getByRole('button')).toHaveCount(6);
+      const lowScores = distribution.getByRole('button', { name: /Nhóm điểm 0 đến dưới 4: 1 lượt học/ });
+      await expect(lowScores).toContainText('50,0%');
+      await lowScores.press('Enter');
+      await expect(lowScores).toHaveAttribute('aria-pressed', 'true');
+      await expect(classSection).toContainText(classFail.code);
+      await expect(classSection).not.toContainText(classPass.code);
+      await lowScores.press('Space');
+      await expect(classSection).toContainText('Hiển thị 2 / 2 lớp');
+
       // Tương tác biểu đồ phổ điểm và xóa lọc.
       const bucket8 = page.getByRole('button', { name: /Nhóm điểm 8 đến dưới 9/ });
       await bucket8.click();

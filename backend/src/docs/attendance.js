@@ -41,7 +41,59 @@ function errorResponse(description, codes) {
   };
 }
 
+const qrToken = {
+  type: 'string',
+  pattern: '^[A-Za-z0-9_-]{43}$',
+  description: 'Mã ngẫu nhiên gồm 43 ký tự base64url, tách từ phần sau dấu # trong liên kết điểm danh.',
+};
+
+const qrErrors = {
+  400: { $ref: '#/components/responses/ValidationError' },
+  401: { $ref: '#/components/responses/UnauthenticatedError' },
+  403: { $ref: '#/components/responses/ForbiddenError' },
+  404: { $ref: '#/components/responses/NotFoundError' },
+  409: { $ref: '#/components/responses/ConcurrentUpdateError' },
+};
+
 const schemas = {
+  AttendanceQr: {
+    type: 'object',
+    required: ['token', 'expiresAt', 'code', 'name'],
+    additionalProperties: false,
+    properties: {
+      token: qrToken,
+      expiresAt: { type: 'string', format: 'date-time' },
+      code: { type: 'string', example: 'DEMO_CS301' },
+      name: { type: 'string', example: 'Kỹ nghệ phần mềm nâng cao' },
+    },
+  },
+  CloseAttendanceQrRequest: {
+    type: 'object',
+    required: ['token'],
+    additionalProperties: false,
+    properties: { token: qrToken },
+  },
+  CheckInRequest: {
+    type: 'object',
+    required: ['token', 'confirm'],
+    additionalProperties: false,
+    properties: {
+      token: qrToken,
+      confirm: { type: 'boolean', description: 'Gửi false để xem buổi học trước khi gửi true để xác nhận.', example: false },
+    },
+  },
+  CheckInResponse: {
+    type: 'object',
+    required: ['classId', 'code', 'name', 'date', 'present'],
+    additionalProperties: false,
+    properties: {
+      classId: { type: 'string', format: 'uuid' },
+      code: { type: 'string', example: 'DEMO_CS301' },
+      name: { type: 'string', example: 'Kỹ nghệ phần mềm nâng cao' },
+      date: { type: 'string', format: 'date', example: '2026-12-15' },
+      present: { type: 'boolean', description: 'Sinh viên đã được ghi nhận có mặt sau yêu cầu này.' },
+    },
+  },
   AttendanceStatus: {
     type: 'string',
     enum: ['PRESENT', 'ABSENT', 'EXCUSED'],
@@ -176,6 +228,46 @@ const schemas = {
 };
 
 const paths = {
+  '/api/classes/{id}/sessions/{sessionId}/qr': {
+    post: {
+      tags: ['Điểm danh'],
+      summary: 'Cấp mã QR của buổi học (TEACHER)',
+      description: 'Giảng viên phụ trách cấp mã có hiệu lực 5 phút. Mã mới thay thế ngay mã trước của cùng buổi học.',
+      security: bearerSecurity,
+      parameters: [{ $ref: '#/components/parameters/IdParam' }, sessionIdParam],
+      responses: {
+        200: jsonResponse('Mã dùng để tạo liên kết /diem-danh#<token> và hạn sử dụng.', 'AttendanceQr'),
+        ...qrErrors,
+      },
+    },
+    delete: {
+      tags: ['Điểm danh'],
+      summary: 'Đóng điểm danh QR (TEACHER)',
+      description: 'Giảng viên phụ trách gửi token của mã đang chiếu trong thân JSON. Gửi lại mã cũ không thu hồi mã mới.',
+      security: bearerSecurity,
+      parameters: [{ $ref: '#/components/parameters/IdParam' }, sessionIdParam],
+      requestBody: jsonBody('CloseAttendanceQrRequest'),
+      responses: {
+        200: jsonResponse('Đã xử lý yêu cầu đóng mã.', 'Ok'),
+        ...qrErrors,
+      },
+    },
+  },
+  '/api/attendance/qr': {
+    post: {
+      tags: ['Điểm danh'],
+      summary: 'Kiểm tra hoặc xác nhận điểm danh QR (STUDENT)',
+      description: 'Chỉ sinh viên đang học trong lớp. Xem trước không ghi dữ liệu. Xác nhận lần đầu tạo trạng thái PRESENT và tăng phiên bản buổi học. Xác nhận lại khi đã có mặt không tạo thêm bản ghi.',
+      security: bearerSecurity,
+      requestBody: jsonBody('CheckInRequest'),
+      responses: {
+        200: jsonResponse('Thông tin buổi học và trạng thái của sinh viên.', 'CheckInResponse'),
+        ...qrErrors,
+        409: errorResponse('Giảng viên đã đánh dấu vắng hoặc có phép, hoặc có cập nhật đồng thời.', ['ATTENDANCE_MARKED', 'CONCURRENT_UPDATE']),
+        410: errorResponse('Mã không hợp lệ, đã đóng, hết hạn, bị thay thế hoặc người cấp không còn quyền.', ['QR_EXPIRED']),
+      },
+    },
+  },
   '/api/classes/{id}/sessions': {
     get: {
       tags: ['Điểm danh'],

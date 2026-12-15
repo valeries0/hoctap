@@ -1,3 +1,5 @@
+const { z } = require('zod');
+const { profileSchema, updateProfileSchema } = require('../schemas/users');
 const bearerSecurity = [{ bearerAuth: [] }];
 
 function jsonBody(ref) {
@@ -117,6 +119,12 @@ const schemas = {
         description: 'Số điện thoại có ít nhất 8 chữ số hoặc null để xóa.',
       },
     },
+  },
+  PrivateProfile: z.toJSONSchema(profileSchema, { target: 'openapi-3.0' }),
+  UpdatePrivateProfile: {
+    ...z.toJSONSchema(updateProfileSchema, { target: 'openapi-3.0' }),
+    minProperties: 1,
+    description: 'Chỉ gửi trường thay đổi. Gửi null để xóa. Ngày sinh và ngày cấp không được ở tương lai. Ngày cấp không trước ngày sinh.',
   },
   ChangePasswordRequest: {
     type: 'object',
@@ -242,6 +250,30 @@ const paths = {
         400: { $ref: '#/components/responses/ValidationError' },
         401: { $ref: '#/components/responses/UnauthenticatedError' },
         409: errorResponse('Email đã được sử dụng hoặc xung đột cập nhật.', ['EMAIL_TAKEN', 'CONCURRENT_UPDATE']),
+      },
+    },
+  },
+  '/api/me/profile': {
+    get: {
+      tags: ['Tài khoản'],
+      summary: 'Xem thông tin cá nhân bổ sung của chính mình',
+      security: bearerSecurity,
+      responses: {
+        200: jsonResponse('Các trường đã khai báo.', 'PrivateProfile'),
+        400: { $ref: '#/components/responses/ValidationError' },
+        401: { $ref: '#/components/responses/UnauthenticatedError' },
+      },
+    },
+    patch: {
+      tags: ['Tài khoản'],
+      summary: 'Cập nhật thông tin cá nhân bổ sung của chính mình',
+      security: bearerSecurity,
+      requestBody: jsonBody('UpdatePrivateProfile'),
+      responses: {
+        200: jsonResponse('Hồ sơ riêng sau cập nhật.', 'PrivateProfile'),
+        400: { $ref: '#/components/responses/ValidationError' },
+        401: { $ref: '#/components/responses/UnauthenticatedError' },
+        409: { $ref: '#/components/responses/ConcurrentUpdateError' },
       },
     },
   },

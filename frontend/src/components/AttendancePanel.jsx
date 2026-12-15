@@ -18,6 +18,7 @@ import { useAuth } from '../auth/AuthProvider';
 import api, { errMsg, get } from '../lib/api';
 import { classQueryKey, fetchClass, formatDate, formatWeekday } from '../lib/classes';
 import { cn } from '../lib/cn';
+import AttendanceQr from './AttendanceQr';
 import AttendanceEditor, { formatSessionLabel, weekdayFromDateString } from './AttendanceEditor';
 import Button from './ui/Button';
 import Feedback, { FormField } from './ui/Feedback';
@@ -243,6 +244,7 @@ function StudentAttendancePanel({ classId, user }) {
 
 function TeacherAttendancePanel({ classId, user }) {
   const queryClient = useQueryClient();
+  const [qrActive, setQrActive] = useState(false);
   const [selectedSessionId, setSelectedSessionId] = useState(null);
   const [newDate, setNewDate] = useState(() => todayVietnamIso());
   const [dateError, setDateError] = useState(null);
@@ -304,6 +306,7 @@ function TeacherAttendancePanel({ classId, user }) {
     queryKey: sessionAttendanceQueryKey(user?.id, classId, activeSessionId),
     queryFn: () => get(`/classes/${classId}/sessions/${activeSessionId}/attendance`),
     enabled: Boolean(user?.id && classId && activeSessionId),
+    refetchInterval: qrActive ? 3000 : false,
     refetchOnMount: 'always',
   });
 
@@ -654,6 +657,16 @@ function TeacherAttendancePanel({ classId, user }) {
             </div>
           </form>
         </div>
+        {sessionData && (
+          <AttendanceQr
+            key={sessionData.id}
+            session={sessionData}
+            classId={classId}
+            rows={rows}
+            disabled={hasUnsavedChanges || Boolean(staleConflict) || saveAttendanceMutation.isPending}
+            onActive={setQrActive}
+          />
+        )}
       </div>
 
       <div aria-live='polite' className='empty:hidden'>
