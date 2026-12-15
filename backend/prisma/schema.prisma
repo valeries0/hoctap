@@ -88,6 +88,7 @@ model CourseClass {
   gradeVersion     Int              @default(0)
   publishedVersion Int?
   publishedAt      DateTime?        @db.Timestamptz(3)
+  scheduledAt      DateTime?        @db.Timestamptz(3)
   createdAt        DateTime         @default(now()) @db.Timestamptz(3)
   updatedAt        DateTime         @updatedAt @db.Timestamptz(3)
   teacher          User             @relation("ClassTeacher", fields: [teacherId], references: [id], onDelete: Restrict, onUpdate: Cascade)
@@ -100,6 +101,7 @@ model CourseClass {
   publications     Publication[]
   posts LearningPost[]
 
+  @@index([scheduledAt])
   @@index([teacherId, academicYear, semester])
   @@index([academicYear, semester, isOpen])
 }

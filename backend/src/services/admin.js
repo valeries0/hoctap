@@ -1,3 +1,4 @@
+const { search } = require('./search');
 const bcrypt = require('bcryptjs');
 const { HttpError } = require('../utils/http');
 const { withTransaction, lockUser, lockClass } = require('./locking');
@@ -58,19 +59,12 @@ function listUsers(actor, query = {}) {
       where.locked = query.locked === true || query.locked === 'true';
     }
     const q = query.q?.trim();
-    if (q) {
-      // Tìm chuỗi nguyên văn, kể cả dấu gạch dưới trong mã tài khoản.
-      const contains = q.replace(/[\\%_]/g, '\\$&');
-      where.OR = ['code', 'email', 'fullName'].map((field) => ({
-        [field]: { contains, mode: 'insensitive' },
-      }));
-    }
     const items = await tx.user.findMany({
       where,
       select: { ...userSelect, major: { select: { name: true } } },
       orderBy: { code: 'asc' },
     });
-    return { items };
+    return { items: search(items, q, u => [u.code, u.email, u.fullName]) };
   });
 }
 
@@ -159,6 +153,9 @@ function updateUser(actor, id, input) {
       select: userSelect,
     });
     if (roleChanged || (lockChanged && updated.locked)) {
+      await tx.courseClass.updateMany({
+        where: { teacherId: id, scheduledAt: { not: null } }, data: { scheduledAt: null },
+      });
       await tx.session.updateMany({
         where: { userId: user.id, revokedAt: null },
         data: { revokedAt: new Date() },

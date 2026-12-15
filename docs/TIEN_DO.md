@@ -94,3 +94,10 @@ Concept A+ (mã A), kết hợp bảng điểm của B và dashboard của C.
 - Sinh viên tự đăng ký chờ duyệt. Mỗi tài khoản chỉ giữ một phiên. Neon rà soát xung đột đăng nhập, DeepSeek hỗ trợ SQL và mã tải tệp, GPT điều phối và tích hợp.
 - Sửa bài thử dùng phiên cũ sau khi chuyển phiên, chờ menu di động tải xong và giới hạn ô tìm kiếm trong trang quản trị. Bổ sung kiểm thử đăng nhập đồng thời sau khi phiên cũ hết hạn. Giữ khóa người nhận hệ thống khi tạo phản hồi để tránh lỗi nếu tài khoản được dọn đồng thời.
 - Prisma validate và migrate status đạt, 346 tham chiếu OpenAPI hợp lệ. Đạt 58/58 backend, 2/2 frontend, Vite build, 57/57 Playwright tại 375, 768 và 1280 px. Chạy lại 12/12 ca đăng nhập và luồng chính sau khi cập nhật vé chuyển phiên. Kiểm tra riêng giới hạn tệp 50 MiB và đối chiếu SHA-256 tệp tải về.
+
+### 15/12/2026 — Thư viện, chờ duyệt, hẹn giờ điểm, lịch và tìm kiếm
+
+- Đã triển khai 5 thay đổi. DeepSeek FPT hỗ trợ mã giao diện, tìm kiếm, dữ liệu và kiểm thử. Gemini Neon điều phối khi quota Codex 5 giờ còn 4%, rà soát lịch công bố, viết kiểm thử máy chủ và tài liệu API. GPT tiếp tục tích hợp khi quota đặt lại.
+- Đã áp dụng migration 20261216000400_release cho webkit_test và public, xác minh trigger PostgreSQL. Hẹn giờ dùng múi giờ Việt Nam. Hủy lịch nếu đổi bản nháp, danh sách đăng ký, người phụ trách, khóa tài khoản giảng viên hay công bố thủ công. Đã bổ sung 5 tài liệu vào 3 mẫu cũ, giữ nguyên tài liệu người dùng.
+- Đạt 59/59 backend, 2/2 frontend, build Vite và 63/63 Playwright. Sau khi bổ sung kiểm thử giao diện hẹn giờ, đổi, hủy, đã chạy lại 27/27 bài liên quan ở 375, 768, 1280 px. Kiểm tra 353 tham chiếu OpenAPI, thử tìm không dấu ở thư viện và chọn lịch bằng tài khoản demo sinh viên, kiểm tra màu bìa ở 1560 px. Đã khởi động lại web và kiểm tra /api/health/db.
+- Tuần 1 dựa vào thời gian mở các lớp trong phạm vi từng người dùng. Phân loại thư viện suy ra từ tiêu đề. Chưa có lịch tuần chuẩn riêng toàn trường.

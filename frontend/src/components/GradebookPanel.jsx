@@ -1,3 +1,4 @@
+import ReleaseSchedule from './ReleaseSchedule';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import * as Dialog from '@radix-ui/react-dialog';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -368,7 +369,7 @@ export default function GradebookPanel({ classId, configTrigger = null }) {
       setStaleConflict(null);
       if (updated?.publicationState === 'CHANGED') {
         setNotice(
-          `Đã lưu ${dirtyEntries.length} ô điểm vào bản nháp (phiên bản ${updated.version}). Nhấn Công bố lại để cập nhật kết quả cho sinh viên.`
+          `Đã lưu ${dirtyEntries.length} ô điểm vào bản nháp (phiên bản ${updated.version}). Bạn có thể công bố lại ngay hoặc hẹn giờ.`
         );
       } else {
         setNotice(`Đã lưu ${dirtyEntries.length} ô điểm (phiên bản ${updated?.version ?? gradebook.version}).`);
@@ -471,7 +472,7 @@ export default function GradebookPanel({ classId, configTrigger = null }) {
     setDraft(prev => reconcileDraftWithGradebook(prev, freshRows, freshComponents));
     if (updated?.publicationState === 'CHANGED') {
       setNotice(
-        `Đã cập nhật cấu hình trọng số (phiên bản ${updated.version}). Nhấn Công bố lại để cập nhật kết quả cho sinh viên.`
+        `Đã cập nhật cấu hình trọng số (phiên bản ${updated.version}). Bạn có thể công bố lại ngay hoặc hẹn giờ.`
       );
     } else {
       setNotice(
@@ -643,6 +644,10 @@ export default function GradebookPanel({ classId, configTrigger = null }) {
           </div>
         </div>
 
+        {gradebook && publicationState !== 'PUBLISHED' && (
+          <ReleaseSchedule classId={classId} gradebook={gradebook} blockedReason={publishBlockedReason} refresh={invalidateAfterPublish} />
+        )}
+
         {gradebook && publicationState === 'CHANGED' && !hasUnsavedChanges && !staleConflict ? (
           <div
             role='status'
@@ -655,8 +660,7 @@ export default function GradebookPanel({ classId, configTrigger = null }) {
             />
             <p className='min-w-0 flex-1 text-fg-2'>
               <strong className='font-semibold text-warning-fg'>Nháp chờ công bố lại:</strong> Bảng điểm hiện hành
-              đã có thay đổi so với bản công bố trước. Sinh viên vẫn đang xem bản cũ cho tới khi bạn nhấn{' '}
-              <strong className='font-semibold text-fg'>Công bố lại</strong>.
+              đã có thay đổi so với bản công bố trước. Sinh viên vẫn xem bản cũ đến khi phiên bản mới được công bố.
             </p>
           </div>
         ) : null}

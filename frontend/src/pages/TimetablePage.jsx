@@ -206,6 +206,58 @@ function SessionCard({ item, classBasePath, compact = false, isOverlapping = fal
   );
 }
 
+const selectClass =
+    'min-h-11 w-full min-w-0 rounded-input border border-line-2 bg-canvas px-3 py-2 text-sm text-fg focus:border-brand';
+
+function QuickWeek({ terms, academicYear, semester, weekStart, selectedDate, jump }) {
+  const scoped = terms.filter(
+    (t) =>
+      (!academicYear || t.academicYear === academicYear) &&
+      (!semester || t.semester === semester),
+  );
+  const groups = scoped.sort((a, b) => a.startsOn.localeCompare(b.startsOn)).map(term => {
+    const weeks = [];
+    for (let day = mondayOf(term.startsOn); day && day <= term.endsOn; day = addDays(day, 7)) {
+      weeks.push(day);
+    }
+    return { label: term.academicYear + ' · ' + term.semester, weeks };
+  });
+  const inTerm = groups.some(group => group.weeks.includes(weekStart));
+
+  return (
+    <>
+      <label className='block min-w-0 space-y-1 text-xs font-medium text-fg-2'>
+        <span className='block'>Tuần học</span>
+        <select
+          className={selectClass}
+          value={inTerm ? weekStart : ''}
+          onChange={(e) => jump(e.target.value)}
+        >
+          <option value='' disabled>Chọn tuần</option>
+          {groups.map(({ label, weeks }) => (
+            <optgroup key={label} label={label}>
+              {weeks.map((day, index) => (
+                <option key={day} value={day}>
+                  Tuần {index + 1} · {formatDayMonth(day)} – {formatDayMonth(addDays(day, 6))}
+                </option>
+              ))}
+            </optgroup>
+          ))}
+        </select>
+      </label>
+      <label className='block min-w-0 space-y-1 text-xs font-medium text-fg-2'>
+        <span className='block'>Ngày cụ thể</span>
+        <input
+          type='date'
+          className={selectClass}
+          value={selectedDate}
+          onChange={(e) => e.target.value && jump(e.target.value)}
+        />
+      </label>
+    </>
+  );
+}
+
 export default function TimetablePage() {
   const { user } = useAuth();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -432,8 +484,7 @@ export default function TimetablePage() {
     };
   }, [hasFilters, isCurrentWeek, isTeacher, sessionNoun, weekRangeLabel, terms.length, classesListPath]);
 
-  const selectClass =
-    'min-h-11 w-full min-w-0 rounded-input border border-line-2 bg-canvas px-3 py-2 text-sm text-fg focus:border-brand';
+
 
   return (
     <div className='w-full min-w-0 space-y-panel'>
@@ -540,7 +591,7 @@ export default function TimetablePage() {
           </div>
         </div>
 
-        <div className='grid min-w-0 gap-3 border-t border-line pt-3 sm:grid-cols-2 lg:grid-cols-3'>
+        <div className='grid min-w-0 gap-3 border-t border-line pt-3 sm:grid-cols-2 xl:grid-cols-4'>
           <div className='min-w-0 space-y-1'>
             <label htmlFor='timetable-academic-year' className='block text-xs font-medium text-fg-2'>
               Năm học
@@ -579,6 +630,13 @@ export default function TimetablePage() {
             </select>
           </div>
 
+          <QuickWeek terms={terms} academicYear={academicYear} semester={semester} weekStart={weekStart}
+            selectedDate={selectedDate} jump={day => {
+              const monday = mondayOf(day);
+              if (!monday) return;
+              setSelectedDate(day);
+              updateParams({ weekStart: monday });
+            }} />
           {hasFilters ? (
             <div className='flex items-end'>
               <Button
@@ -781,7 +839,7 @@ export default function TimetablePage() {
                   <div
                     className={cn(
                       'border-b border-line px-2.5 py-3',
-                      day.isToday ? 'bg-hover' : 'bg-canvas/70'
+                      day.date === selectedDate ? 'bg-brand/15 ring-1 ring-inset ring-brand/50' : day.isToday ? 'bg-hover' : 'bg-canvas/70'
                     )}
                   >
                     <div className='flex items-center justify-between gap-1'>

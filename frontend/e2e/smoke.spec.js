@@ -88,6 +88,7 @@ test.describe('Luồng dọc R01–R04 và kiểm tra giao diện cơ bản', ()
       await expect(page.getByText(/Đã gửi đăng ký/)).toBeVisible();
       await loginViaUi(page, fx.admin.code, fx.admin.password);
       await page.goto('/quan-tri/tai-khoan');
+      await expect(page.getByRole('region', { name: 'Chờ duyệt' })).toContainText(studentCode);
       await page.getByLabel('Trạng thái', { exact: true }).selectOption('PENDING');
       await page.getByRole('main').getByRole('searchbox').fill(studentCode);
       await page.getByRole('main').getByRole('searchbox').press('Enter');

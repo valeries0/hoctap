@@ -1,3 +1,4 @@
+import { fold } from '../lib/search';
 import { useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import LearningPanel from '../components/LearningPanel';
@@ -27,9 +28,9 @@ function Member({ person, self = false }) {
 
 function Roster({ room, user }) {
   const [query, setQuery] = useState('');
-  const search = query.trim().toLocaleLowerCase('vi');
+  const search = fold(query);
   const students = room.students.filter(student =>
-    [student.code, student.fullName].some(value => value.toLocaleLowerCase('vi').includes(search))
+    [student.code, student.fullName].some(value => fold(value).includes(search))
   );
   const info = [
     ['Khóa sinh viên', room.cohort],

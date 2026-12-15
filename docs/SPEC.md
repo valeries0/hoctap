@@ -79,3 +79,10 @@ Không thêm thanh toán, học phí, chat, học liệu, thi trực tuyến, g�
 - Cố vấn gửi thông báo có tiêu đề, nội dung và tùy chọn một tệp dưới 10 MiB từ lớp hành chính. Giảng viên đăng tài liệu từ lớp học phần đang dạy bằng một tệp dưới 50 MiB, một liên kết hoặc cả hai, có thể kèm lời nhắn.
 - Sinh viên nhận thông báo trong tài khoản khi có bài đăng mới của lớp. Chuyển lớp hành chính hay rút đăng ký làm mất quyền xem bài, thông báo và tệp tương ứng. Thành viên mới xem được bài trước đây nhưng không nhận lại thông báo cũ.
 - Thư viện chung do quản trị viên quản lý, có ba mẫu tải về. Thêm tài liệu thư viện không gửi thông báo hàng loạt.
+
+## Thư viện, duyệt sinh viên, lịch học và công bố tự động
+
+- Bìa tài liệu có tiêu đề, người đăng, năm và định dạng. Phân loại tự động theo nhan đề, lọc theo danh mục và nguồn. Tài khoản chờ duyệt có nhóm riêng ở đầu danh sách theo bộ lọc hiện tại.
+- Tìm kiếm bỏ dấu và phân biệt thứ tự ưu tiên theo độ khớp. Giữ nguyên dấu khi hiển thị.
+- Tuần 1 chứa ngày bắt đầu sớm nhất trong các lớp của học kỳ theo phạm vi người dùng. Cả hai vai trò có thể chuyển đến tuần hoặc chọn ngày cụ thể.
+- Giảng viên đặt, thay đổi hoặc hủy lịch của phiên bản nháp đã lưu trước giờ công bố. Nhập theo giờ Việt Nam. Lịch không còn hiệu lực khi sửa điểm, trọng số, thay đổi sĩ số đăng ký, chuyển giảng viên, khóa giảng viên hoặc công bố thủ công.

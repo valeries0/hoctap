@@ -141,6 +141,14 @@ router.put('/classes/:id/scores', authenticate, teacher, asyncHandler(async (req
   res.json(await grades.saveScores(req.user, params.id, body));
 }));
 
+router.put('/classes/:id/publication-schedule', authenticate, teacher, asyncHandler(async (req, res) => {
+  const { params, body } = parseRequest(req, {
+    params: classParams,
+    body: z.strictObject({ version, scheduledAt: z.iso.datetime({ offset: true }).nullable() }),
+  });
+  res.json(await publications.schedule(req.user, params.id, body));
+}));
+
 router.post('/classes/:id/publications', authenticate, teacher, asyncHandler(async (req, res) => {
   const { params, body } = parseRequest(req, { params: classParams, body: publishSchema });
   const outcome = await publications.publish(req.user, params.id, body);

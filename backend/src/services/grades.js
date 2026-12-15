@@ -17,6 +17,7 @@ const courseGradeSelect = {
   gradeVersion: true,
   publishedVersion: true,
   publishedAt: true,
+  scheduledAt: true,
 };
 
 function invalid(message) {
@@ -95,6 +96,7 @@ async function buildGradebook(tx, course) {
     version: course.gradeVersion,
     publicationState: publicationState(course),
     publishedAt: course.publishedAt,
+    scheduledAt: course.scheduledAt,
     components: componentDtos,
     rows,
   };

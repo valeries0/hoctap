@@ -124,7 +124,14 @@ function getTimetable(actor, query = {}) {
       orderBy: { code: 'asc' },
     });
 
-    const terms = collectTerms(records);
+    const terms = collectTerms(records).map(term => {
+      const classes = filterByTerm(records, { ...term, semester: fold(term.semester) });
+      return {
+        ...term,
+        startsOn: dateString(Math.min(...classes.map(c => c.startsOn.getTime()))),
+        endsOn: dateString(Math.max(...classes.map(c => c.endsOn.getTime()))),
+      };
+    });
     const filtered = filterByTerm(records, filter);
     const items = buildWeek(filtered, weekStart);
 

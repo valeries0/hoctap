@@ -104,6 +104,27 @@ const schemas = {
       end: { type: 'string', pattern: '^(([01]\\d|2[0-3]):[0-5]\\d|24:00)$', example: '09:30' },
     },
   },
+  TimetableTerm: {
+    type: 'object',
+    required: ['academicYear', 'semester', 'startsOn', 'endsOn'],
+    additionalProperties: false,
+    properties: {
+      academicYear: { type: 'string', pattern: '^\\d{4}-\\d{4}$', example: '2025-2026' },
+      semester: { type: 'string', minLength: 1, maxLength: 30, example: 'HK1' },
+      startsOn: {
+        type: 'string',
+        format: 'date',
+        description: 'Ngày bắt đầu sớm nhất trong các lớp liên quan của học kỳ (YYYY-MM-DD).',
+        example: '2025-09-01',
+      },
+      endsOn: {
+        type: 'string',
+        format: 'date',
+        description: 'Ngày kết thúc muộn nhất trong các lớp liên quan của học kỳ (YYYY-MM-DD).',
+        example: '2025-12-20',
+      },
+    },
+  },
   TimetableResponse: {
     type: 'object',
     required: ['weekStart', 'terms', 'items'],
@@ -112,8 +133,8 @@ const schemas = {
       weekStart: { type: 'string', format: 'date', description: 'Ngày thứ hai đầu tuần đang xem.', example: '2025-09-01' },
       terms: {
         type: 'array',
-        items: { $ref: '#/components/schemas/Term' },
-        description: 'Các cặp năm học và học kỳ duy nhất trong phạm vi trước khi lọc.',
+        items: { $ref: '#/components/schemas/TimetableTerm' },
+        description: 'Các cặp năm học và học kỳ duy nhất trong phạm vi trước khi lọc, kèm ngày bắt đầu và kết thúc.',
       },
       items: {
         type: 'array',

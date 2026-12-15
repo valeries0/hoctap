@@ -70,3 +70,7 @@ Khi thay đổi cố vấn hoặc thành viên, giao dịch khóa tài khoản l
 ## Duyệt tài khoản và phiên
 
 User.approval có ba giá trị PENDING, APPROVED và REJECTED. Đăng ký công khai luôn ghi PENDING, các tài khoản trước nâng cấp giữ APPROVED. Chỉ sinh viên có thể ở trạng thái chờ hoặc bị từ chối. Chỉ mục duy nhất có điều kiện Session_userId_active_key giới hạn mỗi người một dòng chưa thu hồi. Khi nâng cấp giữ phiên còn hạn mới nhất, thu hồi các phiên khác. Đăng nhập dọn phiên hết hạn trong giao dịch khóa User.
+
+## Lịch công bố điểm
+
+CourseClass.scheduledAt có kiểu TIMESTAMPTZ(3), có chỉ mục để lấy các lớp đến hạn. Trigger cancel_outdated_release xóa lịch khi gradeVersion, publishedVersion hoặc teacherId thay đổi. Khóa tài khoản giảng viên cũng hủy lịch trong giao dịch. Máy chủ quét khi khởi động rồi sau mỗi lượt 2 giây. Tác vụ khóa User trước CourseClass, kiểm tra lại người phụ trách, phiên bản và thời điểm rồi dùng chung quy trình tạo bản công bố, kết quả và thông báo. Lỗi tạm thời được thử lại ở lượt sau.

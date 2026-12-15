@@ -1,3 +1,4 @@
+const { search } = require('./search');
 const { HttpError } = require('../utils/http');
 const { withTransaction } = require('./locking');
 const { requireUser, requireTeacher, requireEnrollment } = require('./permissions');
@@ -146,13 +147,12 @@ function listClasses(actor, query = {}) {
       const term = { academicYear: record.academicYear, semester: record.semester };
       const key = `${term.academicYear}/${fold(term.semester)}`;
       if (!terms.has(key)) terms.set(key, term);
-      if (q && !fold(record.code).includes(q) && !fold(record.name).includes(q)) continue;
       if (semester && fold(record.semester) !== semester) continue;
       if (academicYear && record.academicYear !== academicYear) continue;
       if (isOpen !== undefined && record.isOpen !== isOpen) continue;
       items.push(toClass(user, record, context));
     }
-    return { items, terms: [...terms.values()] };
+    return { items: search(items, q, row => [row.code, row.name]), terms: [...terms.values()] };
   });
 }
 

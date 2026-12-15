@@ -98,7 +98,7 @@ const schemas = {
   },
   Gradebook: {
     type: 'object',
-    required: ['version', 'publicationState', 'publishedAt', 'components', 'rows'],
+    required: ['version', 'publicationState', 'publishedAt', 'scheduledAt', 'components', 'rows'],
     additionalProperties: false,
     properties: {
       version: {
@@ -113,6 +113,12 @@ const schemas = {
         format: 'date-time',
         nullable: true,
         description: 'Thời điểm công bố gần nhất (ISO 8601 UTC) hoặc null nếu chưa công bố.',
+      },
+      scheduledAt: {
+        type: 'string',
+        format: 'date-time',
+        nullable: true,
+        description: 'Thời điểm hẹn lịch tự động công bố bảng điểm (ISO 8601 UTC) hoặc null nếu chưa đặt lịch.',
       },
       components: {
         type: 'array',
@@ -212,6 +218,38 @@ const schemas = {
         minimum: 0,
         description: 'Phiên bản bảng điểm cần công bố.',
         example: 2,
+      },
+    },
+  },
+  SchedulePublicationRequest: {
+    type: 'object',
+    required: ['version', 'scheduledAt'],
+    additionalProperties: false,
+    properties: {
+      version: {
+        type: 'integer',
+        minimum: 0,
+        description: 'Phiên bản bảng điểm hiện tại để kiểm tra cập nhật đồng thời.',
+        example: 2,
+      },
+      scheduledAt: {
+        type: 'string',
+        format: 'date-time',
+        nullable: true,
+        description: 'Thời điểm hẹn tự động công bố bảng điểm (ISO 8601 date-time) hoặc null để hủy lịch hiện tại.',
+      },
+    },
+  },
+  PublicationScheduleResponse: {
+    type: 'object',
+    required: ['scheduledAt'],
+    additionalProperties: false,
+    properties: {
+      scheduledAt: {
+        type: 'string',
+        format: 'date-time',
+        nullable: true,
+        description: 'Thời điểm hẹn tự động công bố sau khi cập nhật (ISO 8601 UTC) hoặc null nếu đã hủy lịch.',
       },
     },
   },
@@ -401,6 +439,24 @@ const paths = {
         403: { $ref: '#/components/responses/ForbiddenError' },
         404: { $ref: '#/components/responses/NotFoundError' },
         409: errorResponse('Phiên bản đã cũ, chưa có cấu hình điểm, lớp chưa có sinh viên hoặc xung đột đồng thời.', ['STALE_VERSION', 'NO_COMPONENTS', 'EMPTY_CLASS', 'CONCURRENT_UPDATE']),
+      },
+    },
+  },
+  '/api/classes/{id}/publication-schedule': {
+    put: {
+      tags: ['Bảng điểm'],
+      summary: 'Đặt, cập nhật hoặc hủy lịch tự động công bố bảng điểm (TEACHER)',
+      description: 'Giảng viên phụ trách đặt hoặc ghi đè thời điểm tự động công bố bảng điểm đã lưu, hoặc gửi scheduledAt là null để hủy lịch hiện tại.',
+      security: bearerSecurity,
+      parameters: [{ $ref: '#/components/parameters/IdParam' }],
+      requestBody: jsonBody('SchedulePublicationRequest'),
+      responses: {
+        200: jsonResponse('Trạng thái lịch công bố bảng điểm sau khi cập nhật.', 'PublicationScheduleResponse'),
+        400: { $ref: '#/components/responses/ValidationError' },
+        401: { $ref: '#/components/responses/UnauthenticatedError' },
+        403: { $ref: '#/components/responses/ForbiddenError' },
+        404: { $ref: '#/components/responses/NotFoundError' },
+        409: errorResponse('Phiên bản bảng điểm đã cũ, chưa có cấu hình điểm hoặc lớp chưa có sinh viên.', ['STALE_VERSION', 'NO_COMPONENTS', 'EMPTY_CLASS']),
       },
     },
   },

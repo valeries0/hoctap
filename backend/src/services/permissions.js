@@ -25,6 +25,7 @@ const classSelect = {
   gradeVersion: true,
   publishedVersion: true,
   publishedAt: true,
+  scheduledAt: true,
 };
 
 function unauthenticated() {
@@ -79,4 +80,4 @@ async function requireEnrollment(tx, actor, classId) {
   return enrollment;
 }
 
-module.exports = { requireUser, requireTeacher, requireEnrollment };
+module.exports = { requireClass, requireUser, requireTeacher, requireEnrollment };

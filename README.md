@@ -261,7 +261,7 @@ Camera trong trình duyệt cần HTTPS hoặc `localhost` và quyền truy cậ
 1. Dùng `DEMO_GV1` mở **Lớp hành chính → Thông báo lớp → Đăng thông báo**. Nhập tiêu đề, nội dung và tùy chọn một tệp dưới 10 MB.
 2. Mở **Lớp dạy → DEMO_CS301 → Tài liệu → Chia sẻ tài liệu**. Chọn một tệp dưới 50 MB, nhập liên kết HTTP(S) hoặc dùng cả hai. Có thể kèm lời nhắn.
 3. Dùng `DEMO_SV7` mở chuông để đọc thông báo và tải tệp. Chuông tự cập nhật mỗi 30 giây khi trang hoạt động. Khi rút lớp, sinh viên mất quyền tải học liệu của lớp đó.
-4. **Tài liệu học tập** tại `/tai-lieu-hoc-tap` có tìm kiếm và bộ lọc theo nguồn. Thư viện chung có ba tệp mẫu về HTTP, truy vấn SQL và kế hoạch ôn tập. Dùng `DEMO_AD1` để bổ sung tài liệu thư viện.
+4. **Tài liệu học tập** tại `/tai-lieu-hoc-tap` có tìm kiếm và bộ lọc theo nguồn. Thư viện chung có tám tệp mẫu, bao gồm HTTP, truy vấn SQL và kế hoạch ôn tập. Dùng `DEMO_AD1` để bổ sung tài liệu thư viện.
 
 ### Luồng 7 — Xét duyệt và đăng nhập
 
@@ -286,3 +286,24 @@ Không chỉ kiểm tra việc ẩn nút trên giao diện; kiểm chứng cả 
 3. **Thu hồi phiên và chuyển giao quyền tức thì**:
    - Sau khi gọi `POST /api/auth/logout`, đổi mật khẩu (`PUT /api/me/password`), hoặc bị Quản trị viên khóa/đổi vai trò (`PATCH /api/admin/users/:id`), dùng lại token cũ gọi `GET /api/me` → trả `401 UNAUTHENTICATED`.
    - Sau khi Quản trị viên phân công lại lớp (`PUT /api/admin/classes/:id/teacher`) sang giảng viên khác, giảng viên cũ lập tức nhận `403 FORBIDDEN` khi thao tác trên lớp đó.
+
+## Cập nhật mới
+
+### 1. Hẹn lịch tự động công bố bảng điểm
+- Giảng viên phụ trách có thể đặt lịch, ghi đè thời điểm hoặc hủy lịch tự động công bố cho bảng điểm đã lưu qua `PUT /api/classes/{id}/publication-schedule`.
+- Các thay đổi sau sẽ hủy lịch hẹn.
+  - Phiên bản bảng điểm (`gradeVersion`) thay đổi (cập nhật trọng số/thành phần điểm, điểm số hoặc danh sách sinh viên trong lớp).
+  - Giảng viên phụ trách thay đổi, tài khoản giảng viên bị khóa hoặc giảng viên thực hiện công bố thủ công.
+- Thời điểm hẹn được lưu ở chuẩn **UTC** và hiển thị/nhập trên giao diện theo múi giờ **GMT+7** (giờ Việt Nam).
+- Sau khi máy chủ khởi động lại, tác vụ quét nền mỗi **2 giây** sẽ tự động xử lý và công bố bù các lịch đã đến hạn.
+
+### 2. Thời khóa biểu theo tuần (Giảng viên & Sinh viên)
+- Phản hồi `TimetableResponse` bổ sung `startsOn` và `endsOn` (`YYYY-MM-DD`) cho từng học kỳ trong `terms`.
+- Danh sách chọn tuần trên giao diện cho cả hai vai trò gom theo từng học kỳ, chạy từ thứ Hai của tuần chứa ngày học đầu tiên đến tuần chứa ngày học cuối cùng của các lớp liên quan, đồng thời hỗ trợ chọn ngày trực tiếp bằng bộ chọn ngày chuẩn của trình duyệt.
+
+### 3. Tìm kiếm không phân biệt dấu tiếng Việt
+- Hỗ trợ tìm kiếm không phân biệt dấu (bao gồm cả chữ `đ`/`Đ`) khi tìm lớp học phần, người dùng, tài liệu học tập, phản hồi và danh sách sinh viên của lớp.
+
+### 4. Thư viện tài liệu & Quản lý người dùng
+- Tài liệu thư viện tự động gán bìa sách có màu và phân loại theo tiêu đề.
+- Danh sách quản lý người dùng gom nhóm các tài khoản đang chờ duyệt lên đầu trang để xử lý nhanh hơn.

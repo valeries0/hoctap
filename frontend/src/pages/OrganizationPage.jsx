@@ -1,3 +1,4 @@
+import { fold } from '../lib/search';
 import { useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import * as Tabs from '@radix-ui/react-tabs';
@@ -50,7 +51,7 @@ function buildLists(data) {
     const facultyName = faculty.get(facultyId)?.name;
     const summary = details.filter(Boolean).join(' · ');
     const name = record.name || record.fullName || 'Khóa ' + record.cohort;
-    const search = [name, record.code, facultyName, summary].join(' ').toLocaleLowerCase('vi');
+    const search = fold([name, record.code, facultyName, summary].join(' '));
     return { record, facultyId, facultyName, name, summary, search };
   }
 
@@ -75,7 +76,7 @@ function OrganizationLists({ data, userId }) {
   const [notice, setNotice] = useState('');
   const lists = useMemo(() => buildLists(data), [data]);
   const { title } = tabs.find(tab => tab.kind === kind);
-  const search = query.trim().toLocaleLowerCase('vi');
+  const search = fold(query);
   const rows = lists[kind].filter(row => (!facultyId || row.facultyId === facultyId) && row.search.includes(search));
   const canCreate = ['faculties', 'majors', 'departments', 'homerooms'].includes(kind);
   const dialogProps = { data, kind, title, userId, initialFaculty: facultyId, onSaved: setNotice };

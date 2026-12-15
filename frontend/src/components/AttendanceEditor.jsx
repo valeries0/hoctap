@@ -1,3 +1,4 @@
+import { fold } from '../lib/search';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import {
   Check,
@@ -55,7 +56,7 @@ const FILTER_OPTIONS = [
 const SKELETON_ROWS = [0, 1, 2, 3, 4];
 
 function normalizeText(value) {
-  return String(value ?? '').trim().normalize('NFC').toLocaleLowerCase('vi');
+  return fold(value);
 }
 
 export function weekdayFromDateString(dateStr) {

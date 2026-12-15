@@ -1,3 +1,4 @@
+import { fold } from '../lib/search';
 import { useEffect, useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { FilterX, Search, UserCheck, UserMinus, Users } from 'lucide-react';
@@ -30,7 +31,7 @@ function formatDateTime(iso) {
 }
 
 function normalizeText(value) {
-  return String(value ?? '').trim().normalize('NFC').toLocaleLowerCase('vi');
+  return fold(value);
 }
 
 function StatusBadge({ withdrawn }) {

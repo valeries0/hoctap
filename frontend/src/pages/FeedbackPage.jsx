@@ -1,3 +1,4 @@
+import { fold } from '../lib/search';
 import { useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useSearchParams } from 'react-router-dom';
@@ -184,11 +185,11 @@ export default function FeedbackPage() {
   const id = params.get('id');
   const selected = items.find(item => item.id === id);
   const sent = item => item.author.id === user.id;
-  const search = query.trim().toLocaleLowerCase('vi');
+  const search = fold(query);
   const filtered = items.filter(item => sent(item) === outgoing &&
     (status === 'all' || Boolean(item.reply) === (status === 'answered')) &&
     [item.title, item.body, item.topic, item.author.fullName, item.author.code, unitName(item), item.reply]
-      .some(value => value?.toLocaleLowerCase('vi').includes(search)));
+      .some(value => fold(value).includes(search)));
 
   function close() {
     setComposing(false);

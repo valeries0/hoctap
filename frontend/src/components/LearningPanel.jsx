@@ -1,3 +1,5 @@
+import { BookCover, categoryOf, CatalogFilters } from './BookCover';
+import { rank } from '../lib/search';
 import { useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useSearchParams } from 'react-router-dom';
@@ -96,7 +98,7 @@ function Compose({ endpoint, classId, announcement, contextName, close, publishe
   );
 }
 
-function Entry({ item, announcement, selected }) {
+function Entry({ item, announcement, selected, aggregate }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const Icon = announcement ? Megaphone : item.class ? FileText : Library;
@@ -121,6 +123,7 @@ function Entry({ item, announcement, selected }) {
   return (
     <li className={cn('flex min-w-0 flex-col gap-2 rounded-card border bg-raised p-4 shadow-card [overflow-wrap:anywhere]',
       selected ? 'border-brand ring-1 ring-brand' : 'border-line')}>
+      {aggregate && <BookCover item={item} />}
       <div className='flex items-center gap-2 text-xs font-medium text-brand'>
         <Icon size={17} className='shrink-0' aria-hidden='true' />
         {announcement ? 'Thông báo lớp' : item.class ? item.class.code + ' · ' + item.class.name : 'Thư viện'}
@@ -145,12 +148,11 @@ function Entry({ item, announcement, selected }) {
 function Entries({ items, selectedId, announcement, aggregate }) {
   const [filter, setFilter] = useState('');
   const [search, setSearch] = useState('');
-  const term = search.trim().toLocaleLowerCase('vi');
-  const matches = items.filter(item => {
-    if (filter && (filter === 'course') !== Boolean(item.class)) return false;
-    const fields = [item.title, item.message, item.author.fullName, item.fileName, item.class?.code, item.class?.name];
-    return fields.some(value => value?.toLocaleLowerCase('vi').includes(term));
-  });
+  const [category, setCategory] = useState('');
+  const source = items.filter(item => !filter || (filter === 'course') === Boolean(item.class));
+  const matches = source.filter(item => !category || categoryOf(item) === category)
+    .map(item => ({ item, score: rank(search, [item.title, item.message, item.author.fullName, item.fileName, item.class?.code, item.class?.name]) }))
+    .filter(row => Number.isFinite(row.score)).sort((a, b) => a.score - b.score).map(row => row.item);
   const selected = items.find(item => item.id === selectedId);
   if (selected && matches.includes(selected)) {
     matches.splice(matches.indexOf(selected), 1);
@@ -164,7 +166,7 @@ function Entries({ items, selectedId, announcement, aggregate }) {
         <div className='flex flex-wrap items-center gap-2'>
           {aggregate && [['', 'Tất cả'], ['course', 'Từ lớp học'], ['library', 'Thư viện']].map(([key, label]) => (
             <Button key={key} size='sm' variant={filter === key ? 'brand' : 'outline'} aria-pressed={filter === key}
-              onClick={() => setFilter(key)}>{label}</Button>
+              onClick={() => { setFilter(key); setCategory(''); }}>{label}</Button>
           ))}
           <label className='relative w-full sm:ml-auto sm:w-80'>
             <Search size={17} className='absolute left-3 top-3.5 text-fg-2' aria-hidden='true' />
@@ -174,13 +176,19 @@ function Entries({ items, selectedId, announcement, aggregate }) {
           </label>
         </div>
       )}
+      <div className='flex min-w-0 flex-col gap-3 lg:flex-row'>
+        {aggregate && <CatalogFilters items={source} category={category} setCategory={setCategory} />}
+        <div className='min-w-0 flex-1'>
+        {aggregate && <p className='mb-2 text-sm font-medium text-fg-2' aria-live='polite'>{matches.length} tài liệu</p>}
       {matches.length ? (
-        <ul className={cn('grid gap-panel', !announcement && 'md:grid-cols-2 2xl:grid-cols-4')}>
-          {matches.map(item => <Entry key={item.id} item={item} announcement={announcement} selected={selected === item} />)}
+        <ul className={cn('grid gap-panel', aggregate ? 'sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4' : !announcement && 'md:grid-cols-2')}>
+          {matches.map(item => <Entry aggregate={aggregate} key={item.id} item={item} announcement={announcement} selected={selected === item} />)}
         </ul>
       ) : (
         <Feedback empty={items.length ? 'Không tìm thấy nội dung phù hợp.' : announcement ? 'Chưa có thông báo lớp.' : 'Chưa có tài liệu.'} />
       )}
+        </div>
+      </div>
     </>
   );
 }

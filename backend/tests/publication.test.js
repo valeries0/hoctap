@@ -515,3 +515,114 @@ test('Thông báo riêng tư, phân quyền đọc thông báo, read idempotent 
   assert.equal(s2StillUnreadRes.status, 200);
   assert.equal((await s2StillUnreadRes.json()).unreadCount, 1);
 });
+test('Lên lịch công bố, thay lịch, huỷ, từ chối quá khứ 400 và sinh viên 403, đổi điểm xoá lịch, chạy due đồng thời chỉ một thông báo', async (t) => {
+  const ctx = await Ctx.start(t);
+  const fixture = await ctx.fixture(t);
+  const teacherAuth = await fixture.login(fixture.teacher);
+  const s1Auth = await fixture.login(fixture.student);
+  const studentTwo = await fixture.createUser('STUDENT');
+  const s2Auth = await fixture.login(studentTwo);
+
+  const course = await fixture.createClass({ isOpen: true });
+  const enrollOne = await enrollStudent(fixture, course.id, s1Auth.token);
+  await enrollStudent(fixture, course.id, s2Auth.token);
+
+  const configured = await setComponents(fixture, course.id, teacherAuth.token, 2, [
+    { name: 'Giữa kỳ', weight: 40 },
+    { name: 'Cuối kỳ', weight: 60 },
+  ]);
+  const [compMid, compFinal] = configured.components;
+  await saveScores(fixture, course.id, teacherAuth.token, 3, [
+    { enrollmentId: enrollOne, componentId: compMid.id, value: 7 },
+    { enrollmentId: enrollOne, componentId: compFinal.id, value: 8.5 },
+  ]);
+
+  const scheduleFuture = new Date(Date.now() + 3600000).toISOString();
+
+  // Sinh viên không được lên lịch -> 403.
+  const forbidden = await fixture.request(`/classes/${course.id}/publication-schedule`, {
+    method: 'PUT',
+    token: s1Auth.token,
+    body: { version: 4, scheduledAt: scheduleFuture },
+  });
+  assert.equal(forbidden.status, 403);
+
+  // Quá khứ -> 400.
+  const past = await fixture.request(`/classes/${course.id}/publication-schedule`, {
+    method: 'PUT',
+    token: teacherAuth.token,
+    body: { version: 4, scheduledAt: new Date(Date.now() - 60000).toISOString() },
+  });
+  assert.equal(past.status, 400);
+
+  // Lên lịch.
+  const scheduled = await fixture.request(`/classes/${course.id}/publication-schedule`, {
+    method: 'PUT',
+    token: teacherAuth.token,
+    body: { version: 4, scheduledAt: scheduleFuture },
+  });
+  assert.equal(scheduled.status, 200);
+  assert.equal((await scheduled.json()).scheduledAt, scheduleFuture);
+
+  // Thay lịch.
+  const scheduleLater = new Date(Date.now() + 7200000).toISOString();
+  const replaced = await fixture.request(`/classes/${course.id}/publication-schedule`, {
+    method: 'PUT',
+    token: teacherAuth.token,
+    body: { version: 4, scheduledAt: scheduleLater },
+  });
+  assert.equal(replaced.status, 200);
+  assert.equal((await replaced.json()).scheduledAt, scheduleLater);
+
+  // Huỷ lịch.
+  const cancelled = await fixture.request(`/classes/${course.id}/publication-schedule`, {
+    method: 'PUT',
+    token: teacherAuth.token,
+    body: { version: 4, scheduledAt: null },
+  });
+  assert.equal(cancelled.status, 200);
+  assert.equal((await cancelled.json()).scheduledAt, null);
+
+  // Lên lịch lại rồi đổi điểm -> trigger xoá scheduledAt.
+  await fixture.request(`/classes/${course.id}/publication-schedule`, {
+    method: 'PUT',
+    token: teacherAuth.token,
+    body: { version: 4, scheduledAt: scheduleFuture },
+  });
+  await saveScores(fixture, course.id, teacherAuth.token, 4, [
+    { enrollmentId: enrollOne, componentId: compMid.id, value: 9 },
+  ]);
+  const afterGrade = await fixture.prisma.courseClass.findUnique({
+    where: { id: course.id },
+  });
+  assert.equal(afterGrade.scheduledAt, null);
+
+  // Lên lịch lại và ép đã đến hạn.
+  await fixture.request(`/classes/${course.id}/publication-schedule`, {
+    method: 'PUT',
+    token: teacherAuth.token,
+    body: { version: 5, scheduledAt: scheduleFuture },
+  });
+  await fixture.prisma.courseClass.update({
+    where: { id: course.id },
+    data: { scheduledAt: new Date(Date.now() - 60000) },
+  });
+
+  const runDue = require('../src/services/publications').runDue;
+  await Promise.all([runDue(), runDue()]);
+
+  const publications = await fixture.prisma.publication.findMany({
+    where: { classId: course.id },
+  });
+  assert.equal(publications.length, 1);
+
+  const refreshed = await fixture.prisma.courseClass.findUnique({
+    where: { id: course.id },
+  });
+  assert.equal(refreshed.scheduledAt, null);
+
+  const notifications = await fixture.prisma.notification.findMany({
+    where: { userId: fixture.student.id },
+  });
+  assert.equal(notifications.length, 1);
+});

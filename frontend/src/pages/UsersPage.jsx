@@ -193,6 +193,8 @@ export default function UsersPage() {
   });
 
   const items = usersQuery.data?.items || [];
+  const pending = items.filter(item => item.approval === 'PENDING');
+  const reviewed = items.filter(item => item.approval !== 'PENDING');
 
   function updateFilterParam(key, value) {
     const next = new URLSearchParams(searchParams);
@@ -537,7 +539,41 @@ export default function UsersPage() {
         {hasFilters ? <span className='text-[13px] text-fg-2'>Đang áp dụng bộ lọc</span> : null}
       </div>
 
-      <Feedback
+      {pending.length > 0 && (
+        <section aria-label="Chờ duyệt" className="mb-3">
+          <div className="mb-3 flex items-center gap-2">
+            <h2 className="text-lg font-semibold text-fg">Chờ duyệt</h2>
+            <span
+              className="inline-flex items-center rounded-full border border-amber-300 bg-amber-50 px-2 py-0.5 text-xs font-medium text-amber-700"
+              aria-label={`${pending.length} mục chờ duyệt`}
+            >
+              {pending.length}
+            </span>
+          </div>
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {pending.map((item) => (
+              <article
+                key={item.id}
+                className="flex flex-col gap-2 rounded-lg border border-line bg-raised p-4"
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <h3 className="truncate font-medium text-fg">{item.fullName}</h3>
+                  <span className="min-w-0 break-all rounded border border-amber-300 bg-amber-50 px-1.5 py-0.5 text-xs text-amber-700">
+                    {item.code}
+                  </span>
+                </div>
+                <p className="truncate text-sm text-fg-2">{item.email}</p>
+                {item.major?.name && (
+                  <p className="truncate text-sm text-fg-2">{item.major.name}</p>
+                )}
+                <div className="mt-2">{reviewButton(item)}</div>
+              </article>
+            ))}
+          </div>
+        </section>
+      )}
+      {reviewed.length > 0 && pending.length > 0 && <h2 className='text-lg'>Tài khoản đã xét duyệt</h2>}
+      {(!pending.length || reviewed.length > 0) && <Feedback
         loading={usersQuery.isPending}
         error={usersQuery.isError ? usersQuery.error : null}
         onRetry={() => usersQuery.refetch()}
@@ -592,7 +628,7 @@ export default function UsersPage() {
               </tr>
             </thead>
             <tbody className='divide-y divide-line'>
-              {items.map(item => {
+              {reviewed.map(item => {
                 const isSelf = item.id === user?.id;
                 return (
                   <tr key={item.id} className='hover:bg-hover/60'>
@@ -643,7 +679,7 @@ export default function UsersPage() {
         </div>
 
         <div className='space-y-3 md:hidden'>
-          {items.map(item => {
+          {reviewed.map(item => {
             const isSelf = item.id === user?.id;
             return (
               <article
@@ -695,7 +731,7 @@ export default function UsersPage() {
             );
           })}
         </div>
-      </Feedback>
+      </Feedback>}
 
       {/* Dialog tạo tài khoản */}
       <Dialog.Root

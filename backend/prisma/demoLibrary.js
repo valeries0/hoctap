@@ -37,6 +37,36 @@ Câu hỏi mở rộng. Vì sao COUNT(*) cho kết quả khác COUNT(d.ma_sv) kh
     fileName: 'ke-hoach-on-tap.csv',
     text: 'Tuần,Học phần,Nhiệm vụ,Thời lượng (phút),Trạng thái\r\n1,Lập trình Web,Thực hành HTTP,45,Đã hoàn thành\r\n2,Cơ sở dữ liệu,Viết truy vấn SQL,60,Đang học\r\n3,Cấu trúc dữ liệu,So sánh các thuật toán sắp xếp,90,Chưa bắt đầu',
   },
+  {
+    title: 'Bài giảng • Kiến trúc máy tính',
+    message: 'Tổng hợp kiến thức về bộ xử lý, bộ nhớ đệm và chu trình lệnh trong kiến trúc CPU hiện đại.',
+    fileName: 'kien-truc-may-tinh.txt',
+    text: 'Kiến trúc máy tính nghiên cứu cách phần cứng được tổ chức để thực thi chương trình. CPU gồm khối điều khiển, khối số học logic và các thanh ghi. Chu trình lệnh gồm nạp, giải mã, thực thi và ghi kết quả.\n\nBộ nhớ phân cấp theo tốc độ và dung lượng: thanh ghi nhanh nhất, rồi đến bộ nhớ đệm L1 L2 L3, bộ nhớ chính và ổ đĩa. Bộ nhớ đệm giảm độ trễ truy cập bằng cách lưu dữ liệu hay dùng.\n\nVí dụ: khi chạy vòng lặp cộng mảng, dữ liệu được nạp dần vào cache nên các lần lặp sau nhanh hơn nhiều so với đọc thẳng từ RAM.',
+  },
+  {
+    title: 'Giáo trình • Mạng máy tính',
+    message: 'Trình bày mô hình TCP/IP, địa chỉ IP, định tuyến và các giao thức tầng ứng dụng phổ biến.',
+    fileName: 'mang-may-tinh.txt',
+    text: 'Mạng máy tính kết nối các thiết bị để trao đổi dữ liệu. Mô hình TCP/IP gồm bốn tầng: ứng dụng, giao vận, mạng và liên kết dữ liệu. Mỗi tầng đảm nhận một nhiệm vụ riêng và đóng gói dữ liệu trước khi chuyển xuống.\n\nĐịa chỉ IP định danh thiết bị trong mạng, còn định tuyến chọn đường đi cho gói tin qua các router. Giao thức TCP đảm bảo truyền tin cậy có thứ tự, trong khi UDP phù hợp khi cần tốc độ như truyền video trực tiếp.\n\nVí dụ: khi mở một trang web, trình duyệt gửi yêu cầu HTTP, dữ liệu được chia thành gói tin TCP, định tuyến qua nhiều router rồi tái lắp tại máy đích.',
+  },
+  {
+    title: 'Bài tập • Giải thuật sắp xếp',
+    message: 'Hướng dẫn phân tích độ phức tạp và chọn giải thuật sắp xếp phù hợp với từng bài toán.',
+    fileName: 'giai-thuat-sap-xep.txt',
+    text: 'Sắp xếp là thao tác sắp lại các phần tử theo thứ tự tăng hoặc giảm. Các giải thuật cơ bản gồm nổi bọt, chèn và chọn với độ phức tạp trung bình O(n bình phương), phù hợp dữ liệu nhỏ.\n\nVới dữ liệu lớn nên dùng sắp xếp nhanh, trộn hoặc vun đống đạt O(n log n). Sắp xếp nhanh chọn phần tử chốt rồi chia mảng thành hai phần, đệ quy sắp xếp từng phần, thường nhanh trong thực tế nhưng cần chú ý trường hợp xấu.\n\nVí dụ: sắp xếp danh sách điểm sinh viên giảm dần, với vài chục bản ghi dùng sắp xếp chèn là đủ nhanh và dễ cài đặt.',
+  },
+  {
+    title: 'Bài giảng • Thiết kế giao diện',
+    message: 'Nguyên tắc bố cục, màu sắc và khả năng truy cập giúp giao diện dễ dùng và thân thiện.',
+    fileName: 'thiet-ke-giao-dien.txt',
+    text: 'Thiết kế giao diện hướng tới trải nghiệm rõ ràng, nhất quán và dễ tiếp cận. Bố cục nên tạo điểm nhấn thị giác, giữ khoảng trắng hợp lý và phân cấp thông tin bằng kích thước chữ, độ đậm và màu.\n\nMàu sắc cần đủ tương phản giữa chữ và nền để đọc tốt, đồng thời dùng màu có chủ đích thay vì trang trí tràn lan. Khả năng truy cập đòi hỏi thao tác được bằng bàn phím, có nhãn cho biểu mẫu và mô tả thay thế cho hình ảnh.\n\nVí dụ: nút hành động chính dùng màu đậm nổi bật, còn nút phụ dùng viền nhạt để người dùng nhận ra ngay ưu tiên thao tác.',
+  },
+  {
+    title: 'Tài liệu tham khảo • Kiểm thử phần mềm',
+    message: 'Giới thiệu kiểm thử đơn vị, kiểm thử tích hợp và quy trình viết ca kiểm thử hiệu quả.',
+    fileName: 'kiem-thu-phan-mem.txt',
+    text: 'Kiểm thử phần mềm giúp phát hiện lỗi và đảm bảo chất lượng trước khi phát hành. Kiểm thử đơn vị kiểm tra từng hàm riêng lẻ, kiểm thử tích hợp kiểm tra sự phối hợp giữa các thành phần, còn kiểm thử chấp nhận xác nhận đáp ứng yêu cầu nghiệp vụ.\n\nMột ca kiểm thử tốt gồm điều kiện đầu vào, bước thực hiện và kết quả mong đợi. Nên bao phủ trường hợp biên và đầu vào bất thường chứ không chỉ luồng thuận lợi.\n\nVí dụ: kiểm thử hàm chia cần thử số dương, số âm và mẫu bằng không để đảm bảo xử lý lỗi chính xác.',
+  },
 ];
 
 function demoLibrary(dataset) {
