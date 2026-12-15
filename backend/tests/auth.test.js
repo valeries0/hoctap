@@ -5,34 +5,35 @@ const { Ctx } = require('./helpers');
 test('Đăng ký tự cấp vai trò STUDENT, chuẩn hóa dữ liệu, chặn nâng quyền và trùng lặp', async (t) => {
   const ctx = await Ctx.start(t);
   const fx = await ctx.fixture(t);
+  const { id: majorId } = await fx.createMajor();
   const code = `${fx.namespace}_sv1`;
   const email = `${fx.namespace}_SV1@Example.Test`;
   const password = 'MatKhau@123';
 
   const elevateAdmin = await fx.request('/auth/register', {
     method: 'POST',
-    body: { code, email, fullName: 'Nguyễn Văn An', password, role: 'ADMIN' },
+    body: { majorId, code, email, fullName: 'Nguyễn Văn An', password, role: 'ADMIN' },
   });
   assert.equal(elevateAdmin.status, 400);
   assert.equal((await elevateAdmin.json()).code, 'VALIDATION');
 
   const elevateTeacher = await fx.request('/auth/register', {
     method: 'POST',
-    body: { code, email, fullName: 'Nguyễn Văn An', password, role: 'TEACHER' },
+    body: { majorId, code, email, fullName: 'Nguyễn Văn An', password, role: 'TEACHER' },
   });
   assert.equal(elevateTeacher.status, 400);
   assert.equal((await elevateTeacher.json()).code, 'VALIDATION');
 
   const shortPassword = await fx.request('/auth/register', {
     method: 'POST',
-    body: { code, email, fullName: 'Nguyễn Văn An', password: '1234567' },
+    body: { majorId, code, email, fullName: 'Nguyễn Văn An', password: '1234567' },
   });
   assert.equal(shortPassword.status, 400);
   assert.equal((await shortPassword.json()).code, 'VALIDATION');
 
   const longPassword = await fx.request('/auth/register', {
     method: 'POST',
-    body: { code, email, fullName: 'Nguyễn Văn An', password: 'á'.repeat(37) },
+    body: { majorId, code, email, fullName: 'Nguyễn Văn An', password: 'á'.repeat(37) },
   });
   assert.equal(longPassword.status, 400);
   assert.equal((await longPassword.json()).code, 'VALIDATION');
@@ -40,6 +41,7 @@ test('Đăng ký tự cấp vai trò STUDENT, chuẩn hóa dữ liệu, chặn n
   const createdRes = await fx.request('/auth/register', {
     method: 'POST',
     body: {
+      majorId,
       code: `  ${code}  `,
       email: `  ${email}  `,
       fullName: '  Nguyễn Văn An  ',
@@ -66,6 +68,7 @@ test('Đăng ký tự cấp vai trò STUDENT, chuẩn hóa dữ liệu, chặn n
   const dupEmail = await fx.request('/auth/register', {
     method: 'POST',
     body: {
+      majorId,
       code: `${fx.namespace}_SV2`,
       email: email.toLowerCase(),
       fullName: 'Trần Văn B',
@@ -78,6 +81,7 @@ test('Đăng ký tự cấp vai trò STUDENT, chuẩn hóa dữ liệu, chặn n
   const dupCode = await fx.request('/auth/register', {
     method: 'POST',
     body: {
+      majorId,
       code: code.toUpperCase(),
       email: `${fx.namespace}_sv2@example.test`,
       fullName: 'Trần Văn B',
@@ -308,16 +312,16 @@ test('Hồ sơ mở rộng riêng tư, giữ các trường vắng mặt và cho
 
   assert.equal((await fx.request('/me/profile')).status, 401);
   assert.equal((await fx.request(`/me/profile?userId=${fx.student.id}`, { token: admin.token })).status, 400);
-  for (const body of [{}, { role: 'ADMIN' }, { id: fx.teacher.id }, { gender: 'X' }, { birthDate: '2001-02-29' },
+  for (const body of [{ major: 'A' }, { faculty: 'B' }, {}, { role: 'ADMIN' }, { id: fx.teacher.id }, { gender: 'X' }, { birthDate: '2001-02-29' },
     { identityIssuedOn: '2999-12-31' }, { identityNumber: '0000' }, { program: 'A'.repeat(251) }]) {
     assert.equal((await patch(body)).status, 400);
   }
-  const input = { identityNumber: '000000000000', birthDate: '2004-02-29', major: 'Kỹ thuật', birthType: 'Trong nước' };
+  const input = { identityNumber: '000000000000', birthDate: '2004-02-29', specialization: 'Kỹ thuật', birthType: 'Trong nước' };
   const created = await patch(input);
   assert.equal(created.status, 200);
   assert.deepEqual(await created.json(), input);
   assert.equal((await patch({ identityIssuedOn: '2004-02-28' })).status, 400);
-  const updated = await Promise.all([patch({ permanentAddress: '  Địa chỉ thử  ' }), patch({ major: null })]);
+  const updated = await Promise.all([patch({ permanentAddress: '  Địa chỉ thử  ' }), patch({ specialization: null })]);
   assert.deepEqual(updated.map((item) => item.status), [200, 200]);
   const own = await fx.request('/me/profile', { token });
   assert.equal(own.headers.get('cache-control'), 'no-store');

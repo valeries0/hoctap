@@ -73,10 +73,12 @@ test.describe('Luồng dọc R01–R04 và kiểm tra giao diện cơ bản', ()
       await logoutViaUi(page);
 
       // Sinh viên tự đăng ký và tự động vào hệ thống.
+      const major = await fx.createMajor();
       await page.getByRole('link', { name: 'Đăng ký sinh viên' }).click();
       await expect(page).toHaveURL(/\/dang-ky$/);
       await expect(page.getByRole('heading', { name: 'Đăng ký sinh viên' })).toBeVisible();
 
+      await page.getByLabel(/Ngành đào tạo/i).selectOption(major.id);
       await page.getByLabel(/Mã số sinh viên/i).fill(studentCode);
       await page.getByLabel(/Họ và tên/i).fill(studentName);
       await page.getByLabel(/^Email/i).fill(studentEmail);

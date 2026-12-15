@@ -79,3 +79,10 @@ Concept A+ (mã A), kết hợp bảng điểm của B và dashboard của C.
 - Điểm danh bằng mã hiệu lực 5 phút, có cấp lại và đóng, kiểm tra sinh viên thuộc lớp. Máy chiếu cập nhật sĩ số mỗi 3 giây. Đã kiểm tra ảnh QR, đăng nhập từ liên kết và luồng camera giả lập. Chưa thử camera điện thoại thật. Để dùng trên nhiều thiết bị, phục vụ ứng dụng qua địa chỉ HTTPS chung.
 - Phổ điểm gộp thành 6 cột tương tác. Đã xác minh trên public có 72 sinh viên, 8 giảng viên, 1 quản trị viên, 24 lớp, 45 ca lặp, 450 lượt đăng ký, 189 buổi, 4.353 bản ghi điểm danh và 1.081 điểm.
 - Prisma validate, generate và deploy đạt. Backend 48/48, kiểm thử nhóm điểm 2/2, Vite build và Playwright 45/45 đạt. Chạy lại riêng hồ sơ và QR 6/6 đạt sau khi bổ sung camera giả lập. Đã xem các ảnh demo của DEMO_SV7 và DEMO_GV1. Mã trong ảnh đã đóng.
+
+## Tổ chức đào tạo, lớp hành chính và phản hồi
+
+- Đã nâng cấp schema webkit_test và public bằng migration 20261215010300_organization_feedback. Seed bổ sung 3 khoa, 4 ngành, 5 bộ môn và 3 lớp hành chính. Mỗi lớp có đúng 24 sinh viên và cố vấn cùng khoa. Không còn sinh viên chưa có ngành hoặc giảng viên chưa có khoa trong dữ liệu demo. DEMO_GV1 thuộc CNTT giảng dạy DEMO_CS102 của khoa khác.
+- Bổ sung phân công quản trị, chọn ngành/khoa khi cấp tài khoản, đơn vị chính thức trong hồ sơ, danh sách lớp hành chính theo quyền và hộp thư phản hồi có tệp, trả lời và chuông thông báo. Hướng dẫn demo ở luồng 4 và 5 của README.
+- Prisma validate, generate, migrate deploy, 54/54 bài backend, 2/2 bài nhóm điểm, build Vite và 51/51 bài Playwright đạt. Sửa ca kiểm thử tổng tài khoản khi các worker khác tạo hoặc dọn dữ liệu cùng lúc. Đã kiểm tra trên tài khoản demo cả ba vai trò ở 375, 768, 1280 và 1733 px.
+- Còn 4 cảnh báo cao và 2 trung bình từ npm audit phía backend, trong nhóm Prisma và nodemon như lần trước. Cần xử lý trước khi triển khai công khai.

@@ -14,12 +14,35 @@ test('Các nhóm demo đủ sĩ số, hồ sơ hợp lệ, không trùng lịch 
   const timetables = new Map();
   for (const person of demo.users) {
     if (person.role === 'STUDENT') {
-      assert.ok(person.profile.major);
+      assert.ok(!('major' in person.profile) && !('faculty' in person.profile));
+      const room = demo.homerooms.find(r => r.id === person.homeroomId);
+      assert.ok(room);
+      assert.equal(room.majorId, person.majorId);
+      const major = demo.majors.find(m => m.id === person.majorId);
+      const advisor = demo.users.find(u => u.id === room.advisorId);
+      assert.equal(advisor.role, 'TEACHER');
+      assert.equal(advisor.facultyId, major.facultyId);
       profileSchema.parse(person.profile);
+    }
+    if (person.role === 'TEACHER') {
+      const department = demo.departments.find(d => d.id === person.departmentId);
+      assert.equal(department.facultyId, person.facultyId);
+      assert.ok(demo.faculties.some(f => f.id === person.facultyId));
     }
     timetables.set(person.id, []);
   }
+  for (const room of demo.homerooms) {
+    assert.equal(demo.users.filter(u => u.homeroomId === room.id).length, 24);
+  }
+  for (const department of demo.departments) {
+    assert.ok(demo.users.some(u => u.departmentId === department.id));
+    assert.ok(demo.classes.some(c => c.departmentId === department.id));
+  }
+  const shared = demo.classes.find(c => c.code === 'DEMO_CS102');
+  const instructor = demo.users.find(u => u.id === shared.teacherId);
+  assert.notEqual(instructor.facultyId, demo.departments.find(d => d.id === shared.departmentId).facultyId);
   for (const course of demo.classes) {
+    assert.ok(demo.departments.some(d => d.id === course.departmentId));
     const slots = demo.slots.filter(s => s.classId === course.id);
     const schedule = validateSchedule({ ...course, slots });
     const active = demo.enrollments.filter(e => e.classId === course.id && !e.withdrawnAt);
@@ -49,6 +72,7 @@ test('Seed chạy lại không nhân bản, không ghi đè và khớp dashboard
   const outsider = () => prisma.user.findUniqueOrThrow({ where: { id: fx.student.id } });
   const before = await outsider();
   const first = await seed({ namespace, password, prisma });
+  first.ids.faculties.forEach(fx.trackFaculty);
   first.ids.users.forEach(fx.trackUser);
   first.ids.classes.forEach(fx.trackClass);
   for (const [key, ids] of Object.entries(first.ids)) {
@@ -56,10 +80,13 @@ test('Seed chạy lại không nhân bản, không ghi đè và khớp dashboard
     assert.equal(first.created[key], ids.length, key);
   }
   const student = first.accounts.students[0];
-  const updatedProfile = { major: 'Chuyên ngành đã sửa' };
+  const updatedProfile = { specialization: 'Chuyên ngành đã sửa' };
+  const studentBefore = await prisma.user.findUniqueOrThrow({ where: { id: student.id } });
+  assert.ok(studentBefore.homeroomId && studentBefore.majorId);
+  await prisma.courseClass.update({ where: { id: first.ids.classes[0] }, data: { departmentId: null } });
   await prisma.user.update({
     where: { id: student.id },
-    data: { fullName: 'Sinh viên đã sửa', profile: updatedProfile },
+    data: { fullName: 'Sinh viên đã sửa', profile: updatedProfile, homeroomId: null },
   });
   const second = await seed({ namespace, password, prisma });
   assert.deepEqual(second.ids, first.ids);
@@ -67,6 +94,8 @@ test('Seed chạy lại không nhân bản, không ghi đè và khớp dashboard
   assert.deepEqual(await outsider(), before);
   const persisted = await prisma.user.findUniqueOrThrow({ where: { id: student.id } });
   assert.deepEqual(persisted.profile, updatedProfile);
+  assert.equal(persisted.majorId, studentBefore.majorId);
+  assert.equal(persisted.homeroomId, null);
   const { user, token } = await fx.login({ email: student.email, password });
   assert.equal(user.id, student.id);
   assert.equal(user.fullName, 'Sinh viên đã sửa');
@@ -80,6 +109,7 @@ test('Seed chạy lại không nhân bản, không ghi đè và khớp dashboard
   assert.deepEqual(dashboard.classes.map(c => c.id).sort(), active.map(e => e.classId).sort());
   const courses = await prisma.courseClass.findMany({ where: { id: { in: first.ids.classes } } });
   assert.equal(courses.length, first.ids.classes.length);
+  assert.equal(courses.find(c => c.id === first.ids.classes[0]).departmentId, null);
   assert.ok(courses.some(c => c.isOpen) && courses.some(c => !c.isOpen));
   assert.ok(new Set(courses.map(c => c.semester + c.academicYear)).size > 1);
   const results = await prisma.publicationResult.findMany({
@@ -88,4 +118,35 @@ test('Seed chạy lại không nhân bản, không ghi đè và khớp dashboard
   assert.equal(results.length, first.ids.publicationResults.length);
   assert.ok(results.some(r => r.finalScore === null));
   assert.ok(results.some(r => r.passed) && results.some(r => r.passed === false));
+});
+
+test('Seed bổ sung cơ cấu cho bản demo cũ, giữ nguyên thông tin người dùng và lớp', async t => {
+  const ctx = await Ctx.start(t);
+  const fx = await ctx.fixture(t);
+  const { prisma } = fx;
+  const namespace = 'QA' + randomBytes(7).toString('hex').toUpperCase();
+  const password = randomBytes(16).toString('base64url');
+  const demo = buildDemoDataset(namespace, 'unused');
+  demo.faculties.forEach(f => fx.trackFaculty(f.id));
+  demo.users.forEach(u => fx.trackUser(u.id));
+  demo.classes.forEach(c => fx.trackClass(c.id));
+  const teacher = demo.users.find(u => u.code === namespace + '_GV1');
+  const student = demo.users.find(u => u.code === namespace + '_SV1');
+  const course = demo.classes.find(c => c.code === namespace + '_CS102');
+  await prisma.user.createMany({ data: [
+    { ...teacher, facultyId: null, departmentId: null },
+    { ...student, majorId: null, homeroomId: null, fullName: 'Sinh viên bản cũ' },
+  ] });
+  await prisma.courseClass.create({ data: { ...course, departmentId: null, name: 'Tên đã chỉnh sửa' } });
+  await seed({ namespace, password, prisma });
+  const oldTeacher = await prisma.user.findUniqueOrThrow({ where: { id: teacher.id } });
+  const oldStudent = await prisma.user.findUniqueOrThrow({ where: { id: student.id } });
+  const oldCourse = await prisma.courseClass.findUniqueOrThrow({ where: { id: course.id } });
+  assert.equal(oldTeacher.facultyId, teacher.facultyId);
+  assert.equal(oldTeacher.departmentId, teacher.departmentId);
+  assert.equal(oldStudent.majorId, student.majorId);
+  assert.equal(oldStudent.homeroomId, student.homeroomId);
+  assert.equal(oldCourse.departmentId, course.departmentId);
+  assert.equal(oldStudent.fullName, 'Sinh viên bản cũ');
+  assert.equal(oldCourse.name, 'Tên đã chỉnh sửa');
 });

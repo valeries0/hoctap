@@ -21,9 +21,7 @@ function studentProfile(number) {
     hometownProvince: city,
     permanentProvince: city,
     permanentAddress: `Phòng ${100 + number}, Ký túc xá mẫu ${group + 1}`,
-    faculty: 'Khoa Công nghệ thông tin',
     program: `Cử nhân ${majors[group]} khóa 2025`,
-    major: majors[group],
     specialization: specializations[group],
     studyStatus: 'Đang học',
   };
@@ -153,4 +151,4 @@ const extraClasses = courses.map(([key, name, teacherKey, group, weekdays, hour,
   };
 });
 
-module.exports = { extraUsers, extraClasses, studentProfile };
+module.exports = { extraUsers, extraClasses, studentProfile, GROUP_SIZE, majors };

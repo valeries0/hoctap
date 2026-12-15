@@ -10,6 +10,9 @@ import {
   Calendar,
   ChevronDown,
   FolderKanban,
+  Network,
+  School,
+  MessagesSquare,
   GraduationCap,
   Home,
   LayoutDashboard,
@@ -41,6 +44,8 @@ const SIDEBAR_NAV = {
     { to: '/tim-lop', label: 'Tìm lớp', icon: Search },
     { to: '/lop-cua-toi', label: 'Lớp của tôi', icon: BookOpen },
     { to: '/thoi-khoa-bieu', label: 'Lịch học', icon: Calendar },
+    { to: '/lop-hanh-chinh', label: 'Lớp hành chính', icon: School },
+    { to: '/phan-hoi', label: 'Phản hồi', icon: MessagesSquare },
     { to: '/thong-bao', label: 'Thông báo', icon: Bell },
     { to: '/ho-so', label: 'Hồ sơ', icon: User },
   ],
@@ -48,13 +53,18 @@ const SIDEBAR_NAV = {
     { to: '/', label: 'Trang chủ', icon: LayoutDashboard, end: true },
     { to: '/giang-day/lop', label: 'Lớp dạy', icon: BookOpen },
     { to: '/thoi-khoa-bieu', label: 'Lịch dạy', icon: Calendar },
+    { to: '/lop-hanh-chinh', label: 'Lớp hành chính', icon: School },
+    { to: '/phan-hoi', label: 'Phản hồi', icon: MessagesSquare },
     { to: '/thong-bao', label: 'Thông báo', icon: Bell },
     { to: '/ho-so', label: 'Hồ sơ', icon: User },
   ],
   ADMIN: [
     { to: '/quan-tri', label: 'Tổng quan', icon: LayoutDashboard, end: true },
+    { to: '/quan-tri/to-chuc', label: 'Tổ chức đào tạo', icon: Network },
     { to: '/quan-tri/tai-khoan', label: 'Tài khoản', icon: Users },
     { to: '/quan-tri/lop-hoc-phan', label: 'Phân công', icon: FolderKanban },
+    { to: '/lop-hanh-chinh', label: 'Lớp hành chính', icon: School },
+    { to: '/phan-hoi', label: 'Phản hồi', icon: MessagesSquare },
     { to: '/thong-bao', label: 'Thông báo', icon: Bell },
     { to: '/ho-so', label: 'Hồ sơ', icon: User },
   ],
@@ -132,6 +142,9 @@ function getPageTitle(pathname, role) {
   if (pathname === '/quan-tri') return 'Tổng quan quản trị';
   if (pathname === '/quan-tri/tai-khoan') return 'Tài khoản';
   if (pathname === '/quan-tri/lop-hoc-phan') return 'Phân công';
+  if (pathname === '/quan-tri/to-chuc') return 'Tổ chức đào tạo';
+  if (pathname === '/lop-hanh-chinh') return 'Lớp hành chính';
+  if (pathname === '/phan-hoi') return 'Phản hồi';
   if (pathname === '/thong-bao') return 'Thông báo';
   if (pathname === '/ho-so') return 'Hồ sơ';
   return 'hoctap';

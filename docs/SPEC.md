@@ -10,16 +10,19 @@ Chọn **A+**, mã pipeline A theo mục 7 của CONCEPTS. Giữ điều hướn
 
 | URL | Vai trò | Nội dung và hành động |
 |---|---|---|
-| `/dang-nhap`, `/dang-ky` | Khách | Đăng nhập bằng email hoặc mã số, tự đăng ký sinh viên, vào trang chủ |
+| `/dang-nhap`, `/dang-ky` | Khách | Đăng nhập bằng email hoặc mã số, chọn ngành khi tự đăng ký sinh viên, vào trang chủ |
 | `/` | Đã đăng nhập | Sinh viên xem lớp, lịch hôm nay, chuyên cần và thông báo. Giảng viên xem dashboard và lớp phụ trách. Admin chuyển tới `/quan-tri` |
-| `/ho-so` | Cả ba | Xem mã số, vai trò, sửa thông tin, đổi mật khẩu, đăng xuất |
-| `/thong-bao` | Cả ba | Danh sách riêng, đánh dấu đã đọc, mở kết quả nếu còn quyền |
+| `/ho-so` | Cả ba | Xem mã số, vai trò, xem phân công đào tạo, sửa thông tin riêng, đổi mật khẩu, đăng xuất |
+| `/thong-bao` | Cả ba | Danh sách riêng, đánh dấu đã đọc, mở kết quả hoặc phản hồi nếu còn quyền |
+| `/lop-hanh-chinh` | Cả ba | Xem lớp, khóa, ngành, khoa, cố vấn và danh sách sinh viên theo quyền |
+| `/phan-hoi` | Cả ba | Sinh viên và giảng viên gửi phiếu. Giảng viên và quản trị viên xử lý tại đơn vị được phân công |
 | `/tim-lop` | Sinh viên | Tìm, lọc, kiểm tra điều kiện, đăng ký hoặc rút |
 | `/diem-danh` | Sinh viên | Quét QR qua camera, ảnh trên thiết bị hoặc liên kết, xem buổi học và xác nhận |
 | `/lop-cua-toi`, `/lop-cua-toi/:classId` | Sinh viên | Lớp đang học, thông tin và lịch, điểm danh, kết quả đã công bố |
 | `/thoi-khoa-bieu` | Sinh viên, giảng viên | Học kỳ, tuần trước/sau, hôm nay, lịch theo ngày và tuần |
 | `/giang-day/lop`, `/giang-day/lop/:classId` | Giảng viên | Tìm, tạo, mở/đóng lớp. Tổng quan, Sinh viên, Điểm danh, Bảng điểm, Thống kê |
 | `/quan-tri` | Admin | Bốn chỉ số, biểu đồ tương tác, lọc học kỳ, liên kết quản lý |
+| `/quan-tri/to-chuc` | Admin | Tạo khoa, ngành, bộ môn, lớp hành chính và phân công nhân sự, sinh viên, lớp học phần |
 | `/quan-tri/tai-khoan` | Admin | Tìm, lọc, tạo tài khoản giảng viên/admin, đổi vai trò, khóa/mở |
 | `/quan-tri/lop-hoc-phan` | Admin | Tìm tất cả lớp và phân công giảng viên |
 
@@ -41,6 +44,9 @@ Tất cả các mục sau đều bắt buộc. Thứ tự demo nghiệp vụ là
 | R10 | Giảng viên và admin lọc dashboard theo học kỳ và tương tác biểu đồ | Bốn KPI và biểu đồ cập nhật cùng tập dữ liệu. Giảng viên chỉ thấy lớp phụ trách, admin xem tổng hợp hệ thống và đi tới danh sách quản lý tương ứng | Bộ lọc trống có cách xóa. Không suy ra quyền đọc bảng điểm cá nhân từ dashboard admin |
 | R11 | Cả ba sử dụng ở 375, 768, 1280 px | Sáng/tối được nhớ, bàn phím dùng được, không tràn trang, báo tải, rỗng, lỗi, thành công. Thao tác lặp không tạo dữ liệu trùng | Mất kết nối cho thử lại, không báo thành công giả, focus trở lại nơi thao tác |
 | R12 | Người demo khởi tạo dữ liệu mẫu | Có ba vai trò, nhiều học kỳ, nhiều trạng thái lớp, lịch trùng, lịch sử rút, điểm thiếu/đủ, bản công bố và bản sửa, thông báo, biểu đồ có ý nghĩa. Chạy seed lại không nhân bản | Không ghi đè tài khoản thật, không reset DB, không đưa bí mật vào Git |
+| R13 | Admin tổ chức khoa, ngành và bộ môn | Sinh viên có một ngành, khoa suy ra từ ngành. Giảng viên có một khoa và có thể thuộc một bộ môn của khoa. Bộ môn quản lý nhiều lớp học phần, có thể giao lớp cho giảng viên khoa khác | Chặn bộ môn công tác khác khoa. Tài khoản chờ phân công không có quyền của đơn vị |
+| R14 | Admin lập lớp hành chính, gán cố vấn và sinh viên | Lớp gắn với một ngành và một khóa. Sinh viên thuộc tối đa một lớp cùng ngành, giảng viên thấy các lớp mình cố vấn, admin thấy mọi lớp | Chặn cố vấn khác khoa hoặc bị khóa. Chuyển sinh viên trước khi đổi ngành của lớp và chuyển cố vấn trước khi đổi khoa, khóa hoặc đổi vai trò người phụ trách |
+| R15 | Sinh viên, giảng viên gửi phản hồi hoặc báo cáo tới một bộ môn, khoa hoặc bộ phận quản lý hệ thống | Lưu phiếu, gửi thông báo trong ứng dụng cho thành viên tiếp nhận đang hoạt động trừ người gửi. Khi có trả lời, tác giả được thông báo | Chặn đơn vị không có người nhận, tự trả lời, trả lời lần hai và truy cập phiếu hoặc tệp ngoài quyền |
 
 ## Giả định triển khai để hợp đồng có thể kiểm thử
 
@@ -58,3 +64,11 @@ Không thêm thanh toán, học phí, chat, học liệu, thi trực tuyến, g�
 - Hồ sơ riêng gồm thông tin chung, định danh, nơi sinh, quê quán, địa chỉ thường trú và học vụ. Các thông tin tự khai không thay đổi quyền hoặc dữ liệu lớp. Chỉ chủ tài khoản có quyền xem và cập nhật, số định danh và hộ chiếu được che khi hiển thị.
 - Giảng viên chiếu mã cho buổi đã chọn, đóng hoặc cấp lại. Mỗi mã ngẫu nhiên có 256 bit, máy chủ chỉ lưu SHA-256 và kiểm tra hạn 5 phút cùng quyền phụ trách. Chỉ ghi Có mặt cho chính sinh viên đang đăng ký và chưa được đánh dấu. Thao tác khóa lớp, tăng phiên bản và giữ quyền sửa thủ công của giảng viên.
 - Dashboard giảng viên và thống kê lớp dùng chung bảng phổ điểm. Gộp 11 ô API thành [0,4), [4,5), [5,7), [7,8), [8,9), [9,10]. Mỗi cột có số lượng, thanh so sánh, tỷ lệ và thao tác lọc. Không tính điểm thiếu.
+
+
+## Cơ cấu đào tạo và phản hồi
+
+- Đăng ký sinh viên phải chọn ngành. Tạo giảng viên phải chọn khoa. Khi đổi vai trò, quản trị viên phải cung cấp phân công tương ứng với vai trò mới. Chỉ tài khoản cũ có thể chờ phân công. Khoa và ngành trên hồ sơ lấy từ phân công chính thức. Chữ tự khai trong hồ sơ cũ không quyết định tư cách thành viên.
+- Lớp hành chính độc lập với đăng ký lớp tín chỉ. Quyền cố vấn chỉ cho xem danh sách lớp hành chính, không cấp quyền xem điểm hay sửa điểm danh của các lớp học phần khác. Bộ môn của lớp tín chỉ có thể được chọn khi tạo lớp hoặc gán sau.
+- Hộp thư hiển thị phiếu do mình gửi và phiếu thuộc đơn vị mình đang xử lý. Giảng viên xử lý phiếu gửi tới khoa hoặc bộ môn của mình. Quản trị viên xử lý phiếu gửi tới bộ phận quản lý hệ thống. Quyền xem phiếu, tải tệp và mở thông báo được kiểm lại sau khi chuyển đơn vị.
+- Phiếu gồm chủ đề, tiêu đề tùy chọn, đơn vị nhận, nội dung và tối đa 5 tệp PDF, PNG hoặc JPEG, mỗi tệp tối đa 5 MB. Trạng thái chưa trả lời hoặc đã trả lời phụ thuộc vào thời điểm phản hồi của đơn vị.

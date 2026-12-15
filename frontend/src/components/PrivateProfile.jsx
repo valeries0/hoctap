@@ -60,9 +60,7 @@ const sections = [
     icon: BookOpen,
     fields: [
       { name: 'studyStatus', label: 'Trạng thái học tập' },
-      { name: 'faculty', label: 'Đơn vị phụ trách' },
       { name: 'program', label: 'Chương trình đào tạo', max: 250 },
-      { name: 'major', label: 'Ngành' },
       { name: 'specialization', label: 'Chuyên ngành' },
     ],
   },

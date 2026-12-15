@@ -76,6 +76,8 @@ function emptyAttendance() {
   return { present: 0, absent: 0, excused: 0 };
 }
 
+const { countUnreadNotices } = require('./feedback');
+
 async function studentDashboard(tx, user, query) {
   const hasFilter = Object.values(query).some((value) => value !== undefined);
   if (hasFilter) {
@@ -147,7 +149,7 @@ async function studentDashboard(tx, user, query) {
     classes,
     today,
     attendance,
-    unreadCount: unreadNotifications + missingNotifications,
+    unreadCount: unreadNotifications + missingNotifications + await countUnreadNotices(tx, user),
   };
 }
 

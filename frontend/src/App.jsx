@@ -10,6 +10,9 @@ import Feedback from './components/ui/Feedback';
 import AuthPage from './pages/AuthPage';
 
 const ScanPage = lazy(() => import('./pages/ScanPage'));
+const OrganizationPage = lazy(() => import('./pages/OrganizationPage'));
+const HomeroomPage = lazy(() => import('./pages/HomeroomPage'));
+const FeedbackPage = lazy(() => import('./pages/FeedbackPage'));
 const StudentHome = lazy(() => import('./pages/StudentHome'));
 const Dashboard = lazy(() => import('./components/Dashboard'));
 const ProfilePage = lazy(() => import('./pages/ProfilePage'));
@@ -94,6 +97,8 @@ export default function App() {
 
         <Route element={<ProtectedLayout />}>
           <Route index element={<HomeRoute />} />
+          <Route path='/lop-hanh-chinh' element={<HomeroomPage />} />
+          <Route path='/phan-hoi' element={<FeedbackPage />} />
           <Route path='/ho-so' element={<ProfilePage />} />
           <Route path='/thong-bao' element={<NotificationsPage />} />
 
@@ -115,6 +120,7 @@ export default function App() {
 
           <Route element={<RequireRole roles={['ADMIN']} />}>
             <Route path='/quan-tri' element={<Dashboard role='ADMIN' />} />
+            <Route path='/quan-tri/to-chuc' element={<OrganizationPage />} />
             <Route path='/quan-tri/tai-khoan' element={<UsersPage />} />
             <Route path='/quan-tri/lop-hoc-phan' element={<AssignmentsPage />} />
           </Route>

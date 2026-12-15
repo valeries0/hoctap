@@ -42,3 +42,21 @@ Bổ sung `@@unique([id,classId])` cho Enrollment để hỗ trợ các FK kép.
 Mọi ID duy nhất vẫn phải qua kiểm quyền theo bản ghi. Bất kỳ select public nào dùng danh sách trường rõ ràng. Email, điện thoại, hash và session không có trong danh sách lớp hoặc báo cáo. Ngày thuần chuyển qua UTC midnight để Prisma không làm lệch ngày. Mốc hiển thị và tính thứ dùng Asia/Ho_Chi_Minh. SQL và Prisma phải cùng tên enum, type, unique, index và FK. Kiểm `prisma validate`, `prisma generate`, `prisma migrate deploy` trên schema test riêng trước HTTP test. Không sửa migration đã áp dụng.
 
 Seed idempotent theo mã/email có tiền tố demo riêng, chỉ tạo dữ liệu mẫu chưa có, từ chối đụng tài khoản ngoài namespace. Mật khẩu lấy từ `DEMO_PASSWORD` khi chạy thủ công, băm bằng bcryptjs. Có ít nhất một admin, hai giảng viên, nhiều sinh viên, nhiều kỳ và trạng thái mở, đóng, đầy, trùng giờ, rút, đã công bố, sửa sau công bố, thiếu điểm, đủ điểm và điểm sát 5,0. Lịch có lớp bao phủ tuần demo. Không seed tự động trong server. Test dùng namespace riêng, xóa đúng Notification → PublicationResult → Publication → Score → Attendance → GradeComponent → ClassSession → Enrollment → ScheduleSlot → CourseClass → Session → User của fixture.
+
+## Cơ cấu đào tạo và phản hồi
+
+Migration `20261215010300_organization_feedback` bổ sung các bảng sau. Các bảng danh mục và lớp hành chính có id UUID và code duy nhất, không dùng createdAt.
+
+| Bảng | Liên kết và ràng buộc |
+|---|---|
+| Faculty | Tên khoa, quản lý các ngành và bộ môn |
+| Major | Tên ngành, facultyId bắt buộc |
+| Department | Tên bộ môn, facultyId bắt buộc, unique(id, facultyId) |
+| Homeroom | cohort, majorId, advisorId trỏ đến giảng viên, unique(id, majorId) |
+| Feedback | authorId, title, topic, body, createdAt. Chỉ một trong facultyId và departmentId được có giá trị. Cả hai null là phòng quản lý hệ thống. reply, responderId và repliedAt được cập nhật cùng nhau |
+| FeedbackNotice | userId, feedbackId, type, createdAt, readAt. Duy nhất theo người nhận, phiếu và loại FEEDBACK hoặc REPLY |
+| FeedbackFile | feedbackId, name, data kiểu bytea. Chỉ đọc tệp sau kiểm quyền đối với phiếu |
+
+User lưu majorId và homeroomId cho sinh viên, facultyId và departmentId cho giảng viên. CHECK theo vai trò và hai khóa ngoại kép đảm bảo sinh viên đúng ngành của lớp, giảng viên đúng khoa của bộ môn. Các cột nullable để nâng cấp tài khoản cũ. Đăng ký và đổi vai trò mới bắt buộc liên kết ngành hoặc khoa tương ứng. Tên ngành, khoa cũ trong profile JSON không còn được trả về hay dùng làm căn cứ phân quyền.
+
+Khi thay đổi cố vấn hoặc thành viên, giao dịch khóa tài khoản liên quan trước rồi khóa lớp hành chính. Không chuyển khoa, khóa hoặc đổi vai trò của cố vấn khi chưa bàn giao. CourseClass.departmentId độc lập với khoa công tác của giảng viên. Phiếu, tệp và thông báo được ghi trong cùng một giao dịch. Khi đọc phiếu, thông báo hoặc tải tệp, máy chủ đối chiếu đơn vị hiện tại.

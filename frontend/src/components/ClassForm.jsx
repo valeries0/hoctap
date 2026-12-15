@@ -9,6 +9,7 @@ import {
   validateClassInput,
 } from '../lib/classes';
 import { cn } from '../lib/cn';
+import AcademicSelect from './AcademicSelect';
 import Button from './ui/Button';
 import { FormField, focusFirstInvalid } from './ui/Feedback';
 
@@ -129,6 +130,8 @@ export default function ClassForm({ onSuccess, onCancel, className }) {
 
     submittingRef.current = true;
     try {
+      const departmentId = new FormData(event.currentTarget).get('departmentId');
+      if (departmentId) result.payload.departmentId = departmentId;
       const created = await createMutation.mutateAsync(result.payload);
       onSuccess?.(created);
     } catch (error) {
@@ -210,6 +213,7 @@ export default function ClassForm({ onSuccess, onCancel, className }) {
           </FormField>
         </div>
 
+        <AcademicSelect role='COURSE' />
         <FormField
           id='class-name'
           label='Tên học phần'

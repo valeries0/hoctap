@@ -68,9 +68,10 @@ const schemas = {
   },
   RegisterRequest: {
     type: 'object',
-    required: ['code', 'email', 'fullName', 'password'],
+    required: ['code', 'email', 'fullName', 'password', 'majorId'],
     additionalProperties: false,
     properties: {
+      majorId: { type: 'string', format: 'uuid' },
       code: { type: 'string', pattern: '^[A-Za-z0-9_-]{3,32}$', example: 'SV2025001' },
       email: { type: 'string', format: 'email', maxLength: 254, example: 'sv01@hoctap.edu.vn' },
       fullName: { type: 'string', minLength: 2, maxLength: 100, example: 'Trần Minh Anh' },
@@ -151,6 +152,7 @@ const schemas = {
     required: ['code', 'email', 'fullName', 'password', 'role'],
     additionalProperties: false,
     properties: {
+      facultyId: { type: 'string', format: 'uuid', description: 'Bắt buộc với giảng viên.' },
       code: { type: 'string', pattern: '^[A-Za-z0-9_-]{3,32}$', example: 'GV2025001' },
       email: { type: 'string', format: 'email', maxLength: 254, example: 'gv01@hoctap.edu.vn' },
       fullName: { type: 'string', minLength: 2, maxLength: 100, example: 'Lê Hoàng Nam' },
@@ -166,8 +168,10 @@ const schemas = {
     type: 'object',
     minProperties: 1,
     additionalProperties: false,
-    description: 'Cần cung cấp vai trò hoặc trạng thái khóa để cập nhật.',
+    description: 'Khi đổi sang TEACHER cần khoa, đổi sang STUDENT cần ngành.',
     properties: {
+      facultyId: { type: 'string', format: 'uuid' },
+      majorId: { type: 'string', format: 'uuid' },
       role: { $ref: '#/components/schemas/Role' },
       locked: { type: 'boolean' },
     },

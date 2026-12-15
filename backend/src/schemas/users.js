@@ -26,12 +26,14 @@ const passwordSchema = credentialSchema.refine(
 
 const roleSchema = z.enum(['STUDENT', 'TEACHER', 'ADMIN'], { error: 'Vai trò không hợp lệ.' });
 
-const registerSchema = z.strictObject({
+const accountSchema = z.strictObject({
   code: codeSchema,
   email: emailSchema,
   fullName: fullNameSchema,
   password: passwordSchema,
 });
+
+const registerSchema = accountSchema.extend({ majorId: z.uuid('Hãy chọn ngành đào tạo.') });
 
 const loginSchema = z.strictObject({
   identifier: z.string().trim()
@@ -67,9 +69,7 @@ const profileFields = {
   permanentDistrict: profileText,
   permanentWard: profileText,
   permanentAddress: z.string().trim().min(1).max(300),
-  faculty: profileText,
   program: z.string().trim().min(1).max(250),
-  major: profileText,
   specialization: profileText,
   studyStatus: profileText,
 };
@@ -84,11 +84,14 @@ const changePasswordSchema = z.strictObject({
   newPassword: passwordSchema,
 });
 
-const createUserSchema = registerSchema.extend({
+const createUserSchema = accountSchema.extend({
+  facultyId: z.uuid().optional(),
   role: roleSchema.extract(['TEACHER', 'ADMIN'], { error: 'Chỉ được tạo tài khoản giảng viên hoặc quản trị viên.' }),
 });
 
 const updateUserSchema = z.strictObject({
+  facultyId: z.uuid().optional(),
+  majorId: z.uuid().optional(),
   role: roleSchema.optional(),
   locked: z.boolean().optional(),
 }).refine((input) => input.role !== undefined || input.locked !== undefined, 'Cần cung cấp vai trò hoặc trạng thái khóa để cập nhật.');

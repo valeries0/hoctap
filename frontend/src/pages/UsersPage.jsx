@@ -17,6 +17,7 @@ import {
 import { useAuth } from '../auth/AuthProvider';
 import api, { errMsg, get } from '../lib/api';
 import { cn } from '../lib/cn';
+import AcademicSelect from '../components/AcademicSelect';
 import Button from '../components/ui/Button';
 import Feedback, { FormField, focusFirstInvalid } from '../components/ui/Feedback';
 
@@ -241,7 +242,7 @@ export default function UsersPage() {
   });
 
   const roleMutation = useMutation({
-    mutationFn: ({ id, role }) => api.patch(`/admin/users/${id}`, { role }).then(res => res.data),
+    mutationFn: ({ id, ...data }) => api.patch(`/admin/users/${id}`, data).then(res => res.data),
     onSuccess: async updated => {
       setRoleTarget(null);
       setRoleError(null);
@@ -294,6 +295,8 @@ export default function UsersPage() {
     event.preventDefault();
     if (createMutation.isPending) return;
     const errors = validateCreateForm(createForm);
+    const facultyId = new FormData(event.currentTarget).get('facultyId');
+    if (createForm.role === 'TEACHER' && !facultyId) errors.facultyId = 'Hãy chọn khoa công tác.';
     setCreateErrors(errors);
     setCreateApiError('');
     if (Object.keys(errors).length > 0) {
@@ -305,6 +308,7 @@ export default function UsersPage() {
       fullName: createForm.fullName.trim(),
       email: createForm.email.trim().toLowerCase(),
       role: createForm.role,
+      ...(facultyId && { facultyId }),
       password: createForm.password,
     });
   }
@@ -339,7 +343,13 @@ export default function UsersPage() {
       return;
     }
     setRoleError(null);
-    roleMutation.mutate({ id: roleTarget.id, role: nextRole });
+    const data = new FormData(event.currentTarget);
+    const field = nextRole === 'STUDENT' ? 'majorId' : 'facultyId';
+    if (nextRole !== 'ADMIN' && !data.get(field)) {
+      setRoleError({ code: 'VALIDATION', message: 'Chọn đơn vị đào tạo phù hợp với vai trò mới.' });
+      return;
+    }
+    roleMutation.mutate({ id: roleTarget.id, role: nextRole, ...(nextRole !== 'ADMIN' && { [field]: data.get(field) }) });
   }
 
   function openLockDialog(target) {
@@ -733,6 +743,7 @@ export default function UsersPage() {
                 </select>
               </FormField>
 
+              <AcademicSelect role={createForm.role} error={createErrors.facultyId} />
               <FormField
                 label='Mật khẩu khởi tạo'
                 required
@@ -855,6 +866,7 @@ export default function UsersPage() {
                 </select>
               </FormField>
 
+              <AcademicSelect role={nextRole} />
               <div className='flex flex-wrap justify-end gap-2 pt-2'>
                 <Dialog.Close asChild>
                   <Button variant='outline' size='md' disabled={roleMutation.isPending}>

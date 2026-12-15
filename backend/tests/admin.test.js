@@ -109,6 +109,7 @@ test('Quản trị viên tìm kiếm, lọc và tạo tài khoản TEACHER hoặ
   const fx = await ctx.fixture(t);
   const adminAuth = await fx.login(fx.admin);
 
+  const { facultyId } = await fx.createMajor();
   const invalidRole = await fx.request('/admin/users', {
     method: 'POST',
     token: adminAuth.token,
@@ -132,7 +133,7 @@ test('Quản trị viên tìm kiếm, lọc và tạo tài khoản TEACHER hoặ
       email: `${fx.namespace}_GV2@Example.Test`,
       fullName: '  Lê Minh Khoa  ',
       password: teacherPassword,
-      role: 'TEACHER',
+      role: 'TEACHER', facultyId,
     },
   });
   assert.equal(createTeacherRes.status, 201);
@@ -170,7 +171,7 @@ test('Quản trị viên tìm kiếm, lọc và tạo tài khoản TEACHER hoặ
       email: createdTeacher.email,
       fullName: 'Trùng Email',
       password: teacherPassword,
-      role: 'TEACHER',
+      role: 'TEACHER', facultyId,
     },
   });
   assert.equal(dupEmail.status, 409);
@@ -184,7 +185,7 @@ test('Quản trị viên tìm kiếm, lọc và tạo tài khoản TEACHER hoặ
       email: `${fx.namespace}_gv3@example.test`,
       fullName: 'Trùng Mã',
       password: teacherPassword,
-      role: 'TEACHER',
+      role: 'TEACHER', facultyId,
     },
   });
   assert.equal(dupCode.status, 409);
@@ -298,10 +299,11 @@ test('Đổi vai trò thu hồi phiên và chặn khi còn lớp phụ trách ho
     fx.login(freeStudent),
   ]);
 
+  const { facultyId } = await fx.createMajor();
   const promoteRes = await fx.request(`/admin/users/${freeStudent.id}`, {
     method: 'PATCH',
     token: adminAuth.token,
-    body: { role: 'TEACHER' },
+    body: { role: 'TEACHER', facultyId },
   });
   assert.equal(promoteRes.status, 200);
   const promoted = await promoteRes.json();

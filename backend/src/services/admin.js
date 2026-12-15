@@ -72,6 +72,15 @@ function listUsers(actor, query = {}) {
   });
 }
 
+async function affiliation(tx, input) {
+  if (input.role === 'TEACHER' && input.facultyId && !input.majorId &&
+      await tx.faculty.findUnique({ where: { id: input.facultyId } })) return { facultyId: input.facultyId };
+  if (input.role === 'STUDENT' && input.majorId && !input.facultyId &&
+      await tx.major.findUnique({ where: { id: input.majorId } })) return { majorId: input.majorId };
+  if (input.role === 'ADMIN' && !input.majorId && !input.facultyId) return {};
+  throw new HttpError(400, 'Chọn khoa cho giảng viên hoặc ngành cho sinh viên.', 'VALIDATION');
+}
+
 async function createUser(actor, input) {
   if (!['TEACHER', 'ADMIN'].includes(input.role)) {
     throw new HttpError(400, 'Chỉ có thể cấp tài khoản giảng viên hoặc quản trị viên.', 'VALIDATION');
@@ -81,6 +90,7 @@ async function createUser(actor, input) {
     await requireUser(tx, actor, ['ADMIN']);
     return tx.user.create({
       data: {
+        ...await affiliation(tx, input),
         code: input.code.trim().toUpperCase(),
         email: input.email.trim().toLowerCase(),
         fullName: input.fullName.trim(),
@@ -101,8 +111,14 @@ function updateUser(actor, id, input) {
     if (user.id === admin.id && (roleChanged || input.locked === true)) {
       throw new HttpError(409, 'Bạn không thể tự khóa tài khoản hoặc thay đổi vai trò của mình.', 'SELF_PROTECTED');
     }
+    if (!roleChanged && (input.facultyId || input.majorId)) {
+      throw new HttpError(400, 'Dùng chức năng Tổ chức đào tạo để thay đổi đơn vị.', 'VALIDATION');
+    }
     if (!roleChanged && !lockChanged) return user;
 
+    if ((roleChanged || input.locked === true) && await tx.homeroom.count({ where: { advisorId: id } })) {
+      throw new HttpError(409, 'Hãy chuyển cố vấn lớp hành chính trước khi khóa hoặc đổi vai trò.', 'ROLE_IN_USE');
+    }
     if (roleChanged) {
       const course = await tx.courseClass.findFirst({
         where: { teacherId: user.id },
@@ -121,7 +137,10 @@ function updateUser(actor, id, input) {
     }
 
     const data = {};
-    if (roleChanged) data.role = input.role;
+    if (roleChanged) Object.assign(data, {
+      role: input.role, majorId: null, homeroomId: null, facultyId: null, departmentId: null,
+      ...await affiliation(tx, input),
+    });
     if (lockChanged) data.locked = input.locked;
     const updated = await tx.user.update({
       where: { id: user.id },

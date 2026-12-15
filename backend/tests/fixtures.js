@@ -23,7 +23,7 @@ function minuteOfDay(time) {
   return hour * 60 + minute;
 }
 
-async function removeFixture(tx, userIds, classIds) {
+async function removeFixture(tx, userIds, classIds, facultyIds) {
   const users = { in: [...userIds] };
   // Lớp tạo qua giao diện không đi qua createClass. Lớp đã phân công lại
   // vẫn được nhận diện nhờ ID lưu khi tạo hoặc khi nhận phản hồi HTTP.
@@ -49,7 +49,14 @@ async function removeFixture(tx, userIds, classIds) {
   await tx.scheduleSlot.deleteMany({ where: byClass });
   await tx.courseClass.deleteMany({ where: { id: classes } });
   await tx.session.deleteMany({ where: { userId: users } });
+  await tx.feedback.deleteMany({ where: { OR: [{ authorId: users }, { responderId: users }] } });
+  await tx.user.updateMany({ where: { id: users, homeroomId: { not: null } }, data: { homeroomId: null } });
+  await tx.homeroom.deleteMany({ where: { advisorId: users } });
   await tx.user.deleteMany({ where: { id: users } });
+  const facultyId = { in: [...facultyIds] };
+  await tx.department.deleteMany({ where: { facultyId } });
+  await tx.major.deleteMany({ where: { facultyId } });
+  await tx.faculty.deleteMany({ where: { id: facultyId } });
 }
 
 // Truyền Ctx cho node:test hoặc URL kết thúc bằng /api cho Playwright.
@@ -59,6 +66,8 @@ async function createFixture(ctx = 'http://localhost:4000/api') {
   const prisma = new PrismaClient({ datasourceUrl });
   const namespace = 'WK' + randomBytes(8).toString('hex').toUpperCase();
   const userIds = new Set();
+  const facultyIds = new Set();
+  const trackFaculty = id => facultyIds.add(id);
   const classIds = new Set();
   let sequence = 0;
   let closed = false;
@@ -88,6 +97,14 @@ async function createFixture(ctx = 'http://localhost:4000/api') {
     if (typeof id !== 'string' || !id) throw new Error('Thiếu ID lớp kiểm thử.');
     classIds.add(id);
     return id;
+  }
+
+  async function createMajor() {
+    checkDatabase();
+    const code = nextCode('M');
+    const faculty = await prisma.faculty.create({ data: { code, name: 'Khoa ' + code } });
+    trackFaculty(faculty.id);
+    return prisma.major.create({ data: { code, name: 'Ngành ' + code, facultyId: faculty.id } });
   }
 
   async function createUser(role = 'STUDENT', overrides = {}) {
@@ -186,7 +203,7 @@ async function createFixture(ctx = 'http://localhost:4000/api') {
     if (closed) return;
     if (cleaning) return cleaning;
     checkDatabase();
-    cleaning = prisma.$transaction(tx => removeFixture(tx, userIds, classIds))
+    cleaning = prisma.$transaction(tx => removeFixture(tx, userIds, classIds, facultyIds))
       .then(() => { closed = true; })
       .finally(async () => {
         cleaning = undefined;
@@ -205,7 +222,7 @@ async function createFixture(ctx = 'http://localhost:4000/api') {
     const student = await createUser('STUDENT');
     return {
       namespace, prisma, admin, teacher, student,
-      createUser, createClass, trackUser, trackClass, login, request, cleanup,
+      createMajor, createUser, createClass, trackUser, trackClass, trackFaculty, login, request, cleanup,
     };
   } catch (error) {
     if (userIds.size) await cleanup();

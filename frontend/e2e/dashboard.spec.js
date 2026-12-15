@@ -610,13 +610,18 @@ test.describe('Lịch học, dashboard, theme và khả năng truy cập R09–R
 
       const totalUsersCard = getKpiCard(page, 'Tổng tài khoản');
       await expect(totalUsersCard).toContainText('Toàn hệ thống, không phụ thuộc học kỳ');
-      const totalUsersBefore = await totalUsersCard.locator('p').nth(1).textContent();
-
-      // Lọc theo năm học và học kỳ riêng của fixture.
+      // Tài khoản của các worker khác được tạo và dọn giữa hai lần tải.
+      // So sánh với tổng ba vai trò tại cùng thời điểm phản hồi của kỳ đã lọc.
+      const filteredResponse = page.waitForResponse(response => {
+        const url = new URL(response.url());
+        return url.pathname === '/api/dashboard' && url.searchParams.get('semester') === sem1;
+      });
       await page.getByLabel('Năm học', { exact: true }).selectOption(year1);
       await page.getByLabel('Học kỳ', { exact: true }).selectOption(sem1);
 
-      await expect(totalUsersCard.locator('p').nth(1)).toHaveText(totalUsersBefore.trim());
+      const { usersByRole } = await (await filteredResponse).json();
+      const total = usersByRole.STUDENT + usersByRole.TEACHER + usersByRole.ADMIN;
+      await expect(totalUsersCard.locator('p').nth(1)).toHaveText(String(total));
       await expect(getKpiCard(page, 'Lớp học phần')).toContainText('2');
       await expect(getKpiCard(page, 'Lớp đang mở')).toContainText('1');
       await expect(getKpiCard(page, 'Lớp từng công bố điểm')).toContainText('1');

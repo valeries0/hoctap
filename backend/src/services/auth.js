@@ -57,6 +57,9 @@ async function createSession(tx, user) {
 async function register(input) {
   const passwordHash = await bcrypt.hash(input.password, HASH_COST);
   return withTransaction(async (tx) => {
+    if (!input.majorId || !await tx.major.findUnique({ where: { id: input.majorId } })) {
+      throw new HttpError(400, 'Hãy chọn ngành đào tạo hợp lệ.', 'VALIDATION');
+    }
     const user = await tx.user.create({
       data: {
         code: input.code.trim().toUpperCase(),
@@ -64,6 +67,7 @@ async function register(input) {
         fullName: input.fullName.trim(),
         passwordHash,
         role: 'STUDENT',
+        majorId: input.majorId,
       },
       select: userSelect,
     });
@@ -133,7 +137,12 @@ async function privateProfile(actor, changes) {
     // requireUser giữ khóa hàng khi gộp PATCH để hai cập nhật khác trường không ghi đè nhau.
     const { id } = await requireUser(tx, actor);
     const { profile } = await tx.user.findUniqueOrThrow({ where: { id }, select: { profile: true } });
-    if (!changes) return profile;
+    // Giữ dữ liệu tự khai cũ trong DB, chỉ dùng thông tin tổ chức do hệ thống quản lý.
+    const publicFields = () => {
+      const { major, faculty, ...rest } = profile;
+      return rest;
+    };
+    if (!changes) return publicFields();
     for (const [key, value] of Object.entries(changes)) {
       if (value === null) delete profile[key];
       else profile[key] = value;
@@ -146,7 +155,7 @@ async function privateProfile(actor, changes) {
       throw new HttpError(400, 'Ngày cấp không được trước ngày sinh.', 'VALIDATION');
     }
     await tx.user.update({ where: { id }, data: { profile }, select: { id: true } });
-    return profile;
+    return publicFields();
   });
 }
 

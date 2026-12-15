@@ -24,6 +24,7 @@ const classSelect = {
   isOpen: true,
   teacherId: true,
   teacher: { select: personSelect },
+  department: { include: { faculty: true } },
   gradeVersion: true,
   publishedVersion: true,
   _count: { select: { enrollments: { where: { withdrawnAt: null } } } },
@@ -90,6 +91,7 @@ function toClass(actor, record, context) {
     slots: record.slots.map(slotDto),
     isOpen: record.isOpen,
     teacher: record.teacher,
+    ...(record.department && { department: record.department }),
     enrolledCount: record._count.enrollments,
   };
   if (actor.role === 'STUDENT') {
@@ -175,6 +177,9 @@ async function createClass(actor, input) {
         invalid('Sĩ số tối đa phải là số nguyên từ 1 đến 10000.');
       }
       const { startsOn, endsOn, slots } = validateSchedule(input);
+      if (input.departmentId && !await tx.department.findUnique({ where: { id: input.departmentId } })) {
+        invalid('Bộ môn không tồn tại.');
+      }
       const course = await tx.courseClass.create({
         data: {
           code,
@@ -185,6 +190,7 @@ async function createClass(actor, input) {
           endsOn,
           capacity: input.capacity,
           teacherId: teacher.id,
+          departmentId: input.departmentId,
           isOpen: false,
           slots: { create: slots },
         },

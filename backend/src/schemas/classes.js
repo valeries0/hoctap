@@ -35,6 +35,7 @@ const slotSchema = z.strictObject({
 });
 
 const createClassSchema = z.strictObject({
+  departmentId: uuid.optional(),
   code: z.string().trim().regex(/^[A-Za-z0-9._-]{1,32}$/, 'Mã lớp phải có từ 1 đến 32 ký tự chữ, số, dấu chấm, gạch dưới hoặc gạch ngang.'),
   name: z.string().trim().min(1).max(150),
   semester,

@@ -87,7 +87,7 @@ node --env-file=.env.demo prisma/seed.js
 
 ### Tài khoản demo theo mã (namespace mặc định `DEMO`)
 
-Bộ demo mới có 81 tài khoản gồm 1 quản trị viên, 8 giảng viên (`DEMO_GV1` đến `DEMO_GV8`) và 72 sinh viên (`DEMO_SV1` đến `DEMO_SV72`). Có 24 lớp, 45 ca học hằng tuần, 450 lượt đăng ký, 189 buổi học, 4.353 bản ghi điểm danh, 1.081 điểm thành phần và 186 thông báo. Khi nâng cấp từ bộ demo cũ, chạy lại seed sau khi áp dụng migration để thêm tài khoản và lớp mới. Hồ sơ và dữ liệu trong các lớp có sẵn được giữ nguyên.
+Bộ demo mới có 81 tài khoản gồm 1 quản trị viên, 8 giảng viên (`DEMO_GV1` đến `DEMO_GV8`) và 72 sinh viên (`DEMO_SV1` đến `DEMO_SV72`). Có 3 khoa, 4 ngành, 5 bộ môn, 3 lớp hành chính và 24 lớp học phần, 45 ca học hằng tuần, 450 lượt đăng ký, 189 buổi học, 4.353 bản ghi điểm danh, 1.081 điểm thành phần và 186 thông báo điểm. Khi nâng cấp từ bộ demo cũ, chạy lại seed sau khi áp dụng migration để thêm tài khoản và lớp mới. Lần đầu tạo khoa, seed bổ sung các liên kết còn trống của tài khoản và lớp mẫu cũ. Chạy lại sau đó giữ các phân công đã chỉnh sửa.
 
 Để xem hồ sơ mẫu, đăng nhập `DEMO_SV7` và mở **Hồ sơ**. Kiểm tra thông tin chung, địa chỉ và học vụ. Các trường số định danh và hộ chiếu được để trống. Khi demo chỉ dùng thông tin giả lập.
 
@@ -195,7 +195,7 @@ npm run e2e --prefix frontend
 
 Bộ E2E kiểm tra giao diện ở ba kích thước `375px`, `768px`, `1280px`; ảnh chụp màn hình được lưu tại `frontend/test-results/` (không commit).
 
-## 7. Thứ tự demo ba luồng nghiệp vụ
+## 7. Thứ tự demo các luồng nghiệp vụ
 
 Chuẩn bị trước khi demo: khởi động PostgreSQL, chạy `prisma migrate deploy` trên `schema=public`, chạy seed dữ liệu mẫu, rồi mở backend và frontend.
 
@@ -234,6 +234,27 @@ Camera trong trình duyệt cần HTTPS hoặc `localhost` và quyền truy cậ
 3. Đăng nhập Sinh viên (`DEMO_SV2` hoặc `DEMO_SV5`), kiểm tra biểu tượng chuông và trang `/thong-bao`, đánh dấu đã đọc và mở sang tab **Kết quả** để xem snapshot mới.
 4. Quay lại Giảng viên `DEMO_GV1`, mở lớp `DEMO_CS301` → **Thống kê**. Phổ điểm của lớp có dữ liệu ở cả sáu khoảng `[0, 4)`, `[4, 5)`, `[5, 7)`, `[7, 8)`, `[8, 9)` và `[9, 10]`. Chọn một cột để lọc danh sách sinh viên. Khoảng cuối bao gồm cả điểm 10.
 5. Bấm **Xuất Excel** để tải tệp `.xlsx`. Mở Dashboard (`/`), chọn năm học và học kỳ rồi chọn một cột trên bảng phổ điểm để lọc các lớp.
+
+### Luồng 4 — Tổ chức đào tạo và lớp hành chính
+
+1. Dùng `DEMO_AD1` mở **Tổ chức đào tạo** tại `/quan-tri/to-chuc`. Khoa Công nghệ thông tin có hai ngành Kỹ thuật phần mềm và Hệ thống thông tin. Các tab cho phép tạo khoa, ngành, bộ môn, lớp hành chính và phân công giảng viên, sinh viên, lớp học phần.
+2. Tìm `DEMO_GV1` trong tab **Giảng viên**. Giảng viên này thuộc Bộ môn Web của Khoa Công nghệ thông tin, đồng thời dạy `DEMO_CS102` của Bộ môn Cơ sở dữ liệu thuộc Khoa Khoa học dữ liệu cho sinh viên ngành Kỹ thuật phần mềm.
+3. Mở **Lớp hành chính** tại `/lop-hanh-chinh`. Đối chiếu danh sách dưới đây trên ba vai trò. Quản trị viên thấy cả ba lớp, cố vấn thấy các lớp mình phụ trách, sinh viên chỉ thấy lớp mình. Có thể tìm thành viên theo mã hoặc họ tên.
+
+| Lớp | Ngành | Cố vấn | Sinh viên |
+|---|---|---|---|
+| `DEMO_D25PM01` | Kỹ thuật phần mềm | `DEMO_GV1` | `DEMO_SV1` đến `DEMO_SV24` |
+| `DEMO_D25DL01` | Khoa học dữ liệu | `DEMO_GV2` | `DEMO_SV25` đến `DEMO_SV48` |
+| `DEMO_D25MM01` | Mạng máy tính | `DEMO_GV8` | `DEMO_SV49` đến `DEMO_SV72` |
+
+Đăng ký sinh viên bắt buộc chọn ngành. Tạo tài khoản giảng viên bắt buộc chọn khoa. Khi đổi vai trò, cũng phải chọn ngành hoặc khoa tương ứng. Với tài khoản cũ chưa phân công, quản trị viên có thể bổ sung tại **Tổ chức đào tạo**. Cố vấn phải là giảng viên đang hoạt động thuộc khoa quản lý ngành. Hãy chuyển nhiệm vụ cố vấn trước khi đổi khoa, đổi vai trò hoặc khóa tài khoản này.
+
+### Luồng 5 — Gửi và xử lý phản hồi
+
+1. Dùng `DEMO_SV7` mở **Phản hồi** tại `/phan-hoi`, bấm **Thêm mới**, chọn chủ đề, chọn **Bộ môn Web**, nhập nội dung và gửi. Có thể đính kèm tối đa 5 tệp PDF, PNG hoặc JPEG, mỗi tệp tối đa 5 MB.
+2. Kiểm tra chuông của `DEMO_GV1` và `DEMO_GV3`. Hai giảng viên thuộc Bộ môn Web đều nhận thông báo. `DEMO_GV4` cùng khoa nhưng khác bộ môn nên không nhận được phiếu này.
+3. Dùng `DEMO_GV1` trả lời. Mở thông báo của `DEMO_SV7` để xem nội dung, người trả lời và thời gian. Mỗi phiếu có một câu trả lời.
+4. Dùng tài khoản giảng viên gửi báo cáo tới **Phòng quản lý hệ thống** và kiểm tra bằng `DEMO_AD1`. Nếu gửi đến khoa, các giảng viên đang hoạt động thuộc khoa đó nhận thông báo, trừ người gửi.
 
 ## 8. Kiểm tra phân quyền và thu hồi phiên
 

@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useQueryClient } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { LockKeyhole, LogOut, UserRound } from 'lucide-react';
 import { useAuth } from '../auth/AuthProvider';
 import Button from '../components/ui/Button';
@@ -13,6 +13,35 @@ const roleLabels = {
   TEACHER: 'Giảng viên',
   ADMIN: 'Quản trị viên',
 };
+
+function Affiliation({ user }) {
+  const { data, isError, refetch } = useQuery({
+    queryKey: [user.id, 'my-organization'],
+    queryFn: () => api.get('/me/organization').then(res => res.data),
+    refetchOnMount: 'always',
+  });
+  const student = user.role === 'STUDENT';
+  return (
+    <section className='space-y-3 rounded-card border border-line bg-raised p-4 shadow-card'>
+      <h2 className='text-base font-semibold'>Đơn vị đào tạo</h2>
+      {isError ? <Button onClick={() => refetch()}>Tải lại thông tin</Button> : !data ? <p>Đang tải…</p> : (
+        <dl className='space-y-2 text-sm [overflow-wrap:anywhere]'>
+          {[
+            ['Khoa', data.faculty?.name],
+            student ? ['Ngành', data.major?.name] : ['Bộ môn', data.department?.name],
+            ...(student ? [['Lớp hành chính', data.homeroom?.code]] : []),
+          ].map(([label, value]) => (
+            <div key={label} className='grid grid-cols-[36%_1fr] gap-2'>
+              <dt className='text-fg-2'>{label}</dt>
+              <dd className='font-medium'>{value || 'Chưa phân công'}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
+      <p className='text-xs text-fg-2'>Liên hệ quản trị viên nếu cần điều chỉnh thông tin này.</p>
+    </section>
+  );
+}
 
 export default function ProfilePage() {
   const { user, refresh, logout } = useAuth();
@@ -110,6 +139,7 @@ export default function ProfilePage() {
               </div>
             )}
           </section>
+          {user.role !== 'ADMIN' && <Affiliation user={user} />}
           <details className='min-w-0 space-y-4 rounded-card border border-line bg-raised p-4 shadow-card'>
             <summary className='min-h-11 cursor-pointer py-2 font-semibold'>
               <LockKeyhole className='mr-2 inline size-5 text-brand' aria-hidden='true' />Đổi mật khẩu

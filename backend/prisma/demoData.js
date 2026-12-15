@@ -1,6 +1,7 @@
 const { createHash } = require('node:crypto');
 const { calculate } = require('../src/services/gradeMath');
 const { extraUsers, extraClasses, studentProfile } = require('./demoCohorts');
+const { buildOrganization } = require('./demoOrganization');
 
 const DEFAULT_NAMESPACE = 'DEMO';
 
@@ -505,6 +506,7 @@ function buildDemoDataset(rawNamespace = DEFAULT_NAMESPACE, passwordHash) {
   const ns = normalizeNamespace(rawNamespace);
   const idOf = (scope, key) => deterministicUuid(ns.raw, scope, key);
 
+  const { faculties, majors, departments, homerooms, affiliation, courses } = buildOrganization(ns.prefix, idOf);
   const users = [];
   const userByKey = new Map();
   const accounts = { admin: null, teachers: [], students: [] };
@@ -520,6 +522,7 @@ function buildDemoDataset(rawNamespace = DEFAULT_NAMESPACE, passwordHash) {
       email,
       fullName: spec.fullName,
       phone: spec.phone,
+      ...affiliation(spec),
       profile: spec.role === 'STUDENT' ? studentProfile(Number(spec.key.slice(2))) : {},
       passwordHash,
       role: spec.role,
@@ -571,6 +574,7 @@ function buildDemoDataset(rawNamespace = DEFAULT_NAMESPACE, passwordHash) {
       capacity: spec.capacity,
       isOpen: spec.isOpen,
       teacherId: teacher.id,
+      departmentId: courses.get(spec.key),
       gradeVersion: spec.gradeVersion,
       publishedVersion: spec.publishedVersion,
       publishedAt,
@@ -729,6 +733,10 @@ function buildDemoDataset(rawNamespace = DEFAULT_NAMESPACE, passwordHash) {
   return {
     namespace: ns,
     accounts,
+    faculties,
+    majors,
+    departments,
+    homerooms,
     users,
     classes,
     slots,

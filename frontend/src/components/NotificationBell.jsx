@@ -46,6 +46,11 @@ export function formatNotificationTime(isoString) {
 }
 
 export function getNotificationCopy(item) {
+  if (item?.feedbackId) {
+    return item.type === 'REPLY'
+      ? { badge: 'Đã trả lời', summary: 'Đơn vị tiếp nhận đã trả lời phản hồi của bạn.' }
+      : { badge: 'Phản hồi mới', summary: 'Đơn vị của bạn nhận được một yêu cầu xử lý.' };
+  }
   if (item?.kind === 'REPUBLISHED') {
     return {
       badge: 'Cập nhật kết quả',
@@ -59,6 +64,7 @@ export function getNotificationCopy(item) {
 }
 
 export function getNotificationTarget(item) {
+  if (item?.feedbackId) return '/phan-hoi?id=' + item.feedbackId;
   if (!item?.canOpen || !item?.classId) return null;
   return `/lop-cua-toi/${item.classId}?tab=results`;
 }
@@ -234,7 +240,7 @@ export default function NotificationBell() {
               <div className='px-4 py-8 text-center'>
                 <p className='text-sm font-medium text-fg'>Chưa có thông báo nào</p>
                 <p className='mt-1 text-xs text-fg-2'>
-                  Thông báo sẽ hiển thị khi giảng viên công bố kết quả học tập.
+                  Thông báo về kết quả học tập và phản hồi sẽ hiển thị tại đây.
                 </p>
               </div>
             ) : (
@@ -271,7 +277,7 @@ export default function NotificationBell() {
 
                       <div className='space-y-0.5'>
                         <p className='text-sm font-semibold text-fg [overflow-wrap:anywhere]'>
-                          <span className='tabular-nums'>{item.classCode}</span> · {item.className}
+                          <span className='tabular-nums'>{item.classCode ?? 'Phản hồi'}</span> · {item.title ?? item.className}
                         </p>
                         <p className='text-xs text-fg-2 [overflow-wrap:anywhere]'>{copy.summary}</p>
                       </div>
@@ -287,7 +293,7 @@ export default function NotificationBell() {
                             disabled={isBusy}
                             onClick={() => void handleOpenResult(item)}
                           >
-                            Xem kết quả
+                            {item.feedbackId ? 'Xem phản hồi' : 'Xem kết quả'}
                           </Button>
                         ) : (
                           <span className='inline-flex items-center gap-1 text-xs text-fg-2'>

@@ -36,6 +36,22 @@ model User {
   enrollments   Enrollment[]  @relation("EnrollmentStudent")
   publications  Publication[] @relation("PublicationPublisher")
   notifications Notification[]
+  facultyId    String? @db.Uuid
+  majorId      String? @db.Uuid
+  departmentId String? @db.Uuid
+  homeroomId   String? @db.Uuid
+  faculty      Faculty? @relation(fields: [facultyId], references: [id], onDelete: Restrict)
+  major        Major? @relation(fields: [majorId], references: [id], onDelete: Restrict)
+  department   Department? @relation(fields: [departmentId, facultyId], references: [id, facultyId], onDelete: Restrict, onUpdate: Restrict)
+  homeroom     Homeroom? @relation("Students", fields: [homeroomId, majorId], references: [id, majorId], onDelete: Restrict, onUpdate: Restrict)
+  advising     Homeroom[] @relation("Advisor")
+  sentFeedback Feedback[] @relation("FeedbackAuthor")
+  replies Feedback[] @relation("FeedbackResponder")
+  feedbackNotices FeedbackNotice[]
+
+  @@index([homeroomId])
+  @@index([facultyId])
+  @@index([departmentId])
 
   @@index([role, locked])
 }
@@ -69,6 +85,8 @@ model CourseClass {
   createdAt        DateTime         @default(now()) @db.Timestamptz(3)
   updatedAt        DateTime         @updatedAt @db.Timestamptz(3)
   teacher          User             @relation("ClassTeacher", fields: [teacherId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  departmentId String? @db.Uuid
+  department Department? @relation(fields: [departmentId], references: [id], onDelete: Restrict)
   slots            ScheduleSlot[]
   enrollments      Enrollment[]
   sessions         ClassSession[]
@@ -216,4 +234,97 @@ model Notification {
   result    PublicationResult @relation(fields: [resultId], references: [id], onDelete: Restrict, onUpdate: Cascade)
 
   @@index([userId, readAt, createdAt])
+}
+
+model Faculty {
+  id String @id @default(uuid()) @db.Uuid
+  code String @unique
+  name String
+  majors Major[]
+  teachers User[]
+  departments Department[]
+  feedback Feedback[]
+}
+
+model Major {
+  id String @id @default(uuid()) @db.Uuid
+  code String @unique
+  name String
+  facultyId String @db.Uuid
+  faculty Faculty @relation(fields: [facultyId], references: [id], onDelete: Restrict)
+  students User[]
+  homerooms Homeroom[]
+}
+
+model Department {
+  id String @id @default(uuid()) @db.Uuid
+  code String @unique
+  name String
+  facultyId String @db.Uuid
+  faculty Faculty @relation(fields: [facultyId], references: [id], onDelete: Restrict)
+  teachers User[]
+  classes CourseClass[]
+  feedback Feedback[]
+  @@unique([id, facultyId])
+}
+
+model Homeroom {
+  id String @id @default(uuid()) @db.Uuid
+  code String @unique
+  cohort String
+  majorId String @db.Uuid
+  advisorId String @db.Uuid
+  major Major @relation(fields: [majorId], references: [id], onDelete: Restrict)
+  advisor User @relation("Advisor", fields: [advisorId], references: [id], onDelete: Restrict)
+  students User[] @relation("Students")
+  @@unique([id, majorId])
+  @@index([advisorId])
+}
+
+model Feedback {
+  id           String   @id @default(uuid()) @db.Uuid
+  authorId     String   @db.Uuid
+  facultyId    String?  @db.Uuid
+  departmentId String?  @db.Uuid
+  title        String
+  topic        String
+  body         String
+  createdAt    DateTime @default(now()) @db.Timestamptz(3)
+  reply        String?
+  repliedAt    DateTime? @db.Timestamptz(3)
+  responderId  String? @db.Uuid
+  author       User @relation("FeedbackAuthor", fields: [authorId], references: [id], onDelete: Restrict)
+  responder    User? @relation("FeedbackResponder", fields: [responderId], references: [id], onDelete: Restrict)
+  faculty      Faculty? @relation(fields: [facultyId], references: [id], onDelete: Restrict)
+  department   Department? @relation(fields: [departmentId], references: [id], onDelete: Restrict)
+  notices      FeedbackNotice[]
+  files        FeedbackFile[]
+
+  @@index([authorId, createdAt])
+  @@index([facultyId, createdAt])
+  @@index([departmentId, createdAt])
+}
+
+model FeedbackNotice {
+  id         String   @id @default(uuid()) @db.Uuid
+  userId     String   @db.Uuid
+  feedbackId String   @db.Uuid
+  type       String
+  readAt     DateTime? @db.Timestamptz(3)
+  createdAt  DateTime @default(now()) @db.Timestamptz(3)
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  feedback   Feedback @relation(fields: [feedbackId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, feedbackId, type])
+  @@index([userId, readAt])
+}
+
+model FeedbackFile {
+  id         String   @id @default(uuid()) @db.Uuid
+  feedbackId String   @db.Uuid
+  name       String
+  data       Bytes
+  feedback   Feedback @relation(fields: [feedbackId], references: [id], onDelete: Cascade)
+
+  @@index([feedbackId])
 }

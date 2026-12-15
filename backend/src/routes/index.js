@@ -11,6 +11,8 @@ const overview = require('./overview');
 const router = express.Router();
 
 router.use(auth);
+router.use(require('./feedback'));
+router.use(require('./organization'));
 router.use(admin);
 router.use(classes);
 router.use(attendance);

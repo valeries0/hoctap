@@ -213,6 +213,12 @@ export default function ClassCard({
         </div>
 
         <dl className='space-y-2 text-sm text-fg-2'>
+          {item.department && (
+            <div className='flex flex-wrap gap-1 text-xs'>
+              <dt>Bộ môn phụ trách</dt>
+              <dd className='font-medium text-fg [overflow-wrap:anywhere]'>{item.department.name}</dd>
+            </div>
+          )}
           {item.teacher ? (
             <div className='flex items-start gap-2'>
               <User className='mt-0.5 h-4 w-4 shrink-0 text-fg-2' strokeWidth={1.75} aria-hidden='true' />

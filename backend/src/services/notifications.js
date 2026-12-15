@@ -1,3 +1,4 @@
+const { listNotices, markNoticeRead } = require('./feedback');
 const prisma = require('../utils/prisma');
 const { HttpError } = require('../utils/http');
 const { withTransaction } = require('./locking');
@@ -132,6 +133,10 @@ function listNotifications(actor) {
       };
     });
 
+    const notices = await listNotices(tx, user);
+    unreadCount += notices.filter(item => !item.readAt).length;
+    items.push(...notices);
+    items.sort((a, b) => b.createdAt - a.createdAt);
     return { unreadCount, items };
   });
 }
@@ -145,6 +150,8 @@ function markRead(actor, id) {
       select: { id: true, readAt: true },
     });
     if (!notification) {
+      const feedback = await markNoticeRead(tx, user, notificationId);
+      if (feedback) return feedback;
       throw new HttpError(404, 'Không tìm thấy thông báo.', 'NOT_FOUND');
     }
     if (notification.readAt !== null) {

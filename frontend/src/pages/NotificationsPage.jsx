@@ -50,7 +50,7 @@ export default function NotificationsPage() {
     try {
       await markReadMutation.mutateAsync(item.id);
       if (announce) {
-        setNotice(`Đã đánh dấu đã đọc thông báo lớp ${item.classCode}.`);
+        setNotice(item.feedbackId ? 'Đã đánh dấu đã đọc phản hồi.' : `Đã đánh dấu đã đọc thông báo lớp ${item.classCode}.`);
       }
       return true;
     } catch (error) {
@@ -156,7 +156,7 @@ export default function NotificationsPage() {
             empty={{
               title: 'Chưa có thông báo nào',
               description:
-                'Khi giảng viên công bố hoặc cập nhật kết quả học tập cho lớp bạn đang học, thông báo sẽ xuất hiện tại đây.',
+                'Thông báo về kết quả học tập và phản hồi sẽ hiển thị tại đây.',
             }}
           />
         ) : visibleItems.length === 0 ? (
@@ -195,7 +195,7 @@ export default function NotificationsPage() {
                           <span>{copy.badge}</span>
                         </span>
                         <span className='inline-flex items-center rounded-lg border border-line bg-canvas px-2.5 py-0.5 text-xs font-semibold text-fg tabular-nums'>
-                          {item.classCode}
+                          {item.classCode ?? 'Phản hồi'}
                         </span>
                         {isUnread ? (
                           <span className='inline-flex items-center gap-1 rounded-full bg-brand px-2.5 py-0.5 text-xs font-semibold text-brand-fg'>
@@ -210,7 +210,7 @@ export default function NotificationsPage() {
                       </div>
 
                       <div className='space-y-1'>
-                        <h2 className='text-base font-semibold text-fg [overflow-wrap:anywhere]'>{item.className}</h2>
+                        <h2 className='text-base font-semibold text-fg [overflow-wrap:anywhere]'>{item.title ?? item.className}</h2>
                         <p className='text-sm text-fg-2 [overflow-wrap:anywhere]'>{copy.summary}</p>
                       </div>
 
@@ -231,7 +231,7 @@ export default function NotificationsPage() {
                           disabled={isBusy}
                           onClick={() => void handleOpenResult(item)}
                         >
-                          Xem kết quả
+                          {item.feedbackId ? 'Xem phản hồi' : 'Xem kết quả'}
                         </Button>
                       ) : (
                         <span className='inline-flex items-center gap-1.5 rounded-xl border border-line bg-canvas px-3 py-2 text-xs font-medium text-fg-2'>

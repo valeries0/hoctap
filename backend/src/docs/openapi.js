@@ -1,3 +1,5 @@
+const organization = require('./organization');
+const feedback = require('./feedback');
 const accounts = require('./accounts');
 const classes = require('./classes');
 const attendance = require('./attendance');
@@ -174,6 +176,8 @@ module.exports = {
     schemas: {
       ...sharedSchemas,
       ...accounts.schemas,
+      ...feedback.schemas,
+      ...organization.schemas,
       ...classes.schemas,
       ...attendance.schemas,
       ...grades.schemas,
@@ -183,6 +187,8 @@ module.exports = {
   paths: mergePaths(
     healthPaths,
     accounts.paths,
+    feedback.paths,
+    organization.paths,
     classes.paths,
     attendance.paths,
     grades.paths,

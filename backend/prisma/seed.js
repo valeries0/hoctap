@@ -23,6 +23,27 @@ async function insertManyIfAny(delegate, rows) {
   return result.count;
 }
 
+// Nâng cấp dữ liệu từ trước khi có cơ cấu đào tạo. Chỉ gắn các bản ghi mẫu
+// còn trống trong lần đầu tạo khoa, không gắn lại khi người dùng đã gỡ phân công.
+async function linkLegacyStaffAndClasses(tx, dataset, existingUserIds, existingClassIds) {
+  for (const { id: departmentId, facultyId } of dataset.departments) {
+    const teachers = dataset.users.filter(u => u.departmentId === departmentId && existingUserIds.has(u.id));
+    if (teachers.length) {
+      await tx.user.updateMany({
+        where: { id: { in: teachers.map(t => t.id) }, role: 'TEACHER', facultyId: null, departmentId: null },
+        data: { facultyId, departmentId },
+      });
+    }
+    const courses = dataset.classes.filter(c => c.departmentId === departmentId && existingClassIds.has(c.id));
+    if (courses.length) {
+      await tx.courseClass.updateMany({
+        where: { id: { in: courses.map(c => c.id) }, departmentId: null },
+        data: { departmentId },
+      });
+    }
+  }
+}
+
 async function seed(namespaceOrOptions = {}, extraOptions = {}) {
   const options = typeof namespaceOrOptions === 'string'
     ? { ...extraOptions, namespace: namespaceOrOptions }
@@ -64,7 +85,47 @@ async function seed(namespaceOrOptions = {}, extraOptions = {}) {
       const newResultIds = new Set(resultsToCreate.map((item) => item.id));
       const notificationsToCreate = dataset.notifications.filter((item) => newResultIds.has(item.resultId));
 
-      const usersCount = await insertManyIfAny(tx.user, usersToCreate);
+      const facultiesCount = await insertManyIfAny(tx.faculty, dataset.faculties);
+      const majorsCount = await insertManyIfAny(tx.major, dataset.majors);
+      const departmentsCount = await insertManyIfAny(tx.department, dataset.departments);
+      const staffCount = await insertManyIfAny(tx.user, usersToCreate.filter(u => u.role !== 'STUDENT'));
+      if (facultiesCount) {
+        await linkLegacyStaffAndClasses(tx, dataset, existingUserIds, existingClassIds);
+      }
+
+      // Tôn trọng các thay đổi vai trò, khoa và cố vấn đã lưu ở bản demo cũ.
+      const teachers = await tx.user.findMany({
+        where: { id: { in: userIds }, role: 'TEACHER', locked: false },
+        select: { id: true, facultyId: true },
+        orderBy: { code: 'asc' },
+      });
+      const rooms = [];
+      for (const room of dataset.homerooms) {
+        const major = dataset.majors.find(m => m.id === room.majorId);
+        const available = teachers.filter(t => t.facultyId === major.facultyId);
+        const advisor = available.find(t => t.id === room.advisorId) ?? available[0];
+        if (advisor) rooms.push({ ...room, advisorId: advisor.id });
+      }
+      const homeroomsCount = await insertManyIfAny(tx.homeroom, rooms);
+      const savedRooms = await tx.homeroom.findMany({
+        where: { id: { in: dataset.homerooms.map(r => r.id) } },
+        select: { id: true, majorId: true },
+      });
+      const students = usersToCreate.filter(u => u.role === 'STUDENT').map(student => {
+        const match = savedRooms.some(r => r.id === student.homeroomId && r.majorId === student.majorId);
+        return match ? student : { ...student, homeroomId: null };
+      });
+      const usersCount = staffCount + await insertManyIfAny(tx.user, students);
+      if (facultiesCount && existingUserIds.size) {
+        for (const room of dataset.homerooms) {
+          const ids = dataset.users.filter(u => u.homeroomId === room.id && existingUserIds.has(u.id)).map(u => u.id);
+          const match = savedRooms.some(r => r.id === room.id && r.majorId === room.majorId);
+          await tx.user.updateMany({
+            where: { id: { in: ids }, role: 'STUDENT', majorId: null, homeroomId: null },
+            data: { majorId: room.majorId, homeroomId: match ? room.id : null },
+          });
+        }
+      }
       const classesCount = await insertManyIfAny(tx.courseClass, classesToCreate);
       const slotsCount = await insertManyIfAny(tx.scheduleSlot, slotsToCreate);
       const enrollmentsCount = await insertManyIfAny(tx.enrollment, enrollmentsToCreate);
@@ -77,6 +138,10 @@ async function seed(namespaceOrOptions = {}, extraOptions = {}) {
       const notificationsCount = await insertManyIfAny(tx.notification, notificationsToCreate);
 
       return {
+        faculties: facultiesCount,
+        majors: majorsCount,
+        departments: departmentsCount,
+        homerooms: homeroomsCount,
         users: usersCount,
         classes: classesCount,
         slots: slotsCount,
@@ -96,6 +161,10 @@ async function seed(namespaceOrOptions = {}, extraOptions = {}) {
       prefix: dataset.namespace.prefix,
       accounts: dataset.accounts,
       ids: {
+        faculties: dataset.faculties.map(item => item.id),
+        majors: dataset.majors.map(item => item.id),
+        departments: dataset.departments.map(item => item.id),
+        homerooms: dataset.homerooms.map(item => item.id),
         users: dataset.users.map((item) => item.id),
         classes: dataset.classes.map((item) => item.id),
         slots: dataset.slots.map((item) => item.id),
@@ -121,7 +190,7 @@ if (require.main === module) {
   require('dotenv').config({ quiet: true });
   seed()
     .then((result) => {
-      console.log(`Đã khởi tạo dữ liệu mẫu [${result.namespace}] (mới thêm: ${result.created.users} tài khoản, ${result.created.classes} lớp học phần).`);
+      console.log(`Đã khởi tạo dữ liệu mẫu [${result.namespace}] (mới thêm ${result.created.users} tài khoản, ${result.created.classes} lớp học phần, ${result.created.faculties} khoa, ${result.created.majors} ngành, ${result.created.departments} bộ môn và ${result.created.homerooms} lớp hành chính).`);
       console.log(`Quản trị: ${result.accounts.admin.code} (${result.accounts.admin.email})`);
       console.log(`Giảng viên: ${result.accounts.teachers.map((t) => t.code).join(', ')}`);
       console.log(`Sinh viên: ${result.accounts.students.map((s) => s.code).join(', ')}`);

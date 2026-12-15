@@ -299,6 +299,16 @@ const schemas = {
       },
     },
   },
+  FeedbackNotice: {
+    type: 'object',
+    required: ['id', 'feedbackId', 'type', 'title', 'createdAt', 'readAt'],
+    properties: {
+      id: { type: 'string', format: 'uuid' }, feedbackId: { type: 'string', format: 'uuid' },
+      type: { type: 'string', enum: ['FEEDBACK', 'REPLY'] }, title: { type: 'string' },
+      createdAt: { type: 'string', format: 'date-time' },
+      readAt: { type: 'string', format: 'date-time', nullable: true },
+    },
+  },
   NotificationListResponse: {
     type: 'object',
     required: ['unreadCount', 'items'],
@@ -307,7 +317,7 @@ const schemas = {
       unreadCount: { type: 'integer', minimum: 0, example: 2 },
       items: {
         type: 'array',
-        items: { $ref: '#/components/schemas/NotificationItem' },
+        items: { oneOf: [{ $ref: '#/components/schemas/NotificationItem' }, { $ref: '#/components/schemas/FeedbackNotice' }] },
       },
     },
   },

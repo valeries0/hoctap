@@ -63,6 +63,7 @@ const schemas = {
     required: ['code', 'name', 'semester', 'academicYear', 'startsOn', 'endsOn', 'capacity', 'slots'],
     additionalProperties: false,
     properties: {
+      departmentId: { type: 'string', format: 'uuid' },
       code: { type: 'string', pattern: '^[A-Za-z0-9._-]{1,32}$', example: 'INT2204-01' },
       name: { type: 'string', minLength: 1, maxLength: 150, example: 'Lập trình hướng đối tượng' },
       semester: { type: 'string', minLength: 1, maxLength: 30, example: 'HK1' },
@@ -108,6 +109,7 @@ const schemas = {
       slots: { type: 'array', items: { $ref: '#/components/schemas/Slot' } },
       isOpen: { type: 'boolean', example: true },
       teacher: { $ref: '#/components/schemas/Person' },
+      department: { $ref: '#/components/schemas/CourseDepartment' },
       enrolledCount: { type: 'integer', minimum: 0, example: 25 },
       enrolled: { type: 'boolean', description: 'Chỉ trả về cho STUDENT.' },
       conflict: { $ref: '#/components/schemas/ScheduleConflict' },

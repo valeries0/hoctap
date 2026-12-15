@@ -344,6 +344,7 @@ export default function ClassPage() {
             <h1 className='min-w-0 [overflow-wrap:anywhere]'>{course.name}</h1>
 
             <div className='flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-fg-2'>
+              {course.department && <span>{course.department.name} · {course.department.faculty.name}</span>}
               {course.teacher ? (
                 <span className='inline-flex items-center gap-1.5'>
                   <User className='h-4 w-4 shrink-0' strokeWidth={1.75} aria-hidden='true' />

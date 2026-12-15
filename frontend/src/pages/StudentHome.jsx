@@ -567,7 +567,7 @@ export default function StudentHome() {
                                   {copy.badge}
                                 </span>
                                 <span className='inline-flex items-center rounded-md border border-line bg-raised px-2 py-0.5 text-[11px] font-semibold text-fg tabular-nums'>
-                                  {item.classCode}
+                                  {item.classCode ?? 'Phản hồi'}
                                 </span>
                                 {isUnread ? (
                                   <span className='inline-flex items-center rounded-full bg-brand px-2 py-0.5 text-[11px] font-semibold text-brand-fg'>
@@ -576,7 +576,7 @@ export default function StudentHome() {
                                 ) : null}
                               </div>
                               <p className='text-sm font-semibold text-fg [overflow-wrap:anywhere]'>
-                                {item.className}
+                                {item.title ?? item.className}
                               </p>
                               <p className='text-xs text-fg-2 [overflow-wrap:anywhere]'>{copy.summary}</p>
                               <p className='text-[11px] text-fg-2 tabular-nums'>
@@ -595,7 +595,7 @@ export default function StudentHome() {
                                   disabled={isBusy}
                                   onClick={() => void handleOpenNotification(item)}
                                 >
-                                  Xem kết quả
+                                  {item.feedbackId ? 'Xem phản hồi' : 'Xem kết quả'}
                                 </Button>
                               ) : (
                                 <span className='inline-flex items-center gap-1 text-xs text-fg-2'>

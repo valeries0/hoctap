@@ -4,6 +4,7 @@ import { GraduationCap } from 'lucide-react';
 import { useAuth } from '../auth/AuthProvider';
 import Button from '../components/ui/Button';
 import { FormField } from '../components/ui/Feedback';
+import AcademicSelect from '../components/AcademicSelect';
 import ThemeToggle from '../components/ui/ThemeToggle';
 import { errMsg } from '../lib/api';
 import { cn } from '../lib/cn';
@@ -86,6 +87,10 @@ export function AccountForm({ mode, initial = {}, submitLabel, onSave, disabled 
       else if (name === 'phone') input[name] = value || null;
       else input[name] = value;
     }
+    if (mode === 'register') {
+      input.majorId = data.get('majorId');
+      if (!input.majorId) invalid.majorId = 'Hãy chọn ngành đào tạo.';
+    }
     setErrors(invalid);
     if (Object.keys(invalid).length) return;
     submitting.current = true;
@@ -138,6 +143,7 @@ export function AccountForm({ mode, initial = {}, submitLabel, onSave, disabled 
             </FormField>
           );
         })}
+        {mode === 'register' && <AcademicSelect role='STUDENT' error={errors.majorId} />}
       </fieldset>
       {failure && <p role='alert' className='rounded-input border border-danger/40 bg-danger/5 p-3 text-sm text-danger'>{failure}</p>}
       <div aria-live='polite' className='empty:hidden'>
