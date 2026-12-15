@@ -169,6 +169,7 @@ test.describe('Lịch học, dashboard, theme và khả năng truy cập R09–R
     );
 
     try {
+      expect((await fx.request('/auth/logout', { method: 'POST', token: studentAuth.token })).status).toBe(200);
       await loginViaUi(page, fx.student.code, fx.student.password);
       await expect(page).toHaveURL(/\/$/);
       await expect(page.getByRole('heading', { name: 'Trang chủ', exact: true })).toBeVisible();
@@ -256,7 +257,7 @@ test.describe('Lịch học, dashboard, theme và khả năng truy cập R09–R
       await apiJson(
         fx,
         `/classes/${classB.id}/enrollment`,
-        { method: 'DELETE', token: studentAuth.token },
+        { method: 'DELETE', token: await page.evaluate(() => sessionStorage.getItem('hoctap.token')) },
         200
       );
       await page.reload();
@@ -443,6 +444,7 @@ test.describe('Lịch học, dashboard, theme và khả năng truy cập R09–R
     );
 
     try {
+      expect((await fx.request('/auth/logout', { method: 'POST', token: teacherAuth.token })).status).toBe(200);
       await loginViaUi(page, fx.teacher.email, fx.teacher.password);
       await expect(page).toHaveURL(/\/$/);
       await expect(page.getByRole('heading', { name: 'Tổng quan giảng dạy' })).toBeVisible();

@@ -79,7 +79,7 @@ Tài liệu này tổng hợp 3 hướng thiết kế (A/B/C) cho website **Qu�
 ## 3. Các luồng P0 (Ưu tiên Demo & Kiểm thử E2E)
 
 ### P0.1: Xác thực, phân quyền & Quản trị phân công
-1. Sinh viên tự đăng ký tại `/dang-ky` → nhận quyền Sinh viên, tự động đăng nhập.
+1. Sinh viên tự đăng ký tại `/dang-ky` → chờ quản trị viên duyệt, sau đó đăng nhập với quyền Sinh viên.
 2. Admin đăng nhập → vào `/quan-tri/tai-khoan` tạo/cấp quyền Giảng viên, hoặc vào `/quan-tri/lop-hoc-phan` phân công giảng viên phụ trách lớp.
 3. Kiểm tra bảo vệ quyền: Sinh viên truy cập URL hoặc API giảng viên/admin bị từ chối (403) và hiển thị thông báo rõ nguyên nhân. Đăng xuất thu hồi phiên, tải lại trang buộc đăng nhập lại.
 

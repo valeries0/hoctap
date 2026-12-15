@@ -17,13 +17,14 @@ import {
 import { useAuth } from '../auth/AuthProvider';
 import api, { errMsg, get } from '../lib/api';
 import { cn } from '../lib/cn';
+import Modal from '../components/ui/Modal';
 import AcademicSelect from '../components/AcademicSelect';
 import Button from '../components/ui/Button';
 import Feedback, { FormField, focusFirstInvalid } from '../components/ui/Feedback';
 
 const MAX_SEARCH_LENGTH = 100;
 const VALID_ROLES = new Set(['STUDENT', 'TEACHER', 'ADMIN']);
-const VALID_LOCKED = new Set(['true', 'false']);
+const VALID_LOCKED = new Set(['true', 'false', 'PENDING', 'REJECTED']);
 const CODE_REGEX = /^[A-Za-z0-9_-]{3,32}$/;
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -116,7 +117,9 @@ function RoleBadge({ role }) {
   );
 }
 
-function LockStatusBadge({ locked }) {
+function LockStatusBadge({ locked, approval }) {
+  if (approval === 'PENDING') return <span className='text-sm font-medium text-brand'>Chờ duyệt</span>;
+  if (approval === 'REJECTED') return <span className='text-sm font-medium text-danger'>Đã từ chối</span>;
   return (
     <span
       className={cn(
@@ -174,7 +177,12 @@ export default function UsersPage() {
     const params = {};
     if (filters.q) params.q = filters.q;
     if (filters.role) params.role = filters.role;
-    if (filters.locked) params.locked = filters.locked;
+    if (filters.locked === 'PENDING' || filters.locked === 'REJECTED') {
+      params.approval = filters.locked;
+    } else if (filters.locked) {
+      params.locked = filters.locked;
+      params.approval = 'APPROVED';
+    }
     return params;
   }, [filters]);
 
@@ -240,6 +248,23 @@ export default function UsersPage() {
       }
     },
   });
+
+  const [review, setReview] = useState(null);
+  const approvalMutation = useMutation({
+    mutationFn: approval => api.patch('/admin/users/' + review.id, { approval }),
+    onSuccess: async ({ data }) => {
+      setReview(null);
+      setStatusMessage((data.approval === 'APPROVED' ? 'Đã duyệt ' : 'Đã từ chối ') + data.code + '.');
+      await invalidateAdminData();
+    },
+  });
+
+  function reviewButton(item) {
+    return <Button size='sm' variant='brand' onClick={() => {
+      approvalMutation.reset();
+      setReview(item);
+    }}>Xét duyệt</Button>;
+  }
 
   const roleMutation = useMutation({
     mutationFn: ({ id, ...data }) => api.patch(`/admin/users/${id}`, data).then(res => res.data),
@@ -383,6 +408,24 @@ export default function UsersPage() {
         </Button>
       </header>
 
+      {review && (
+        <Modal title='Xét duyệt sinh viên' description='Kiểm tra thông tin trước khi cho phép đăng nhập.'
+          busy={approvalMutation.isPending} close={() => setReview(null)}>
+          <div className='space-y-1 py-4 [overflow-wrap:anywhere]'>
+            <p className='font-semibold'>{review.fullName}</p>
+            <p>{review.code}</p>
+            <p>{review.email}</p>
+            <p>{review.major?.name}</p>
+            {approvalMutation.isError && <p role='alert' className='text-danger'>{errMsg(approvalMutation.error)}</p>}
+          </div>
+          <div className='flex flex-wrap justify-end gap-2'>
+            {review.approval === 'PENDING' && <Button variant='outline' disabled={approvalMutation.isPending}
+              onClick={() => approvalMutation.mutate('REJECTED')}>Từ chối</Button>}
+            <Button variant='brand' disabled={approvalMutation.isPending}
+              onClick={() => approvalMutation.mutate('APPROVED')}>Duyệt tài khoản</Button>
+          </div>
+        </Modal>
+      )}
       {statusMessage ? (
         <div
           role='status'
@@ -458,6 +501,8 @@ export default function UsersPage() {
               className={inputClass}
             >
               <option value=''>Tất cả</option>
+              <option value='PENDING'>Chờ duyệt</option>
+              <option value='REJECTED'>Đã từ chối</option>
               <option value='false'>Hoạt động</option>
               <option value='true'>Đã khóa</option>
             </select>
@@ -567,10 +612,10 @@ export default function UsersPage() {
                       <RoleBadge role={item.role} />
                     </td>
                     <td className='px-4 py-3 whitespace-nowrap'>
-                      <LockStatusBadge locked={item.locked} />
+                      <LockStatusBadge locked={item.locked} approval={item.approval} />
                     </td>
                     <td className='px-4 py-3 text-right whitespace-nowrap'>
-                      <div className='inline-flex items-center justify-end gap-2'>
+                      {item.approval !== 'APPROVED' ? reviewButton(item) : (<div className='inline-flex items-center justify-end gap-2'>
                         <Button
                           variant='outline'
                           size='sm'
@@ -588,6 +633,7 @@ export default function UsersPage() {
                           {item.locked ? 'Mở khóa' : 'Khóa'}
                         </Button>
                       </div>
+                      )}
                     </td>
                   </tr>
                 );
@@ -621,10 +667,10 @@ export default function UsersPage() {
                   </div>
                   <div className='flex flex-wrap items-center gap-1.5'>
                     <RoleBadge role={item.role} />
-                    <LockStatusBadge locked={item.locked} />
+                    <LockStatusBadge locked={item.locked} approval={item.approval} />
                   </div>
                 </div>
-                <div className='flex flex-wrap items-center gap-2 pt-1'>
+                {item.approval !== 'APPROVED' ? reviewButton(item) : (<div className='flex flex-wrap items-center gap-2 pt-1'>
                   <Button
                     variant='outline'
                     size='sm'
@@ -644,6 +690,7 @@ export default function UsersPage() {
                     {item.locked ? 'Mở khóa' : 'Khóa'}
                   </Button>
                 </div>
+                      )}
               </article>
             );
           })}

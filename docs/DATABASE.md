@@ -13,8 +13,8 @@ Dùng schema hiện có với provider postgresql và prisma-client-js. Tạo mi
 
 | Model | Trường ngoài id, createdAt | Khóa và index |
 |---|---|---|
-| User | code String, email String, fullName String, phone String?, profile Json mặc định {}, passwordHash String, role Role default STUDENT, locked Boolean default false, updatedAt | unique code, unique email, index(role,locked) |
-| Session | userId → User, expiresAt, revokedAt? | index(userId,revokedAt), index(expiresAt) |
+| User | code String, email String, fullName String, phone String?, profile Json mặc định {}, passwordHash String, role Role default STUDENT, approval Approval default APPROVED, locked Boolean default false, updatedAt | unique code, unique email, index(role,locked) |
+| Session | userId → User, expiresAt, revokedAt? | index(userId,revokedAt), index(expiresAt), unique(userId) khi revokedAt null |
 | CourseClass | code String, name String, semester String, academicYear String, startsOn Date, endsOn Date, capacity Int, isOpen Boolean default false, teacherId → User, gradeVersion Int default 0, publishedVersion Int?, publishedAt?, updatedAt | unique code, index(teacherId,academicYear,semester), index(academicYear,semester,isOpen) |
 | ScheduleSlot | classId → CourseClass, weekday Int, startMinute Int, endMinute Int | unique(classId,weekday,startMinute,endMinute), index(weekday,startMinute,endMinute) |
 | Enrollment | classId → CourseClass, studentId → User, joinedAt default now(), withdrawnAt?, updatedAt | unique(classId,studentId), index(studentId,withdrawnAt), index(classId,withdrawnAt) |
@@ -57,6 +57,16 @@ Migration `20261215010300_organization_feedback` bổ sung các bảng sau. Các
 | FeedbackNotice | userId, feedbackId, type, createdAt, readAt. Duy nhất theo người nhận, phiếu và loại FEEDBACK hoặc REPLY |
 | FeedbackFile | feedbackId, name, data kiểu bytea. Chỉ đọc tệp sau kiểm quyền đối với phiếu |
 
-User lưu majorId và homeroomId cho sinh viên, facultyId và departmentId cho giảng viên. CHECK theo vai trò và hai khóa ngoại kép đảm bảo sinh viên đúng ngành của lớp, giảng viên đúng khoa của bộ môn. Các cột nullable để nâng cấp tài khoản cũ. Đăng ký và đổi vai trò mới bắt buộc liên kết ngành hoặc khoa tương ứng. Tên ngành, khoa cũ trong profile JSON không còn được trả về hay dùng làm căn cứ phân quyền.
+User lưu majorId và homeroomId cho sinh viên, facultyId cho giảng viên. CHECK theo vai trò và khóa ngoại kép đảm bảo sinh viên đúng ngành của lớp. Bảng nối `_TeachingDepartments` có khóa chính (A, B) lần lượt tham chiếu Department và User. Khi đổi vai trò, gỡ các liên kết bộ môn trong cùng giao dịch. Giảng viên có thể tham gia các bộ môn ngoài khoa công tác. Các cột nullable để nâng cấp tài khoản cũ. Đăng ký và đổi vai trò mới bắt buộc liên kết ngành hoặc khoa tương ứng. Tên ngành, khoa cũ trong profile JSON không còn được trả về hay dùng làm căn cứ phân quyền.
 
 Khi thay đổi cố vấn hoặc thành viên, giao dịch khóa tài khoản liên quan trước rồi khóa lớp hành chính. Không chuyển khoa, khóa hoặc đổi vai trò của cố vấn khi chưa bàn giao. CourseClass.departmentId độc lập với khoa công tác của giảng viên. Phiếu, tệp và thông báo được ghi trong cùng một giao dịch. Khi đọc phiếu, thông báo hoặc tải tệp, máy chủ đối chiếu đơn vị hiện tại.
+
+## Học liệu và thông báo lớp
+
+- LearningPost lưu người đăng, tiêu đề, nội dung, liên kết, tên tệp, kích thước và thời gian đăng. homeroomId xác định thông báo lớp hành chính, classId xác định tài liệu lớp học phần. Cả hai cùng trống biểu thị tài liệu thư viện. CHECK ngăn chỉ định cả hai lớp hoặc gửi tệp vượt giới hạn.
+- LearningChunk có khóa chính (postId, position), mỗi khối chứa tối đa 1 MiB dữ liệu bytea bất biến. Tải tệp theo thứ tự khối để tránh giữ giao dịch xuyên suốt thời gian truyền.
+- LearningNotice duy nhất theo (userId, postId), ghi trong cùng giao dịch với bài đăng và tệp cho sinh viên thuộc lớp tại thời điểm đăng. Chỉ hiện khi còn quyền. Xóa bài đăng sẽ xóa khối và thông báo liên quan.
+
+## Duyệt tài khoản và phiên
+
+User.approval có ba giá trị PENDING, APPROVED và REJECTED. Đăng ký công khai luôn ghi PENDING, các tài khoản trước nâng cấp giữ APPROVED. Chỉ sinh viên có thể ở trạng thái chờ hoặc bị từ chối. Chỉ mục duy nhất có điều kiện Session_userId_active_key giới hạn mỗi người một dòng chưa thu hồi. Khi nâng cấp giữ phiên còn hạn mới nhất, thu hồi các phiên khác. Đăng nhập dọn phiên hết hạn trong giao dịch khóa User.

@@ -36,10 +36,14 @@ function buildOrganization(prefix, idOf) {
   // Giảng viên, lớp tín chỉ và bộ môn có phân công độc lập.
   // Ví dụ GV1 thuộc Web nhưng dạy CS102 của khoa Khoa học dữ liệu cho sinh viên KTPM.
   const teachers = new Map();
+  const memberships = [];
   const courses = new Map();
   function department(key, name, faculty, staff, subjects) {
     const row = unit('department', key, name, faculty);
-    for (const teacher of staff) teachers.set(teacher, { departmentId: row.id, facultyId: row.facultyId });
+    for (const teacher of staff) {
+      if (!teachers.has(teacher)) teachers.set(teacher, { facultyId: row.facultyId });
+      memberships.push({ teacherId: idOf('user', teacher), departmentId: row.id });
+    }
     for (const subject of subjects) courses.set('CS' + subject, row.id);
     return row;
   }
@@ -47,7 +51,7 @@ function buildOrganization(prefix, idOf) {
   const departments = [
     department('WEB', 'Bộ môn Web', 'CNTT', ['GV1', 'GV3'], [101, 203, 303]),
     department('PM', 'Bộ môn Công nghệ phần mềm', 'CNTT', ['GV4', 'GV5'], [201, 202, 210, 301, 302, 304, 401]),
-    department('CSDL', 'Bộ môn Cơ sở dữ liệu', 'DL', ['GV2', 'GV7'], [102, 211, 306, 307, 308]),
+    department('CSDL', 'Bộ môn Cơ sở dữ liệu', 'DL', ['GV2', 'GV7', 'GV1'], [102, 211, 306, 307, 308]),
     department('AI', 'Bộ môn Trí tuệ nhân tạo', 'DL', ['GV6'], [103, 305, 402]),
     department('MVT', 'Bộ môn Mạng và truyền thông', 'VT', ['GV8'], [212, 309, 310, 311, 312, 403]),
   ];
@@ -59,7 +63,7 @@ function buildOrganization(prefix, idOf) {
     return { majorId: room.majorId, homeroomId: room.id };
   }
 
-  return { faculties, majors, departments, homerooms, affiliation, courses };
+  return { faculties, majors, departments, memberships, homerooms, affiliation, courses };
 }
 
 module.exports = { buildOrganization };

@@ -87,7 +87,11 @@ export async function loginViaUi(page, identifier, password) {
   await expect(page.getByRole('heading', { name: 'Đăng nhập' })).toBeVisible();
   await page.getByLabel(/Email hoặc mã số/i).fill(identifier);
   await page.getByLabel(/^Mật khẩu/i).fill(password);
+  const response = page.waitForResponse(r => r.url().endsWith('/auth/login'));
   await page.getByRole('button', { name: 'Đăng nhập', exact: true }).click();
+  if ((await response).status() === 409) {
+    await page.getByRole('button', { name: 'Đăng nhập tại đây' }).click();
+  }
   await expect(page).not.toHaveURL(/\/dang-nhap$/);
 }
 

@@ -27,8 +27,16 @@ router.post('/auth/register', asyncHandler(async (req, res) => {
 
 router.post('/auth/login', asyncHandler(async (req, res) => {
   const input = parseRequest(req, loginSchema);
-  res.json(await auth.login(input));
+  const result = await auth.login(input);
+  res.set('Cache-Control', 'no-store').status(result.challenge ? 409 : 200).json(result);
 }));
+
+router.post('/auth/replace-session', asyncHandler(async (req, res) => {
+  const input = parseRequest(req, z.strictObject({ challenge: z.string().min(1).max(1024) }));
+  res.set('Cache-Control', 'no-store').json(await auth.replaceSession(input));
+}));
+
+router.get('/auth/session', authenticate, (req, res) => res.set('Cache-Control', 'no-store').sendStatus(204));
 
 router.post('/auth/logout', authenticate, asyncHandler(async (req, res) => {
   parseRequest(req);

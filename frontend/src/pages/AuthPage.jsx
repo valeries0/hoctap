@@ -155,7 +155,9 @@ export function AccountForm({ mode, initial = {}, submitLabel, onSave, disabled 
 }
 
 export default function AuthPage({ mode = 'login' }) {
-  const { user, login, register } = useAuth();
+  const [conflict, setConflict] = useState(null);
+  const [message, setMessage] = useState('');
+  const { user, login, register, replaceSession } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
   const registering = mode === 'register';
@@ -168,8 +170,29 @@ export default function AuthPage({ mode = 'login' }) {
   async function authenticate(input) {
     setPending(true);
     try {
-      const account = await (registering ? register(input) : login(input));
+      setMessage('');
+      if (registering) {
+        await register(input);
+        navigate('/dang-nhap', { replace: true, state: { registered: true } });
+        return;
+      }
+      const account = await login(input);
       if (account) navigate(destination, { replace: true });
+    } catch (error) {
+      if (error.response?.data?.code !== 'SESSION_CONFLICT') throw error;
+      setConflict(error.response.data);
+    } finally {
+      setPending(false);
+    }
+  }
+
+  async function switchSession() {
+    setPending(true);
+    try {
+      await replaceSession(conflict.challenge);
+    } catch (error) {
+      setMessage(errMsg(error));
+      setConflict(null);
     } finally {
       setPending(false);
     }
@@ -188,16 +211,31 @@ export default function AuthPage({ mode = 'login' }) {
         <section aria-labelledby='auth-title' className='w-full max-w-md space-y-6 rounded-card border border-line bg-raised p-5 shadow-card sm:p-8'>
           <div className='space-y-2'>
             <h1 id='auth-title'>{registering ? 'Đăng ký sinh viên' : 'Đăng nhập'}</h1>
-            <p className='text-sm text-fg-2'>{registering ? 'Tạo tài khoản sinh viên để tìm và đăng ký lớp học phần.' : 'Dùng email hoặc mã số để truy cập lớp học phần và kết quả học tập.'}</p>
+            <p className='text-sm text-fg-2'>{registering ? 'Quản trị viên sẽ xét duyệt đăng ký trước khi bạn có thể đăng nhập.' : 'Dùng email hoặc mã số để truy cập lớp học phần và kết quả học tập.'}</p>
           </div>
           {!registering && location.state?.passwordChanged && <p role='status' className='rounded-input bg-success/10 p-3 text-sm text-success'>Đã đổi mật khẩu và đăng xuất mọi phiên. Vui lòng đăng nhập bằng mật khẩu mới.</p>}
-          <AccountForm key={mode} mode={mode} submitLabel={registering ? 'Đăng ký' : 'Đăng nhập'} onSave={authenticate} />
-          <div className='flex flex-wrap items-center justify-center gap-x-1 border-t border-line pt-3 text-sm text-fg-2'>
+          {!registering && location.state?.registered && <p role='status' className='rounded-input bg-success/10 p-3 text-sm text-success'>Đã gửi đăng ký. Tài khoản đang chờ quản trị viên xét duyệt.</p>}
+          {!registering && !location.state?.registered && sessionStorage.getItem('hoctap.expired') && <p role='status' className='text-sm text-fg-2'>Phiên đã hết hạn hoặc bị thu hồi do đăng nhập ở nơi khác. Vui lòng đăng nhập lại.</p>}
+          {message && <p role='status' className='text-sm text-fg-2'>{message}</p>}
+          {conflict && !registering ? (
+            <section aria-label='Chọn phiên đăng nhập' className='space-y-3'>
+              <div role='alert' className='space-y-2 rounded-card border border-line bg-canvas p-4 text-sm'>
+                <h2 className='font-semibold'>Tài khoản đang đăng nhập ở phiên khác</h2>
+                <p>Phiên bắt đầu lúc {new Date(conflict.startedAt).toLocaleString('vi-VN')}. Nếu tiếp tục ở đây, phiên đó sẽ đăng xuất.</p>
+              </div>
+              <Button className='w-full' variant='brand' loading={pending} onClick={switchSession}>Đăng nhập tại đây</Button>
+              <Button className='w-full' variant='outline' disabled={pending} onClick={() => {
+                setConflict(null);
+                setMessage('Đã giữ phiên trước. Trình duyệt này chưa đăng nhập.');
+              }}>Giữ phiên trước</Button>
+            </section>
+          ) : <AccountForm key={mode} mode={mode} submitLabel={registering ? 'Đăng ký' : 'Đăng nhập'} onSave={authenticate} />}
+          {!conflict && <div className='flex flex-wrap items-center justify-center gap-x-1 border-t border-line pt-3 text-sm text-fg-2'>
             <span>{registering ? 'Đã có tài khoản?' : 'Chưa có tài khoản?'}</span>
             <Button variant='ghost' to={registering ? '/dang-nhap' : '/dang-ky'} disabled={pending} className='px-2 text-brand hover:text-brand-hover'>
               {registering ? 'Đăng nhập' : 'Đăng ký sinh viên'}
             </Button>
-          </div>
+          </div>}
         </section>
       </div>
     </main>

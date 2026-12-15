@@ -54,7 +54,7 @@ test('Chiếu và đọc ảnh QR, xác nhận đúng buổi, cập nhật bản
   await expect(guest.getByText('Đã ghi nhận có mặt')).toBeVisible();
   await page.getByRole('button', { name: 'Đóng điểm danh QR' }).click();
   await expect(qr).toBeHidden();
-  await phone.goto('/');
-  await phone.goto('/diem-danh#' + token);
-  await expect(phone.getByText(/Mã QR không hợp lệ/)).toBeVisible();
+  await guest.goto('/');
+  await guest.goto('/diem-danh#' + token);
+  await expect(guest.getByText(/Mã QR không hợp lệ/)).toBeVisible();
 });

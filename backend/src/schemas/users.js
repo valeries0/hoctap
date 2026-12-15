@@ -89,14 +89,18 @@ const createUserSchema = accountSchema.extend({
   role: roleSchema.extract(['TEACHER', 'ADMIN'], { error: 'Chỉ được tạo tài khoản giảng viên hoặc quản trị viên.' }),
 });
 
-const updateUserSchema = z.strictObject({
-  facultyId: z.uuid().optional(),
-  majorId: z.uuid().optional(),
-  role: roleSchema.optional(),
-  locked: z.boolean().optional(),
-}).refine((input) => input.role !== undefined || input.locked !== undefined, 'Cần cung cấp vai trò hoặc trạng thái khóa để cập nhật.');
+const updateUserSchema = z.union([
+  z.strictObject({ approval: z.enum(['APPROVED', 'REJECTED']) }),
+  z.strictObject({
+    facultyId: z.uuid().optional(),
+    majorId: z.uuid().optional(),
+    role: roleSchema.optional(),
+    locked: z.boolean().optional(),
+  }).refine((input) => input.role !== undefined || input.locked !== undefined, 'Cần cung cấp vai trò hoặc trạng thái khóa để cập nhật.'),
+]);
 
 const listUsersQuerySchema = z.strictObject({
+  approval: z.enum(['APPROVED', 'PENDING', 'REJECTED']).optional(),
   q: z.string().trim().max(100, 'Từ khóa không được vượt quá 100 ký tự.').optional(),
   role: roleSchema.optional(),
   locked: z.enum(['true', 'false'], { error: 'Trạng thái khóa phải là true hoặc false.' })

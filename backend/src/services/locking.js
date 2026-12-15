@@ -10,10 +10,10 @@ function isRetryable(error) {
     (error.code === 'P2010' && RETRYABLE_SQL_STATES.has(error.meta?.code));
 }
 
-async function withTransaction(fn) {
+async function withTransaction(fn, options = {}) {
   for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt += 1) {
     try {
-      return await prisma.$transaction(fn, { isolationLevel: 'ReadCommitted' });
+      return await prisma.$transaction(fn, { isolationLevel: 'ReadCommitted', ...options });
     } catch (error) {
       if (!isRetryable(error)) throw error;
       if (attempt === MAX_ATTEMPTS) {

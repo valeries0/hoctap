@@ -541,7 +541,7 @@ export default function StudentHome() {
                   <div className='rounded-xl border border-line bg-canvas px-4 py-8 text-center'>
                     <p className='text-sm font-medium text-fg'>Chưa có thông báo nào</p>
                     <p className='mt-1 text-xs text-fg-2'>
-                      Thông báo sẽ hiển thị khi giảng viên công bố hoặc cập nhật kết quả học tập.
+                      Thông tin từ lớp, tài liệu mới, kết quả và phản hồi sẽ xuất hiện tại đây.
                     </p>
                   </div>
                 ) : (
@@ -595,7 +595,7 @@ export default function StudentHome() {
                                   disabled={isBusy}
                                   onClick={() => void handleOpenNotification(item)}
                                 >
-                                  {item.feedbackId ? 'Xem phản hồi' : 'Xem kết quả'}
+                                  {copy.action ?? (item.feedbackId ? 'Xem phản hồi' : 'Xem kết quả')}
                                 </Button>
                               ) : (
                                 <span className='inline-flex items-center gap-1 text-xs text-fg-2'>

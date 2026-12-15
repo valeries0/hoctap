@@ -41,11 +41,22 @@ test('Tạo cơ cấu đào tạo, phân công đúng khoa và tra cứu lớp h
   await field('Khoa').selectOption(faculty);
   const department = await save('departments');
 
+  await page.getByRole('button', { name: 'Thêm bộ môn' }).click();
+  await field('Mã').fill(code + '2');
+  await field('Tên').fill('CSDL ' + code);
+  await field('Khoa').selectOption(faculty);
+  await save('departments');
+
   await tab('Giảng viên');
   await page.getByRole('button', { name: 'Phân công ' + fx.teacher.code, exact: true }).click();
   await field('Khoa').selectOption(faculty);
-  await field('Bộ môn').selectOption(department);
+  await dialog.getByRole('checkbox', { name: 'Bộ môn ' + code }).check();
+  await dialog.getByRole('checkbox', { name: 'CSDL ' + code }).check();
+  await expectNoHorizontalOverflow(page);
   await save('users/' + fx.teacher.id);
+  const instructor = page.getByRole('listitem').filter({ hasText: fx.teacher.code });
+  await expect(instructor).toContainText('Bộ môn ' + code);
+  await expect(instructor).toContainText('CSDL ' + code);
 
   await tab('Lớp học phần');
   await page.getByRole('button', { name: 'Phân công ' + course.code, exact: true }).click();

@@ -14,6 +14,7 @@ import {
   ClipboardCheck,
   Clock,
   FileSpreadsheet,
+  Library,
   Info,
   Lock,
   RefreshCw,
@@ -40,6 +41,7 @@ import {
 } from '../lib/classes';
 import { cn } from '../lib/cn';
 
+const LearningPanel = lazy(() => import('../components/LearningPanel'));
 const Roster = lazy(() => import('../components/Roster'));
 const AttendancePanel = lazy(() => import('../components/AttendancePanel'));
 const GradebookPanel = lazy(() => import('../components/GradebookPanel'));
@@ -88,6 +90,7 @@ function getAvailableTabs(role) {
     return [
       { value: 'overview', label: 'Tổng quan', icon: Info },
       { value: 'students', label: 'Sinh viên', icon: Users },
+      { value: 'materials', label: 'Tài liệu', icon: Library },
       { value: 'attendance', label: 'Điểm danh', icon: ClipboardCheck },
       { value: 'grades', label: 'Bảng điểm', icon: FileSpreadsheet },
       { value: 'stats', label: 'Thống kê', icon: BarChart3 },
@@ -96,6 +99,7 @@ function getAvailableTabs(role) {
   if (role === 'STUDENT') {
     return [
       { value: 'overview', label: 'Thông tin', icon: Info },
+      { value: 'materials', label: 'Tài liệu', icon: Library },
       { value: 'attendance', label: 'Điểm danh', icon: ClipboardCheck },
       { value: 'results', label: 'Kết quả', icon: Award },
     ];
@@ -689,6 +693,11 @@ export default function ClassPage() {
             </Suspense>
           </Tabs.Content>
         ) : null}
+        <Tabs.Content value='materials' className='focus:outline-none'>
+          <Suspense fallback={<PanelFallback label='Đang tải tài liệu…' />}>
+            <LearningPanel key={classId} classId={classId} contextName={course.code} />
+          </Suspense>
+        </Tabs.Content>
       </Tabs.Root>
     </div>
   );

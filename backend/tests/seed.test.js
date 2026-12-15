@@ -25,8 +25,8 @@ test('Các nhóm demo đủ sĩ số, hồ sơ hợp lệ, không trùng lịch 
       profileSchema.parse(person.profile);
     }
     if (person.role === 'TEACHER') {
-      const department = demo.departments.find(d => d.id === person.departmentId);
-      assert.equal(department.facultyId, person.facultyId);
+      const assignments = demo.memberships.filter(link => link.teacherId === person.id);
+      assert.ok(assignments.some(link => demo.departments.some(d => d.id === link.departmentId && d.facultyId === person.facultyId)));
       assert.ok(demo.faculties.some(f => f.id === person.facultyId));
     }
     timetables.set(person.id, []);
@@ -35,7 +35,7 @@ test('Các nhóm demo đủ sĩ số, hồ sơ hợp lệ, không trùng lịch 
     assert.equal(demo.users.filter(u => u.homeroomId === room.id).length, 24);
   }
   for (const department of demo.departments) {
-    assert.ok(demo.users.some(u => u.departmentId === department.id));
+    assert.ok(demo.memberships.some(link => link.departmentId === department.id));
     assert.ok(demo.classes.some(c => c.departmentId === department.id));
   }
   const shared = demo.classes.find(c => c.code === 'DEMO_CS102');
@@ -134,16 +134,16 @@ test('Seed bổ sung cơ cấu cho bản demo cũ, giữ nguyên thông tin ngư
   const student = demo.users.find(u => u.code === namespace + '_SV1');
   const course = demo.classes.find(c => c.code === namespace + '_CS102');
   await prisma.user.createMany({ data: [
-    { ...teacher, facultyId: null, departmentId: null },
+    { ...teacher, facultyId: null },
     { ...student, majorId: null, homeroomId: null, fullName: 'Sinh viên bản cũ' },
   ] });
   await prisma.courseClass.create({ data: { ...course, departmentId: null, name: 'Tên đã chỉnh sửa' } });
   await seed({ namespace, password, prisma });
-  const oldTeacher = await prisma.user.findUniqueOrThrow({ where: { id: teacher.id } });
+  const oldTeacher = await prisma.user.findUniqueOrThrow({ where: { id: teacher.id }, include: { departments: true } });
   const oldStudent = await prisma.user.findUniqueOrThrow({ where: { id: student.id } });
   const oldCourse = await prisma.courseClass.findUniqueOrThrow({ where: { id: course.id } });
   assert.equal(oldTeacher.facultyId, teacher.facultyId);
-  assert.equal(oldTeacher.departmentId, teacher.departmentId);
+  assert.deepEqual(oldTeacher.departments.map(d => d.code).sort(), [namespace + '_CSDL', namespace + '_WEB']);
   assert.equal(oldStudent.majorId, student.majorId);
   assert.equal(oldStudent.homeroomId, student.homeroomId);
   assert.equal(oldCourse.departmentId, course.departmentId);

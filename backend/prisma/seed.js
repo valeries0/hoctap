@@ -1,3 +1,4 @@
+const { demoLibrary } = require('./demoLibrary');
 const bcrypt = require('bcryptjs');
 const { PrismaClient } = require('@prisma/client');
 const { DEFAULT_NAMESPACE, buildDemoDataset } = require('./demoData');
@@ -26,14 +27,14 @@ async function insertManyIfAny(delegate, rows) {
 // Nâng cấp dữ liệu từ trước khi có cơ cấu đào tạo. Chỉ gắn các bản ghi mẫu
 // còn trống trong lần đầu tạo khoa, không gắn lại khi người dùng đã gỡ phân công.
 async function linkLegacyStaffAndClasses(tx, dataset, existingUserIds, existingClassIds) {
-  for (const { id: departmentId, facultyId } of dataset.departments) {
-    const teachers = dataset.users.filter(u => u.departmentId === departmentId && existingUserIds.has(u.id));
-    if (teachers.length) {
-      await tx.user.updateMany({
-        where: { id: { in: teachers.map(t => t.id) }, role: 'TEACHER', facultyId: null, departmentId: null },
-        data: { facultyId, departmentId },
-      });
-    }
+  const linked = [];
+  for (const { id, facultyId } of dataset.users.filter(u => u.role === 'TEACHER' && existingUserIds.has(u.id))) {
+    const { count } = await tx.user.updateMany({
+      where: { id, role: 'TEACHER', facultyId: null }, data: { facultyId },
+    });
+    if (count) linked.push(id);
+  }
+  for (const { id: departmentId } of dataset.departments) {
     const courses = dataset.classes.filter(c => c.departmentId === departmentId && existingClassIds.has(c.id));
     if (courses.length) {
       await tx.courseClass.updateMany({
@@ -42,6 +43,7 @@ async function linkLegacyStaffAndClasses(tx, dataset, existingUserIds, existingC
       });
     }
   }
+  return linked;
 }
 
 async function seed(namespaceOrOptions = {}, extraOptions = {}) {
@@ -53,6 +55,7 @@ async function seed(namespaceOrOptions = {}, extraOptions = {}) {
   const password = resolvePassword(options.password ?? process.env.DEMO_PASSWORD);
   const passwordHash = await bcrypt.hash(password, HASH_COST);
   const dataset = buildDemoDataset(namespace, passwordHash);
+  const library = demoLibrary(dataset);
 
   const externalPrisma = options.prisma;
   const prisma = externalPrisma ?? new PrismaClient();
@@ -89,8 +92,13 @@ async function seed(namespaceOrOptions = {}, extraOptions = {}) {
       const majorsCount = await insertManyIfAny(tx.major, dataset.majors);
       const departmentsCount = await insertManyIfAny(tx.department, dataset.departments);
       const staffCount = await insertManyIfAny(tx.user, usersToCreate.filter(u => u.role !== 'STUDENT'));
-      if (facultiesCount) {
-        await linkLegacyStaffAndClasses(tx, dataset, existingUserIds, existingClassIds);
+      const linked = facultiesCount ? await linkLegacyStaffAndClasses(tx, dataset, existingUserIds, existingClassIds) : [];
+      const assignable = new Set([...linked, ...usersToCreate.filter(u => u.role === 'TEACHER').map(u => u.id)]);
+      for (const { id } of dataset.departments) {
+        const connect = dataset.memberships
+          .filter(link => link.departmentId === id && assignable.has(link.teacherId))
+          .map(link => ({ id: link.teacherId }));
+        if (connect.length) await tx.department.update({ where: { id }, data: { teachers: { connect } } });
       }
 
       // Tôn trọng các thay đổi vai trò, khoa và cố vấn đã lưu ở bản demo cũ.
@@ -136,6 +144,8 @@ async function seed(namespaceOrOptions = {}, extraOptions = {}) {
       const publicationsCount = await insertManyIfAny(tx.publication, publicationsToCreate);
       const resultsCount = await insertManyIfAny(tx.publicationResult, resultsToCreate);
       const notificationsCount = await insertManyIfAny(tx.notification, notificationsToCreate);
+      const libraryCount = await insertManyIfAny(tx.learningPost, library.map(({ data, ...item }) => item));
+      await insertManyIfAny(tx.learningChunk, library.map(({ id, data }) => ({ postId: id, position: 0, data })));
 
       return {
         faculties: facultiesCount,
@@ -153,6 +163,7 @@ async function seed(namespaceOrOptions = {}, extraOptions = {}) {
         publications: publicationsCount,
         publicationResults: resultsCount,
         notifications: notificationsCount,
+        library: libraryCount,
       };
     });
 
@@ -176,6 +187,7 @@ async function seed(namespaceOrOptions = {}, extraOptions = {}) {
         publications: dataset.publications.map((item) => item.id),
         publicationResults: dataset.publicationResults.map((item) => item.id),
         notifications: dataset.notifications.map((item) => item.id),
+        library: library.map(item => item.id),
       },
       created,
     };

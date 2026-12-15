@@ -1,3 +1,4 @@
+const learning = require('./learning');
 const organization = require('./organization');
 const feedback = require('./feedback');
 const accounts = require('./accounts');
@@ -128,7 +129,7 @@ module.exports = {
     { name: 'Đăng ký học phần', description: 'Đăng ký, rút và khôi phục đăng ký lớp học phần (R04).' },
     { name: 'Điểm danh', description: 'Quản lý buổi học, ghi nhận điểm danh và tra cứu số buổi vắng (R05).' },
     { name: 'Bảng điểm', description: 'Thiết lập thành phần điểm, nhập điểm, công bố và tra cứu kết quả (R06–R07).' },
-    { name: 'Thông báo', description: 'Xem thông báo công bố điểm của bản thân và đánh dấu đã đọc.' },
+    { name: 'Thông báo', description: 'Xem thông báo của bản thân và đánh dấu đã đọc.' },
     { name: 'Báo cáo', description: 'Thống kê lớp học phần và xuất bảng điểm Excel (R08).' },
     { name: 'Lịch & Tổng quan', description: 'Lịch học theo tuần và trang tổng quan theo vai trò (R09–R10).' },
   ],
@@ -138,7 +139,7 @@ module.exports = {
         type: 'http',
         scheme: 'bearer',
         bearerFormat: 'JWT',
-        description: 'JWT HS256 nhận từ POST /api/auth/login hoặc POST /api/auth/register.',
+        description: 'JWT HS256 nhận từ POST /api/auth/login hoặc POST /api/auth/replace-session.',
       },
     },
     parameters: {
@@ -177,6 +178,7 @@ module.exports = {
       ...sharedSchemas,
       ...accounts.schemas,
       ...feedback.schemas,
+      ...learning.schemas,
       ...organization.schemas,
       ...classes.schemas,
       ...attendance.schemas,
@@ -188,6 +190,7 @@ module.exports = {
     healthPaths,
     accounts.paths,
     feedback.paths,
+    learning.paths,
     organization.paths,
     classes.paths,
     attendance.paths,

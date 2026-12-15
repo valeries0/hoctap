@@ -72,7 +72,7 @@ test.describe('Luồng dọc R01–R04 và kiểm tra giao diện cơ bản', ()
 
       await logoutViaUi(page);
 
-      // Sinh viên tự đăng ký và tự động vào hệ thống.
+      // Sinh viên tự đăng ký và chờ quản trị viên duyệt.
       const major = await fx.createMajor();
       await page.getByRole('link', { name: 'Đăng ký sinh viên' }).click();
       await expect(page).toHaveURL(/\/dang-ky$/);
@@ -85,6 +85,18 @@ test.describe('Luồng dọc R01–R04 và kiểm tra giao diện cơ bản', ()
       await page.getByLabel(/^Mật khẩu/i).fill(studentPassword);
       await page.getByRole('button', { name: 'Đăng ký', exact: true }).click();
 
+      await expect(page.getByText(/Đã gửi đăng ký/)).toBeVisible();
+      await loginViaUi(page, fx.admin.code, fx.admin.password);
+      await page.goto('/quan-tri/tai-khoan');
+      await page.getByLabel('Trạng thái', { exact: true }).selectOption('PENDING');
+      await page.getByRole('main').getByRole('searchbox').fill(studentCode);
+      await page.getByRole('main').getByRole('searchbox').press('Enter');
+      const account = page.locator('tr:visible, article:visible').filter({ hasText: studentCode });
+      await account.getByRole('button', { name: 'Xét duyệt' }).click();
+      await page.getByRole('button', { name: 'Duyệt tài khoản' }).click();
+      await expect(page.getByText('Đã duyệt ' + studentCode + '.')).toBeVisible();
+      await logoutViaUi(page);
+      await loginViaUi(page, studentCode, studentPassword);
       await expect(page).toHaveURL(/\/$/);
       await expect(page.getByRole('heading', { name: 'Trang chủ', exact: true })).toBeVisible();
 

@@ -7,7 +7,7 @@ test('Sinh viên gửi báo cáo có tệp cho bộ môn, giảng viên trả l�
     data: { facultyId: faculty.id, code: fx.namespace, name: 'Bộ môn thử nghiệm' },
   });
   await fx.prisma.user.update({
-    where: { id: fx.teacher.id }, data: { facultyId: faculty.id, departmentId: department.id },
+    where: { id: fx.teacher.id }, data: { facultyId: faculty.id, departments: { connect: { id: department.id } } },
   });
   const errors = attachErrorWatchers(page);
   await loginViaUi(page, fx.student.code, fx.student.password);

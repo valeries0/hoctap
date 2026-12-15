@@ -38,6 +38,7 @@ async function removeFixture(tx, userIds, classIds, facultyIds) {
   const result = { OR: [byClass, { enrollment }, { publication }] };
   const studentRecord = { OR: [byClass, { enrollment }] };
 
+  await tx.learningPost.deleteMany({ where: { authorId: users } });
   await tx.notification.deleteMany({ where: { OR: [{ userId: users }, { result }] } });
   await tx.publicationResult.deleteMany({ where: result });
   await tx.publication.deleteMany({ where: publication });
@@ -189,10 +190,14 @@ async function createFixture(ctx = 'http://localhost:4000/api') {
   }
 
   async function login(account, identifier = account.email) {
-    const response = await request('/auth/login', {
+    let response = await request('/auth/login', {
       method: 'POST',
       body: { identifier, password: account.password },
     });
+    if (response.status === 409) {
+      const { challenge } = await response.json();
+      if (challenge) response = await request('/auth/replace-session', { method: 'POST', body: { challenge } });
+    }
     if (response.status !== 200) {
       throw new Error(`Đăng nhập tài khoản kiểm thử thất bại (HTTP ${response.status}).`);
     }

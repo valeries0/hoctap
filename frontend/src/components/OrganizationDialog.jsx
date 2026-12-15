@@ -58,7 +58,7 @@ function OrganizationForm({ kind, record, data, onClose, saving, onSave, error, 
     const name = fields.get('name')?.trim();
     if (isRoom) return onSave({ code, cohort: fields.get('cohort').trim(), majorId, advisorId });
     if (isStudent) return onSave({ majorId, homeroomId: homeroomId || null });
-    if (isTeacher) return onSave({ facultyId, departmentId: departmentId || null });
+    if (isTeacher) return onSave({ facultyId, departmentIds: fields.getAll('departmentIds') });
     if (isCourse) return onSave({ departmentId });
     onSave(kind === 'faculties' ? { code, name } : { code, name, facultyId });
   }
@@ -95,10 +95,32 @@ function OrganizationForm({ kind, record, data, onClose, saving, onSave, error, 
           <Pick title='Lớp hành chính' items={rooms} value={homeroomId} setValue={setHomeroomId} optional disabled={!majorId}
             hint={majorId && !rooms.length ? 'Ngành này chưa có lớp hành chính.' : 'Sinh viên chỉ thuộc một ngành và tối đa một lớp hành chính.'} />
         )}
-        {(isTeacher || isCourse) && (
+        {isTeacher && (
+          <fieldset className='min-w-0 space-y-2'>
+            <legend className='text-sm font-medium'>Bộ môn giảng dạy</legend>
+            <p className='text-xs text-fg-2'>
+              {data.departments.length ? 'Có thể chọn nhiều bộ môn, kể cả ở khoa khác. Giảng viên sẽ nhận phản hồi của các bộ môn đã chọn.' : 'Chưa có bộ môn.'}
+            </p>
+            {data.departments.length > 0 && (
+              <div className='max-h-60 divide-y divide-line overflow-y-auto rounded-input border border-line'>
+                {data.departments.map(item => (
+                  <label key={item.id} className='flex min-h-11 cursor-pointer items-center gap-3 px-3 py-2 text-sm hover:bg-hover/40'>
+                    <input type='checkbox' name='departmentIds' value={item.id} defaultChecked={record.departmentIds.includes(item.id)}
+                      className='size-4 shrink-0 accent-brand' />
+                    <span className='min-w-0 [overflow-wrap:anywhere]'>
+                      {label(item)}
+                      <span className='block text-xs text-fg-2'>{data.faculties.find(f => f.id === item.facultyId)?.name}</span>
+                    </span>
+                  </label>
+                ))}
+              </div>
+            )}
+          </fieldset>
+        )}
+        {isCourse && (
           <Pick title='Bộ môn' items={departments} value={departmentId} setValue={setDepartmentId}
-            optional={isTeacher} disabled={!facultyId}
-            hint={facultyId && !departments.length ? 'Khoa này chưa có bộ môn.' : isCourse ? 'Có thể chọn bộ môn thuộc khoa khác với giảng viên giảng dạy.' : undefined} />
+            disabled={!facultyId}
+            hint={facultyId && !departments.length ? 'Khoa này chưa có bộ môn.' : 'Có thể chọn bộ môn thuộc khoa khác với giảng viên giảng dạy.'} />
         )}
       </fieldset>
       {error && <p role='alert' className='text-sm text-danger'>{errMsg(error)}</p>}

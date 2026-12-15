@@ -13,7 +13,7 @@ async function setup(t) {
   const staff = await fx.createUser('TEACHER');
   const blocked = await fx.createUser('TEACHER', { locked: true });
   const assign = (id, member) => fx.prisma.user.update({
-    where: { id }, data: { facultyId: faculty.id, departmentId: member ? department.id : null },
+    where: { id }, data: { facultyId: faculty.id, departments: { set: member ? [{ id: department.id }] : [] } },
   });
   for (const account of [fx.teacher, staff, blocked]) await assign(account.id, true);
   const login = async account => (await fx.login(account)).token;

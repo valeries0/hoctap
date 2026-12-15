@@ -17,14 +17,14 @@ const schemas = {
   CourseDepartment: object({ ...subunit.properties, faculty }),
   MyOrganization: object({
     faculty: nullable(faculty), major: nullable(object({ ...subunit.properties, faculty })),
-    department: nullable(subunit), homeroom: nullable(object({ id, code, cohort })),
+    departments: list(subunit), homeroom: nullable(object({ id, code, cohort })),
   }),
   Organization: object({
     ...catalog, homerooms: list(object({ id, ...roomFields })),
     classes: list(object({ ...course, teacherId: id, departmentId: optionalId })),
     users: list(object({
       id, code, fullName: name, role: { type: 'string', enum: ['TEACHER', 'STUDENT'] },
-      locked: { type: 'boolean' }, facultyId: optionalId, departmentId: optionalId,
+      locked: { type: 'boolean' }, facultyId: optionalId, departmentIds: list(id),
       majorId: optionalId, homeroomId: optionalId,
     })),
   }),
@@ -65,7 +65,7 @@ for (const [path, label, input] of [
 }
 for (const [path, label, input, response] of [
   ['users', 'Phân công giảng viên hoặc sinh viên', { oneOf: [
-    object({ facultyId: id, departmentId: optionalId }), object({ majorId: id, homeroomId: optionalId }),
+    object({ facultyId: id, departmentIds: { ...list(id), uniqueItems: true, description: 'Toàn bộ bộ môn giảng dạy, có thể khác khoa. Gửi mảng rỗng để gỡ hết.' } }), object({ majorId: id, homeroomId: optionalId }),
   ] }, person],
   ['classes', 'Gán bộ môn cho lớp học phần', object({ departmentId: id }), object(course)],
   ['homerooms', 'Sửa lớp hành chính', object(roomFields), object({ id, ...roomFields })],

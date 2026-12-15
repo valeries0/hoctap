@@ -237,7 +237,7 @@ Camera trong trình duyệt cần HTTPS hoặc `localhost` và quyền truy cậ
 
 ### Luồng 4 — Tổ chức đào tạo và lớp hành chính
 
-1. Dùng `DEMO_AD1` mở **Tổ chức đào tạo** tại `/quan-tri/to-chuc`. Khoa Công nghệ thông tin có hai ngành Kỹ thuật phần mềm và Hệ thống thông tin. Các tab cho phép tạo khoa, ngành, bộ môn, lớp hành chính và phân công giảng viên, sinh viên, lớp học phần.
+1. Dùng `DEMO_AD1` mở **Tổ chức đào tạo** tại `/quan-tri/to-chuc`. Khoa Công nghệ thông tin có hai ngành Kỹ thuật phần mềm và Hệ thống thông tin. Các tab cho phép tạo khoa, ngành, bộ môn, lớp hành chính và phân công giảng viên, sinh viên, lớp học phần. Tại tab **Giảng viên**, chọn **Phân công** cho `DEMO_GV1`, giữ nguyên khoa Công nghệ thông tin và đánh dấu cả Web lẫn Cơ sở dữ liệu. Bộ demo khởi tạo mới chọn sẵn cả hai. Bản nâng cấp giữ nguyên phân công hiện có.
 2. Tìm `DEMO_GV1` trong tab **Giảng viên**. Giảng viên này thuộc Bộ môn Web của Khoa Công nghệ thông tin, đồng thời dạy `DEMO_CS102` của Bộ môn Cơ sở dữ liệu thuộc Khoa Khoa học dữ liệu cho sinh viên ngành Kỹ thuật phần mềm.
 3. Mở **Lớp hành chính** tại `/lop-hanh-chinh`. Đối chiếu danh sách dưới đây trên ba vai trò. Quản trị viên thấy cả ba lớp, cố vấn thấy các lớp mình phụ trách, sinh viên chỉ thấy lớp mình. Có thể tìm thành viên theo mã hoặc họ tên.
 
@@ -255,6 +255,18 @@ Camera trong trình duyệt cần HTTPS hoặc `localhost` và quyền truy cậ
 2. Kiểm tra chuông của `DEMO_GV1` và `DEMO_GV3`. Hai giảng viên thuộc Bộ môn Web đều nhận thông báo. `DEMO_GV4` cùng khoa nhưng khác bộ môn nên không nhận được phiếu này.
 3. Dùng `DEMO_GV1` trả lời. Mở thông báo của `DEMO_SV7` để xem nội dung, người trả lời và thời gian. Mỗi phiếu có một câu trả lời.
 4. Dùng tài khoản giảng viên gửi báo cáo tới **Phòng quản lý hệ thống** và kiểm tra bằng `DEMO_AD1`. Nếu gửi đến khoa, các giảng viên đang hoạt động thuộc khoa đó nhận thông báo, trừ người gửi.
+
+### Luồng 6 — Thông báo lớp và tài liệu học tập
+
+1. Dùng `DEMO_GV1` mở **Lớp hành chính → Thông báo lớp → Đăng thông báo**. Nhập tiêu đề, nội dung và tùy chọn một tệp dưới 10 MB.
+2. Mở **Lớp dạy → DEMO_CS301 → Tài liệu → Chia sẻ tài liệu**. Chọn một tệp dưới 50 MB, nhập liên kết HTTP(S) hoặc dùng cả hai. Có thể kèm lời nhắn.
+3. Dùng `DEMO_SV7` mở chuông để đọc thông báo và tải tệp. Chuông tự cập nhật mỗi 30 giây khi trang hoạt động. Khi rút lớp, sinh viên mất quyền tải học liệu của lớp đó.
+4. **Tài liệu học tập** tại `/tai-lieu-hoc-tap` có tìm kiếm và bộ lọc theo nguồn. Thư viện chung có ba tệp mẫu về HTTP, truy vấn SQL và kế hoạch ôn tập. Dùng `DEMO_AD1` để bổ sung tài liệu thư viện.
+
+### Luồng 7 — Xét duyệt và đăng nhập
+
+1. Sinh viên đăng ký ở `/dang-ky`, chờ duyệt rồi mới đăng nhập được. Quản trị viên mở **Tài khoản → Trạng thái → Chờ duyệt → Xét duyệt**. Có thể duyệt lại hồ sơ đã từ chối. Các tài khoản có trước khi nâng cấp giữ trạng thái hoạt động hoặc bị khóa như cũ.
+2. Đăng nhập cùng tài khoản ở hai trình duyệt. Chọn **Giữ phiên trước** để hủy đăng nhập mới hoặc **Đăng nhập tại đây** để chuyển phiên. Vé xác nhận có hạn 2 phút. Token cũ bị thu hồi ngay khi chuyển. Trang cũ tự kiểm tra sau mỗi 5 giây và khi lấy lại tiêu điểm.
 
 ## 8. Kiểm tra phân quyền và thu hồi phiên
 

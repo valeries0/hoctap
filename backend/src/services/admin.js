@@ -13,6 +13,7 @@ const userSelect = {
   phone: true,
   role: true,
   locked: true,
+  approval: true,
 };
 
 function handleUniqueError(error) {
@@ -48,6 +49,7 @@ function listUsers(actor, query = {}) {
   return withTransaction(async (tx) => {
     await requireUser(tx, actor, ['ADMIN']);
     const where = {};
+    if (query.approval) where.approval = query.approval;
     if (query.role !== undefined) where.role = query.role;
     if (query.locked !== undefined) {
       if (![true, false, 'true', 'false'].includes(query.locked)) {
@@ -65,7 +67,7 @@ function listUsers(actor, query = {}) {
     }
     const items = await tx.user.findMany({
       where,
-      select: userSelect,
+      select: { ...userSelect, major: { select: { name: true } } },
       orderBy: { code: 'asc' },
     });
     return { items };
@@ -106,6 +108,15 @@ function updateUser(actor, id, input) {
   return withTransaction(async (tx) => {
     const admin = await lockAdminAndTarget(tx, actor, id);
     const user = await findUser(tx, id);
+    if (input.approval) {
+      if (user.role !== 'STUDENT' || user.approval === 'APPROVED' || user.approval === input.approval) {
+        throw new HttpError(409, 'Yêu cầu đã được xử lý. Hãy tải lại danh sách.', 'ALREADY_REVIEWED');
+      }
+      return tx.user.update({ where: { id }, data: { approval: input.approval }, select: userSelect });
+    }
+    if (user.approval !== 'APPROVED') {
+      throw new HttpError(409, 'Cần duyệt hồ sơ trước khi thay đổi tài khoản.', 'REVIEW_REQUIRED');
+    }
     const roleChanged = input.role !== undefined && input.role !== user.role;
     const lockChanged = input.locked !== undefined && input.locked !== user.locked;
     if (user.id === admin.id && (roleChanged || input.locked === true)) {
@@ -138,7 +149,7 @@ function updateUser(actor, id, input) {
 
     const data = {};
     if (roleChanged) Object.assign(data, {
-      role: input.role, majorId: null, homeroomId: null, facultyId: null, departmentId: null,
+      role: input.role, majorId: null, homeroomId: null, facultyId: null, departments: { set: [] },
       ...await affiliation(tx, input),
     });
     if (lockChanged) data.locked = input.locked;

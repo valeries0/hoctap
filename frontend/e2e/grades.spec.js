@@ -196,6 +196,7 @@ test.describe('Bảng điểm, công bố, thông báo, thống kê và xuất E
 
       // Sinh viên 1 kiểm tra chuông, đánh dấu đã đọc và xác nhận chưa rò điểm nháp mới.
       await logoutViaUi(page);
+      expect((await fx.request('/auth/logout', { method: 'POST', token: student1Session.token })).status).toBe(200);
       await loginViaUi(page, fx.student.code, fx.student.password);
       const unreadBell = page.getByRole('button', { name: 'Thông báo (1 chưa đọc)' });
       await expect(unreadBell).toBeVisible();
@@ -326,6 +327,7 @@ test.describe('Bảng điểm, công bố, thông báo, thống kê và xuất E
         expect(res.status).toBe(403);
       }
 
+      expect((await fx.request('/auth/logout', { method: 'POST', token: otherTeacherSession.token })).status).toBe(200);
       await loginViaUi(page, otherTeacher.email, otherTeacher.password);
       await page.goto(`/giang-day/lop/${course.id}?tab=grades`);
       await expect(page.getByRole('alert')).toContainText('Không có quyền truy cập lớp học phần này');
@@ -334,6 +336,7 @@ test.describe('Bảng điểm, công bố, thông báo, thống kê và xuất E
       await expectNoHorizontalOverflow(page);
 
       await logoutViaUi(page);
+      expect((await fx.request('/auth/logout', { method: 'POST', token: outsiderSession.token })).status).toBe(200);
       await loginViaUi(page, outsiderStudent.email, outsiderStudent.password);
       await page.goto(`/lop-cua-toi/${course.id}?tab=results`);
       await expect(page.getByRole('alert')).toContainText('Không có quyền truy cập lớp học phần này');

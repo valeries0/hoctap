@@ -10,7 +10,10 @@ const code = z.string().trim().regex(/^[\w.-]{1,40}$/, 'Mã gồm 1–40 chữ c
 const unit = { code, name: z.string().trim().min(1).max(150) };
 const room = z.strictObject({ code, cohort: z.string().trim().min(1).max(40), majorId: uuid, advisorId: uuid });
 const user = z.union([
-  z.strictObject({ facultyId: uuid, departmentId: uuid.nullable() }),
+  z.strictObject({
+    facultyId: uuid,
+    departmentIds: z.array(uuid.transform(id => id.toLowerCase())).refine(ids => new Set(ids).size === ids.length, 'Bộ môn bị trùng.'),
+  }),
   z.strictObject({ majorId: uuid, homeroomId: uuid.nullable() }),
 ]);
 

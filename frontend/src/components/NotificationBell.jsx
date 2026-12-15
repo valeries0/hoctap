@@ -46,6 +46,12 @@ export function formatNotificationTime(isoString) {
 }
 
 export function getNotificationCopy(item) {
+  if (item?.announcementId) {
+    return { badge: 'Lớp hành chính', summary: 'Cố vấn học tập đã đăng thông báo mới.', action: 'Xem thông báo' };
+  }
+  if (item?.materialId) {
+    return { badge: 'Tài liệu mới', summary: 'Giảng viên đã chia sẻ tài liệu học tập.', action: 'Xem tài liệu' };
+  }
   if (item?.feedbackId) {
     return item.type === 'REPLY'
       ? { badge: 'Đã trả lời', summary: 'Đơn vị tiếp nhận đã trả lời phản hồi của bạn.' }
@@ -65,7 +71,10 @@ export function getNotificationCopy(item) {
 
 export function getNotificationTarget(item) {
   if (item?.feedbackId) return '/phan-hoi?id=' + item.feedbackId;
-  if (!item?.canOpen || !item?.classId) return null;
+  if (!item?.canOpen) return null;
+  if (item.announcementId) return `/lop-hanh-chinh?room=${item.homeroomId}&tab=announcements&id=${item.announcementId}`;
+  if (item.materialId) return '/tai-lieu-hoc-tap?id=' + item.materialId;
+  if (!item.classId) return null;
   return `/lop-cua-toi/${item.classId}?tab=results`;
 }
 
@@ -240,7 +249,7 @@ export default function NotificationBell() {
               <div className='px-4 py-8 text-center'>
                 <p className='text-sm font-medium text-fg'>Chưa có thông báo nào</p>
                 <p className='mt-1 text-xs text-fg-2'>
-                  Thông báo về kết quả học tập và phản hồi sẽ hiển thị tại đây.
+                  Thông tin từ lớp, tài liệu mới, kết quả và phản hồi sẽ xuất hiện tại đây.
                 </p>
               </div>
             ) : (
@@ -293,7 +302,7 @@ export default function NotificationBell() {
                             disabled={isBusy}
                             onClick={() => void handleOpenResult(item)}
                           >
-                            {item.feedbackId ? 'Xem phản hồi' : 'Xem kết quả'}
+                            {copy.action ?? (item.feedbackId ? 'Xem phản hồi' : 'Xem kết quả')}
                           </Button>
                         ) : (
                           <span className='inline-flex items-center gap-1 text-xs text-fg-2'>

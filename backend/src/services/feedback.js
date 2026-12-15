@@ -16,37 +16,23 @@ function notFound() {
 }
 
 // Đối chiếu đơn vị hiện tại, không dựa vào khoa tự khai trong hồ sơ.
-async function inboxScope(tx, user) {
+function inboxScope(user) {
   if (user.role === 'ADMIN') return { facultyId: null, departmentId: null };
   if (user.role !== 'TEACHER') return { id: { in: [] } };
-  const { facultyId, departmentId } = await tx.user.findUniqueOrThrow({
-    where: { id: user.id }, select: { facultyId: true, departmentId: true },
-  });
-  const units = [];
-  if (facultyId) units.push({ facultyId });
-  if (departmentId) units.push({ departmentId });
-  return units.length ? { OR: units } : { id: { in: [] } };
+  const member = { teachers: { some: { id: user.id } } };
+  return { OR: [{ faculty: member }, { department: member }] };
 }
 
-async function visible(tx, user) {
-  return { OR: [{ authorId: user.id }, await inboxScope(tx, user)] };
+function visible(user) {
+  return { OR: [{ authorId: user.id }, inboxScope(user)] };
 }
 
 function destinations(actor) {
   return withTransaction(async tx => {
     const user = await requireUser(tx, actor, ['TEACHER', 'STUDENT']);
-    const staff = await tx.user.findMany({
-      where: { role: 'TEACHER', locked: false, id: { not: user.id } },
-      select: { facultyId: true, departmentId: true },
-    });
-    const facultyIds = [...new Set(staff.map(row => row.facultyId).filter(Boolean))];
-    const departmentIds = [...new Set(staff.map(row => row.departmentId).filter(Boolean))];
-    const faculties = await tx.faculty.findMany({
-      where: { id: { in: facultyIds } }, select: unit, orderBy: { name: 'asc' },
-    });
-    const departments = await tx.department.findMany({
-      where: { id: { in: departmentIds } }, select: unit, orderBy: { name: 'asc' },
-    });
+    const where = { teachers: { some: { role: 'TEACHER', locked: false, id: { not: user.id } } } };
+    const faculties = await tx.faculty.findMany({ where, select: unit, orderBy: { name: 'asc' } });
+    const departments = await tx.department.findMany({ where, select: unit, orderBy: { name: 'asc' } });
     const admin = await tx.user.findFirst({ where: { role: 'ADMIN', locked: false }, select: { id: true } });
     return { faculties, departments, system: Boolean(admin) };
   });
@@ -56,7 +42,7 @@ function list(actor) {
   return withTransaction(async tx => {
     const user = await requireUser(tx, actor);
     const items = await tx.feedback.findMany({
-      where: await visible(tx, user), select: fields, orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+      where: visible(user), select: fields, orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
     });
     return { items };
   });
@@ -69,9 +55,13 @@ function submit(actor, input, files) {
     const destination = target === 'SYSTEM' ? {} : target.startsWith('FACULTY:')
       ? { facultyId: target.slice('FACULTY:'.length) }
       : { departmentId: target.slice('DEPARTMENT:'.length) };
-    const recipients = await tx.user.findMany({
+    // Giữ người nhận hệ thống đến khi ghi xong thông báo, kể cả khi có tác vụ dọn tài khoản.
+    const recipients = target === 'SYSTEM' ? await tx.$queryRaw`
+      SELECT id FROM "User" WHERE role = 'ADMIN' AND NOT locked ORDER BY id FOR KEY SHARE
+    ` : await tx.user.findMany({
       where: {
-        ...destination, role: target === 'SYSTEM' ? 'ADMIN' : 'TEACHER',
+        ...(destination.departmentId ? { departments: { some: { id: destination.departmentId } } } : destination),
+        role: 'TEACHER',
         locked: false, id: { not: user.id },
       },
       select: { id: true },
@@ -94,7 +84,7 @@ function submit(actor, input, files) {
 function reply(actor, id, text) {
   return withTransaction(async tx => {
     const user = await requireUser(tx, actor, ['TEACHER', 'ADMIN']);
-    const where = { id, authorId: { not: user.id }, AND: [await inboxScope(tx, user)] };
+    const where = { id, authorId: { not: user.id }, AND: [inboxScope(user)] };
     const item = await tx.feedback.findFirst({ where, select: { authorId: true } });
     if (!item) throw notFound();
     const result = await tx.feedback.updateMany({
@@ -113,7 +103,7 @@ function download(actor, id, fileId) {
   return withTransaction(async tx => {
     const user = await requireUser(tx, actor);
     const file = await tx.feedbackFile.findFirst({
-      where: { id: fileId, feedbackId: id, feedback: await visible(tx, user) },
+      where: { id: fileId, feedbackId: id, feedback: visible(user) },
       select: { name: true, data: true },
     });
     if (!file) throw notFound();
@@ -121,19 +111,19 @@ function download(actor, id, fileId) {
   });
 }
 
-async function noticeScope(tx, user) {
+function noticeScope(user) {
   return {
     userId: user.id,
     OR: [
       { type: 'REPLY', feedback: { authorId: user.id } },
-      { type: 'FEEDBACK', feedback: await inboxScope(tx, user) },
+      { type: 'FEEDBACK', feedback: inboxScope(user) },
     ],
   };
 }
 
 async function listNotices(tx, user) {
   const records = await tx.feedbackNotice.findMany({
-    where: await noticeScope(tx, user),
+    where: noticeScope(user),
     select: {
       id: true, feedbackId: true, type: true, createdAt: true, readAt: true, feedback: { select: { title: true } },
     },
@@ -143,12 +133,12 @@ async function listNotices(tx, user) {
 }
 
 async function countUnreadNotices(tx, user) {
-  return tx.feedbackNotice.count({ where: { ...await noticeScope(tx, user), readAt: null } });
+  return tx.feedbackNotice.count({ where: { ...noticeScope(user), readAt: null } });
 }
 
 async function markNoticeRead(tx, user, id) {
   const notice = await tx.feedbackNotice.findFirst({
-    where: { id, ...await noticeScope(tx, user) }, select: { id: true, readAt: true },
+    where: { id, ...noticeScope(user) }, select: { id: true, readAt: true },
   });
   if (!notice || notice.readAt) return notice;
   return tx.feedbackNotice.update({

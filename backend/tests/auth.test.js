@@ -50,9 +50,8 @@ test('Đăng ký tự cấp vai trò STUDENT, chuẩn hóa dữ liệu, chặn n
   });
   assert.equal(createdRes.status, 201);
   const created = await createdRes.json();
-  assert.equal(typeof created.token, 'string');
-  assert.ok(created.token.length > 0); 
-  assert.equal(typeof created.expiresAt, 'string');
+  assert.equal(created.token, undefined);
+  assert.equal(created.approval, 'PENDING');
   assert.equal(created.user.role, 'STUDENT');
   assert.equal(created.user.code, code.toUpperCase());
   assert.equal(created.user.email, email.toLowerCase());
@@ -61,9 +60,20 @@ test('Đăng ký tự cấp vai trò STUDENT, chuẩn hóa dữ liệu, chặn n
   assert.equal(created.user.locked, false);
   assert.equal('passwordHash' in created.user, false);
 
-  const meRes = await fx.request('/me', { token: created.token });
-  assert.equal(meRes.status, 200);
-  assert.deepEqual(await meRes.json(), created.user);
+  const login = () => fx.request('/auth/login', { method: 'POST', body: { identifier: code, password } });
+  const review = (token, approval) => fx.request('/admin/users/' + created.user.id, {
+    token, method: 'PATCH', body: { approval },
+  });
+  assert.equal((await (await login()).json()).code, 'ACCOUNT_PENDING');
+  assert.equal((await review((await fx.login(fx.teacher)).token, 'APPROVED')).status, 403);
+  const { token } = await fx.login(fx.admin);
+  const pending = await fx.request('/admin/users?approval=PENDING', { token });
+  assert.ok((await pending.json()).items.some(row => row.id === created.user.id));
+  assert.equal((await review(token, 'REJECTED')).status, 200);
+  assert.equal((await (await login()).json()).code, 'ACCOUNT_REJECTED');
+  assert.equal((await review(token, 'APPROVED')).status, 200);
+  assert.equal((await review(token, 'REJECTED')).status, 409);
+  assert.equal((await login()).status, 200);
 
   const dupEmail = await fx.request('/auth/register', {
     method: 'POST',
@@ -109,8 +119,16 @@ test('Đăng nhập bằng email hoặc mã số, báo lỗi chung khi sai và c
     method: 'POST',
     body: { identifier: ` ${fx.student.code.toLowerCase()} `, password: fx.student.password },
   });
-  assert.equal(byCodeRes.status, 200);
-  const byCode = await byCodeRes.json();
+  assert.equal(byCodeRes.status, 409);
+  const { challenge } = await byCodeRes.json();
+  assert.equal((await fx.request('/me', { token: challenge })).status, 401);
+  assert.equal((await fx.request('/me', { token: byEmail.token })).status, 200);
+  const replace = () => fx.request('/auth/replace-session', { method: 'POST', body: { challenge } });
+  const responses = await Promise.all([replace(), replace()]);
+  assert.deepEqual(responses.map(r => r.status).sort(), [200, 409]);
+  const byCode = await responses.find(r => r.ok).json();
+  assert.equal((await fx.request('/me', { token: byEmail.token })).status, 401);
+  assert.equal((await fx.request('/me', { token: byCode.token })).status, 200);
   assert.equal(byCode.user.id, fx.student.id);
   assert.notEqual(byCode.token, byEmail.token);
 
@@ -222,7 +240,6 @@ test('Đổi mật khẩu thu hồi mọi phiên đang hoạt động và yêu c
   const ctx = await Ctx.start(t);
   const fx = await ctx.fixture(t);
   const sessionA = await fx.login(fx.student);
-  const sessionB = await fx.login(fx.student, fx.student.code);
 
   const wrongCurrent = await fx.request('/me/password', {
     method: 'PUT',
@@ -248,10 +265,6 @@ test('Đổi mật khẩu thu hồi mọi phiên đang hoạt động và yêu c
   assert.equal(revokedA.status, 401);
   assert.equal((await revokedA.json()).code, 'UNAUTHENTICATED');
 
-  const revokedB = await fx.request('/me', { token: sessionB.token });
-  assert.equal(revokedB.status, 401);
-  assert.equal((await revokedB.json()).code, 'UNAUTHENTICATED');
-
   const oldLogin = await fx.request('/auth/login', {
     method: 'POST',
     body: { identifier: fx.student.email, password: fx.student.password },
@@ -270,7 +283,6 @@ test('Đăng xuất chỉ thu hồi phiên hiện tại và từ chối body th�
   const ctx = await Ctx.start(t);
   const fx = await ctx.fixture(t);
   const sessionA = await fx.login(fx.student);
-  const sessionB = await fx.login(fx.student, fx.student.code);
 
   const extraBody = await fx.request('/auth/logout', {
     method: 'POST',
@@ -298,6 +310,7 @@ test('Đăng xuất chỉ thu hồi phiên hiện tại và từ chối body th�
   assert.equal(reuseLogout.status, 401);
   assert.equal((await reuseLogout.json()).code, 'UNAUTHENTICATED');
 
+  const sessionB = await fx.login(fx.student, fx.student.code);
   const otherSessionMe = await fx.request('/me', { token: sessionB.token });
   assert.equal(otherSessionMe.status, 200);
   assert.equal((await otherSessionMe.json()).id, fx.student.id);
@@ -333,4 +346,23 @@ test('Hồ sơ mở rộng riêng tư, giữ các trường vắng mặt và cho
   const { items } = await (await fx.request(`/admin/users?q=${fx.student.code}`, { token: admin.token })).json();
   assert.ok(items.some((user) => user.id === fx.student.id));
   assert.ok(items.every((user) => !('profile' in user)));
+});
+
+test('Đăng nhập đồng thời sau khi phiên hết hạn chỉ cấp một phiên, đăng xuất vô hiệu vé chuyển phiên', async t => {
+  const ctx = await Ctx.start(t);
+  const fx = await ctx.fixture(t);
+  const { id: userId, code: identifier, password } = fx.teacher;
+  await fx.prisma.session.create({ data: { userId, createdAt: new Date(Date.now() - 120000), expiresAt: new Date(Date.now() - 60000) } });
+  const login = () => fx.request('/auth/login', { method: 'POST', body: { identifier, password } });
+  const results = await Promise.all([login(), login()]);
+  assert.deepEqual(results.map(r => r.status).sort(), [200, 409]);
+  const { token } = await results.find(r => r.ok).json();
+  const { challenge } = await results.find(r => !r.ok).json();
+  const count = () => fx.prisma.session.count({ where: { userId, revokedAt: null } });
+  assert.equal(await count(), 1);
+  assert.equal((await fx.request('/auth/session', { token })).status, 204);
+  assert.equal((await fx.request('/auth/logout', { method: 'POST', token })).status, 200);
+  const stale = await fx.request('/auth/replace-session', { method: 'POST', body: { challenge } });
+  assert.equal(stale.status, 409);
+  assert.equal(await count(), 0);
 });

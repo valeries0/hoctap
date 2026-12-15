@@ -42,7 +42,7 @@ async function requireUser(tx, actor, roles = ['STUDENT', 'TEACHER', 'ADMIN']) {
   if (!session || session.revokedAt !== null || session.expiresAt <= new Date()) {
     throw unauthenticated();
   }
-  const user = await tx.user.findUnique({ where: { id: actor.id }, select: userSelect });
+  const user = await tx.user.findUnique({ where: { id: actor.id, approval: 'APPROVED' }, select: userSelect });
   if (!user || user.locked || user.role !== actor.role) throw unauthenticated();
   const allowed = Array.isArray(roles) ? roles : [roles];
   if (!allowed.includes(user.role)) {

@@ -40,7 +40,7 @@ function buildLists(data) {
   const majorsIn = counts(majors, 'facultyId');
   const departmentsIn = counts(departments, 'facultyId');
   const teachersIn = counts(teachers, 'facultyId');
-  const teachersOf = counts(teachers, 'departmentId');
+  const teachersOf = counts(teachers.flatMap(t => t.departmentIds.map(id => ({ id }))), 'id');
   const classesOf = counts(classes, 'departmentId');
   const studentsOf = counts(students, 'majorId');
   const roomsOf = counts(homerooms, 'majorId');
@@ -60,7 +60,7 @@ function buildLists(data) {
     departments: departments.map(d => entry(d, d.facultyId, teachersOf(d.id) + ' giảng viên', classesOf(d.id) + ' lớp học phần')),
     homerooms: homerooms.map(r => entry(r, major.get(r.majorId)?.facultyId, major.get(r.majorId)?.name,
       'Cố vấn ' + teacher.get(r.advisorId)?.fullName, rosterSize(r.id) + ' sinh viên')),
-    teachers: teachers.map(t => entry(t, t.facultyId, department.get(t.departmentId)?.name || 'Chưa có bộ môn')),
+    teachers: teachers.map(t => entry(t, t.facultyId, t.departmentIds.map(id => department.get(id)?.name).join(', ') || 'Chưa có bộ môn')),
     students: students.map(s => entry(s, major.get(s.majorId)?.facultyId, major.get(s.majorId)?.name,
       room.get(s.homeroomId)?.code || 'Chưa có lớp hành chính')),
     classes: classes.map(c => entry(c, department.get(c.departmentId)?.facultyId,

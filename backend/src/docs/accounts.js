@@ -36,6 +36,21 @@ function errorResponse(description, codes) {
 }
 
 const schemas = {
+  PendingRegistration: {
+    type: 'object', required: ['approval', 'user'],
+    properties: { approval: { type: 'string', enum: ['PENDING'] }, user: { $ref: '#/components/schemas/User' } },
+  },
+  SessionChoice: {
+    type: 'object', required: ['challenge', 'startedAt', 'code', 'message'],
+    properties: {
+      challenge: { type: 'string' }, startedAt: { type: 'string', format: 'date-time' },
+      code: { type: 'string', enum: ['SESSION_CONFLICT'] }, message: { type: 'string' },
+    },
+  },
+  ReplaceSession: {
+    type: 'object', required: ['challenge'], additionalProperties: false,
+    properties: { challenge: { type: 'string', maxLength: 1024 } },
+  },
   User: {
     type: 'object',
     required: ['id', 'code', 'email', 'fullName', 'phone', 'role', 'locked'],
@@ -54,6 +69,8 @@ const schemas = {
       },
       role: { $ref: '#/components/schemas/Role' },
       locked: { type: 'boolean', example: false },
+      approval: { type: 'string', enum: ['PENDING', 'APPROVED', 'REJECTED'] },
+      major: { type: 'object', nullable: true, properties: { name: { type: 'string' } } },
     },
   },
   AuthResponse: {
@@ -173,6 +190,7 @@ const schemas = {
       facultyId: { type: 'string', format: 'uuid' },
       majorId: { type: 'string', format: 'uuid' },
       role: { $ref: '#/components/schemas/Role' },
+      approval: { type: 'string', enum: ['APPROVED', 'REJECTED'], description: 'Gửi riêng để xét duyệt sinh viên.' },
       locked: { type: 'boolean' },
     },
   },
@@ -191,10 +209,10 @@ const paths = {
     post: {
       tags: ['Tài khoản'],
       summary: 'Đăng ký tài khoản sinh viên',
-      description: 'Khách tự đăng ký tài khoản mới. Hệ thống luôn gán vai trò STUDENT và tự động tạo phiên đăng nhập. Gửi trường role hoặc trường thừa sẽ bị từ chối với lỗi 400 VALIDATION.',
+      description: 'Khách tự đăng ký tài khoản mới. Hệ thống luôn gán vai trò STUDENT và chờ quản trị viên duyệt. Gửi trường role hoặc trường thừa sẽ bị từ chối với lỗi 400 VALIDATION.',
       requestBody: jsonBody('RegisterRequest'),
       responses: {
-        201: jsonResponse('Đăng ký và đăng nhập thành công.', 'AuthResponse'),
+        201: jsonResponse('Đã ghi nhận đăng ký. Chưa cấp phiên.', 'PendingRegistration'),
         400: { $ref: '#/components/responses/ValidationError' },
         409: errorResponse('Email hoặc mã số đã tồn tại, hoặc xung đột cập nhật.', ['EMAIL_TAKEN', 'CODE_TAKEN', 'CONCURRENT_UPDATE']),
         413: { $ref: '#/components/responses/TooLargeError' },
@@ -212,10 +230,28 @@ const paths = {
         200: jsonResponse('Đăng nhập thành công.', 'AuthResponse'),
         400: { $ref: '#/components/responses/ValidationError' },
         401: errorResponse('Mã số, email hoặc mật khẩu không đúng.', ['INVALID_CREDENTIALS']),
-        403: errorResponse('Tài khoản đã bị khóa.', ['ACCOUNT_LOCKED']),
-        409: { $ref: '#/components/responses/ConcurrentUpdateError' },
+        403: errorResponse('Tài khoản bị khóa hoặc chưa được duyệt.', ['ACCOUNT_LOCKED', 'ACCOUNT_PENDING', 'ACCOUNT_REJECTED']),
+        409: jsonResponse('Đang có phiên khác. Giữ phiên trước hoặc xác nhận chuyển phiên.', 'SessionChoice'),
         500: { $ref: '#/components/responses/InternalError' },
       },
+    },
+  },
+  '/api/auth/replace-session': {
+    post: {
+      tags: ['Tài khoản'], summary: 'Dùng vé xác nhận trong 120 giây để thay thế phiên trước',
+      requestBody: jsonBody('ReplaceSession'),
+      responses: {
+        200: jsonResponse('Đã thu hồi phiên trước và cấp phiên mới.', 'AuthResponse'),
+        400: { $ref: '#/components/responses/ValidationError' },
+        403: { $ref: '#/components/responses/ForbiddenError' },
+        409: errorResponse('Vé hết hạn hoặc phiên đã thay đổi.', ['STALE_CHALLENGE', 'CONCURRENT_UPDATE']),
+      },
+    },
+  },
+  '/api/auth/session': {
+    get: {
+      tags: ['Tài khoản'], summary: 'Kiểm tra hiệu lực phiên', security: bearerSecurity,
+      responses: { 204: { description: 'Phiên còn hiệu lực.' }, 401: { $ref: '#/components/responses/UnauthenticatedError' } },
     },
   },
   '/api/auth/logout': {
@@ -317,6 +353,9 @@ const paths = {
           schema: { $ref: '#/components/schemas/Role' },
         },
         {
+          name: 'approval', in: 'query', schema: { type: 'string', enum: ['PENDING', 'APPROVED', 'REJECTED'] },
+        },
+        {
           name: 'locked',
           in: 'query',
           required: false,
@@ -349,7 +388,7 @@ const paths = {
   '/api/admin/users/{id}': {
     patch: {
       tags: ['Quản trị'],
-      summary: 'Đổi vai trò hoặc khóa/mở tài khoản (ADMIN)',
+      summary: 'Xét duyệt, đổi vai trò hoặc khóa/mở tài khoản (ADMIN)',
       description: 'Thay đổi vai trò hoặc khóa tài khoản sẽ thu hồi mọi phiên của người bị tác động.',
       security: bearerSecurity,
       parameters: [{ $ref: '#/components/parameters/IdParam' }],
@@ -360,7 +399,7 @@ const paths = {
         401: { $ref: '#/components/responses/UnauthenticatedError' },
         403: { $ref: '#/components/responses/ForbiddenError' },
         404: { $ref: '#/components/responses/NotFoundError' },
-        409: errorResponse('Vi phạm bảo vệ tự thân, vai trò đang ràng buộc hoặc xung đột đồng thời.', ['SELF_PROTECTED', 'ROLE_IN_USE', 'CONCURRENT_UPDATE']),
+        409: errorResponse('Vi phạm bảo vệ tự thân, vai trò đang ràng buộc hoặc xung đột đồng thời.', ['SELF_PROTECTED', 'ROLE_IN_USE', 'ALREADY_REVIEWED', 'REVIEW_REQUIRED', 'CONCURRENT_UPDATE']),
       },
     },
   },

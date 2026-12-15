@@ -10,11 +10,12 @@ Chọn **A+**, mã pipeline A theo mục 7 của CONCEPTS. Giữ điều hướn
 
 | URL | Vai trò | Nội dung và hành động |
 |---|---|---|
-| `/dang-nhap`, `/dang-ky` | Khách | Đăng nhập bằng email hoặc mã số, chọn ngành khi tự đăng ký sinh viên, vào trang chủ |
+| `/dang-nhap`, `/dang-ky` | Khách | Đăng nhập bằng email hoặc mã số, chọn ngành khi tự đăng ký sinh viên, chỉ đăng nhập sau khi được duyệt. Khi có phiên khác, chọn giữ phiên trước hoặc đăng nhập tại đây |
 | `/` | Đã đăng nhập | Sinh viên xem lớp, lịch hôm nay, chuyên cần và thông báo. Giảng viên xem dashboard và lớp phụ trách. Admin chuyển tới `/quan-tri` |
 | `/ho-so` | Cả ba | Xem mã số, vai trò, xem phân công đào tạo, sửa thông tin riêng, đổi mật khẩu, đăng xuất |
-| `/thong-bao` | Cả ba | Danh sách riêng, đánh dấu đã đọc, mở kết quả hoặc phản hồi nếu còn quyền |
+| `/thong-bao` | Cả ba | Danh sách riêng, đánh dấu đã đọc, mở kết quả, phản hồi, thông báo lớp hoặc học liệu nếu còn quyền |
 | `/lop-hanh-chinh` | Cả ba | Xem lớp, khóa, ngành, khoa, cố vấn và danh sách sinh viên theo quyền |
+| `/tai-lieu-hoc-tap` | Cả ba | Tìm, lọc và tải học liệu. Quản trị viên thêm tài liệu thư viện |
 | `/phan-hoi` | Cả ba | Sinh viên và giảng viên gửi phiếu. Giảng viên và quản trị viên xử lý tại đơn vị được phân công |
 | `/tim-lop` | Sinh viên | Tìm, lọc, kiểm tra điều kiện, đăng ký hoặc rút |
 | `/diem-danh` | Sinh viên | Quét QR qua camera, ảnh trên thiết bị hoặc liên kết, xem buổi học và xác nhận |
@@ -32,7 +33,7 @@ Tất cả các mục sau đều bắt buộc. Thứ tự demo nghiệp vụ là
 
 | Mã | Vai trò và thao tác | Kết quả quan sát được | Lỗi và phục hồi |
 |---|---|---|---|
-| R01 | Khách đăng ký, đăng nhập, người dùng tải lại, sửa hồ sơ, đổi mật khẩu, đăng xuất | Tự đăng ký chỉ nhận STUDENT và vào hệ thống ngay. Hồ sơ đúng người. Token cũ bị thu hồi sau đăng xuất hoặc đổi mật khẩu | Báo trường sai, email/mã trùng, sai thông tin hoặc bị khóa. Không hiện dữ liệu phiên trước |
+| R01 | Khách đăng ký, đăng nhập, người dùng tải lại, sửa hồ sơ, đổi mật khẩu, đăng xuất | Tự đăng ký chỉ nhận STUDENT, chờ quản trị viên duyệt mới có thể đăng nhập. Hồ sơ đúng người. Token cũ bị thu hồi sau đăng xuất hoặc đổi mật khẩu | Báo trường sai, email/mã trùng, sai thông tin hoặc bị khóa. Không hiện dữ liệu phiên trước |
 | R02 | Admin tạo, tìm, đổi quyền, khóa/mở và phân công | Giảng viên tự phụ trách lớp mình tạo. Đổi phân công có hiệu lực ngay trên API. Phiên bị thu hồi khi đổi quyền hoặc khóa | Chặn tự khóa/hạ quyền, vai trò đang ràng buộc, phân công sai đối tượng. Hướng dẫn chuyển lớp hoặc xử lý đăng ký trước |
 | R03 | Giảng viên tạo lớp đủ thông tin, mở/đóng, tìm theo mã, tên, học kỳ | Lớp mới đóng, đổi trạng thái và tải lại vẫn đúng. Chỉ giảng viên phụ trách chỉnh được | Báo mã trùng, lịch không hợp lệ, sĩ số không hợp lệ, sai quyền |
 | R04 | Sinh viên tìm, đăng ký, rút và đăng ký lại | Sĩ số và danh sách khớp sau tải lại. Một chỗ cuối chỉ có một người thành công. Hai lớp trùng giờ chỉ đăng ký được một. Rút giữ nguyên lịch sử, đăng ký lại phục hồi | Hiển thị lớp trùng lịch, hết chỗ, đóng, đã đăng ký. Làm mới điều kiện sau xung đột. Chỉ rút khi còn mở |
@@ -44,7 +45,7 @@ Tất cả các mục sau đều bắt buộc. Thứ tự demo nghiệp vụ là
 | R10 | Giảng viên và admin lọc dashboard theo học kỳ và tương tác biểu đồ | Bốn KPI và biểu đồ cập nhật cùng tập dữ liệu. Giảng viên chỉ thấy lớp phụ trách, admin xem tổng hợp hệ thống và đi tới danh sách quản lý tương ứng | Bộ lọc trống có cách xóa. Không suy ra quyền đọc bảng điểm cá nhân từ dashboard admin |
 | R11 | Cả ba sử dụng ở 375, 768, 1280 px | Sáng/tối được nhớ, bàn phím dùng được, không tràn trang, báo tải, rỗng, lỗi, thành công. Thao tác lặp không tạo dữ liệu trùng | Mất kết nối cho thử lại, không báo thành công giả, focus trở lại nơi thao tác |
 | R12 | Người demo khởi tạo dữ liệu mẫu | Có ba vai trò, nhiều học kỳ, nhiều trạng thái lớp, lịch trùng, lịch sử rút, điểm thiếu/đủ, bản công bố và bản sửa, thông báo, biểu đồ có ý nghĩa. Chạy seed lại không nhân bản | Không ghi đè tài khoản thật, không reset DB, không đưa bí mật vào Git |
-| R13 | Admin tổ chức khoa, ngành và bộ môn | Sinh viên có một ngành, khoa suy ra từ ngành. Giảng viên có một khoa và có thể thuộc một bộ môn của khoa. Bộ môn quản lý nhiều lớp học phần, có thể giao lớp cho giảng viên khoa khác | Chặn bộ môn công tác khác khoa. Tài khoản chờ phân công không có quyền của đơn vị |
+| R13 | Admin tổ chức khoa, ngành và bộ môn | Sinh viên có một ngành, khoa suy ra từ ngành. Giảng viên có một khoa công tác và có thể tham gia nhiều bộ môn ở các khoa khác nhau. Bộ môn quản lý nhiều lớp học phần, có thể giao lớp cho giảng viên khoa khác | Chặn bộ môn trùng hoặc không tồn tại. Tài khoản chờ phân công không có quyền của đơn vị |
 | R14 | Admin lập lớp hành chính, gán cố vấn và sinh viên | Lớp gắn với một ngành và một khóa. Sinh viên thuộc tối đa một lớp cùng ngành, giảng viên thấy các lớp mình cố vấn, admin thấy mọi lớp | Chặn cố vấn khác khoa hoặc bị khóa. Chuyển sinh viên trước khi đổi ngành của lớp và chuyển cố vấn trước khi đổi khoa, khóa hoặc đổi vai trò người phụ trách |
 | R15 | Sinh viên, giảng viên gửi phản hồi hoặc báo cáo tới một bộ môn, khoa hoặc bộ phận quản lý hệ thống | Lưu phiếu, gửi thông báo trong ứng dụng cho thành viên tiếp nhận đang hoạt động trừ người gửi. Khi có trả lời, tác giả được thông báo | Chặn đơn vị không có người nhận, tự trả lời, trả lời lần hai và truy cập phiếu hoặc tệp ngoài quyền |
 
@@ -69,6 +70,12 @@ Không thêm thanh toán, học phí, chat, học liệu, thi trực tuyến, g�
 ## Cơ cấu đào tạo và phản hồi
 
 - Đăng ký sinh viên phải chọn ngành. Tạo giảng viên phải chọn khoa. Khi đổi vai trò, quản trị viên phải cung cấp phân công tương ứng với vai trò mới. Chỉ tài khoản cũ có thể chờ phân công. Khoa và ngành trên hồ sơ lấy từ phân công chính thức. Chữ tự khai trong hồ sơ cũ không quyết định tư cách thành viên.
-- Lớp hành chính độc lập với đăng ký lớp tín chỉ. Quyền cố vấn chỉ cho xem danh sách lớp hành chính, không cấp quyền xem điểm hay sửa điểm danh của các lớp học phần khác. Bộ môn của lớp tín chỉ có thể được chọn khi tạo lớp hoặc gán sau.
+- Lớp hành chính độc lập với đăng ký lớp tín chỉ. Quyền cố vấn cho xem danh sách và đăng thông báo lớp hành chính, không cấp quyền xem điểm hay sửa điểm danh của các lớp học phần khác. Bộ môn của lớp tín chỉ có thể được chọn khi tạo lớp hoặc gán sau.
 - Hộp thư hiển thị phiếu do mình gửi và phiếu thuộc đơn vị mình đang xử lý. Giảng viên xử lý phiếu gửi tới khoa hoặc bộ môn của mình. Quản trị viên xử lý phiếu gửi tới bộ phận quản lý hệ thống. Quyền xem phiếu, tải tệp và mở thông báo được kiểm lại sau khi chuyển đơn vị.
 - Phiếu gồm chủ đề, tiêu đề tùy chọn, đơn vị nhận, nội dung và tối đa 5 tệp PDF, PNG hoặc JPEG, mỗi tệp tối đa 5 MB. Trạng thái chưa trả lời hoặc đã trả lời phụ thuộc vào thời điểm phản hồi của đơn vị.
+
+## Học liệu và thông báo lớp
+
+- Cố vấn gửi thông báo có tiêu đề, nội dung và tùy chọn một tệp dưới 10 MiB từ lớp hành chính. Giảng viên đăng tài liệu từ lớp học phần đang dạy bằng một tệp dưới 50 MiB, một liên kết hoặc cả hai, có thể kèm lời nhắn.
+- Sinh viên nhận thông báo trong tài khoản khi có bài đăng mới của lớp. Chuyển lớp hành chính hay rút đăng ký làm mất quyền xem bài, thông báo và tệp tương ứng. Thành viên mới xem được bài trước đây nhưng không nhận lại thông báo cũ.
+- Thư viện chung do quản trị viên quản lý, có ba mẫu tải về. Thêm tài liệu thư viện không gửi thông báo hàng loạt.

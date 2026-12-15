@@ -11,6 +11,7 @@ import AuthPage from './pages/AuthPage';
 
 const ScanPage = lazy(() => import('./pages/ScanPage'));
 const OrganizationPage = lazy(() => import('./pages/OrganizationPage'));
+const LearningPanel = lazy(() => import('./components/LearningPanel'));
 const HomeroomPage = lazy(() => import('./pages/HomeroomPage'));
 const FeedbackPage = lazy(() => import('./pages/FeedbackPage'));
 const StudentHome = lazy(() => import('./pages/StudentHome'));
@@ -98,6 +99,7 @@ export default function App() {
         <Route element={<ProtectedLayout />}>
           <Route index element={<HomeRoute />} />
           <Route path='/lop-hanh-chinh' element={<HomeroomPage />} />
+          <Route path='/tai-lieu-hoc-tap' element={<LearningPanel />} />
           <Route path='/phan-hoi' element={<FeedbackPage />} />
           <Route path='/ho-so' element={<ProfilePage />} />
           <Route path='/thong-bao' element={<NotificationsPage />} />

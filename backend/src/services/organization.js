@@ -27,13 +27,19 @@ function organization(actor) {
     const [homerooms, users, classes] = await Promise.all([
       tx.homeroom.findMany({ orderBy: byCode }),
       tx.user.findMany({
-        where: { role: { in: ['TEACHER', 'STUDENT'] } },
-        select: { ...person, role: true, locked: true, majorId: true, facultyId: true, departmentId: true, homeroomId: true },
+        where: { approval: 'APPROVED', role: { in: ['TEACHER', 'STUDENT'] } },
+        select: {
+          ...person, role: true, locked: true, majorId: true, facultyId: true, homeroomId: true,
+          departments: { select: { id: true }, orderBy: byCode },
+        },
         orderBy: byCode,
       }),
       tx.courseClass.findMany({ select: { ...unit, teacherId: true, departmentId: true }, orderBy: byCode }),
     ]);
-    return { ...units, homerooms, users, classes };
+    return {
+      ...units, homerooms, classes,
+      users: users.map(({ departments, ...row }) => ({ ...row, departmentIds: departments.map(d => d.id) })),
+    };
   });
 }
 
@@ -43,7 +49,7 @@ function myOrganization(actor) {
     const data = await tx.user.findUniqueOrThrow({
       where: { id: user.id },
       select: {
-        faculty: true, major: { include: { faculty: true } }, department: true,
+        faculty: true, major: { include: { faculty: true } }, departments: { orderBy: byCode },
         homeroom: { select: { id: true, code: true, cohort: true } },
       },
     });
@@ -94,7 +100,7 @@ async function lockRoom(tx, id) {
 function saveRoom(actor, id, data) {
   return write(actor, async tx => {
     await lockUser(tx, data.advisorId);
-    const advisor = await tx.user.findUnique({ where: { id: data.advisorId }, select: { role: true, locked: true, facultyId: true } });
+    const advisor = await tx.user.findUnique({ where: { id: data.advisorId, approval: 'APPROVED' }, select: { role: true, locked: true, facultyId: true } });
     const major = await tx.major.findUnique({ where: { id: data.majorId } });
     if (!advisor || !major) throw missing();
     if (advisor.role !== 'TEACHER' || advisor.locked || advisor.facultyId !== major.facultyId) {
@@ -112,16 +118,20 @@ function saveRoom(actor, id, data) {
 function assignUser(actor, id, data) {
   return write(actor, async tx => {
     await lockUser(tx, id);
-    const user = await tx.user.findUnique({ where: { id }, select: { role: true, facultyId: true } });
+    const user = await tx.user.findUnique({ where: { id, approval: 'APPROVED' }, select: { role: true, facultyId: true } });
     if (!user) throw missing();
     if (user.role === 'TEACHER' && data.facultyId) {
       if (user.facultyId !== data.facultyId && await tx.homeroom.count({ where: { advisorId: id } })) {
         conflict('Hãy chuyển cố vấn của các lớp hành chính trước khi đổi khoa.');
       }
-      if (data.departmentId) {
-        const department = await tx.department.findUnique({ where: { id: data.departmentId } });
-        if (department?.facultyId !== data.facultyId) conflict('Bộ môn phải thuộc khoa của giảng viên.');
-      }
+      // Khoa công tác duy nhất. Bộ môn giảng dạy có thể thuộc nhiều khoa.
+      const { facultyId, departmentIds } = data;
+      const count = await tx.department.count({ where: { id: { in: departmentIds } } });
+      if (count !== departmentIds.length) throw missing();
+      return tx.user.update({
+        where: { id }, select: person,
+        data: { facultyId, departments: { set: departmentIds.map(id => ({ id })) } },
+      });
     } else if (user.role === 'STUDENT' && data.majorId) {
       if (data.homeroomId && (await lockRoom(tx, data.homeroomId)).majorId !== data.majorId) {
         conflict('Lớp hành chính phải thuộc ngành của sinh viên.');

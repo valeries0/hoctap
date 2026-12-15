@@ -1,3 +1,4 @@
+const learning = require('./learning');
 const { HttpError } = require('../utils/http');
 const { withTransaction } = require('./locking');
 const { requireUser } = require('./permissions');
@@ -149,7 +150,7 @@ async function studentDashboard(tx, user, query) {
     classes,
     today,
     attendance,
-    unreadCount: unreadNotifications + missingNotifications + await countUnreadNotices(tx, user),
+    unreadCount: unreadNotifications + missingNotifications + await countUnreadNotices(tx, user) + await learning.countUnreadNotices(tx, user),
   };
 }
 

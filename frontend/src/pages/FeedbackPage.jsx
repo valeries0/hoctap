@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useSearchParams } from 'react-router-dom';
-import * as Dialog from '@radix-ui/react-dialog';
-import { CheckCircle2, Clock3, Download, Inbox, Mail, Paperclip, Plus, RefreshCw, Search, Send, X } from 'lucide-react';
+import Modal from '../components/ui/Modal';
+import { CheckCircle2, Clock3, Download, Inbox, Mail, Paperclip, Plus, RefreshCw, Search, Send } from 'lucide-react';
 import { useAuth } from '../auth/AuthProvider';
 import { formatNotificationTime } from '../components/NotificationBell';
 import Button from '../components/ui/Button';
@@ -13,26 +13,6 @@ import { cn } from '../lib/cn';
 const field = 'min-h-11 w-full min-w-0 rounded-input border border-line-2 bg-canvas px-3 py-2 text-sm';
 const topics = ['Học tập', 'Đăng ký học phần', 'Điểm và kết quả', 'Điểm danh', 'Báo cáo sự cố', 'Góp ý hệ thống', 'Khác'];
 const unitName = item => item.department?.name || item.faculty?.name || 'Phòng quản lý hệ thống';
-
-function Modal({ title, description, children, close, busy = false }) {
-  return (
-    <Dialog.Root open onOpenChange={open => { if (!open && !busy) close(); }}>
-      <Dialog.Portal>
-        <Dialog.Overlay className='fixed inset-0 z-50 bg-black/50' />
-        <Dialog.Content className='fixed left-1/2 top-1/2 z-50 max-h-[94dvh] w-[calc(100%-1.5rem)] max-w-xl -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-dialog border border-line bg-raised p-4 shadow-dialog sm:p-6'>
-          <div className='flex items-start justify-between gap-2 border-b border-line pb-3'>
-            <div className='min-w-0 [overflow-wrap:anywhere]'>
-              <Dialog.Title className='text-xl font-semibold'>{title}</Dialog.Title>
-              <Dialog.Description className='mt-1 text-sm text-fg-2'>{description}</Dialog.Description>
-            </div>
-            <Dialog.Close asChild><Button variant='ghost' size='icon' icon={X} disabled={busy} aria-label='Đóng' /></Dialog.Close>
-          </div>
-          {children}
-        </Dialog.Content>
-      </Dialog.Portal>
-    </Dialog.Root>
-  );
-}
 
 function Compose({ userId, close, onSuccess }) {
   const units = useQuery({

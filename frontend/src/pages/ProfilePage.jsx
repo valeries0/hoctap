@@ -28,7 +28,7 @@ function Affiliation({ user }) {
         <dl className='space-y-2 text-sm [overflow-wrap:anywhere]'>
           {[
             ['Khoa', data.faculty?.name],
-            student ? ['Ngành', data.major?.name] : ['Bộ môn', data.department?.name],
+            student ? ['Ngành', data.major?.name] : ['Bộ môn', data.departments.map(d => d.name).join(', ')],
             ...(student ? [['Lớp hành chính', data.homeroom?.code]] : []),
           ].map(([label, value]) => (
             <div key={label} className='grid grid-cols-[36%_1fr] gap-2'>

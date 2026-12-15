@@ -1,4 +1,6 @@
 import { useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
+import LearningPanel from '../components/LearningPanel';
 import { useQuery } from '@tanstack/react-query';
 import { GraduationCap, RefreshCw, School, Search, UsersRound } from 'lucide-react';
 import { useAuth } from '../auth/AuthProvider';
@@ -95,7 +97,9 @@ function Roster({ room, user }) {
 
 export default function HomeroomPage() {
   const { user } = useAuth();
-  const [selection, setSelection] = useState('');
+  const [params, setParams] = useSearchParams();
+  const selection = params.get('room');
+  const announcements = params.get('tab') === 'announcements';
   const query = useQuery({
     queryKey: [user.id, 'homerooms'],
     queryFn: () => get('/homerooms'),
@@ -114,7 +118,7 @@ export default function HomeroomPage() {
         <h1>Lớp hành chính</h1>
         <div className='flex min-w-0 max-w-full flex-wrap items-center gap-2'>
           {rooms.length > 1 && (
-            <select aria-label='Chọn lớp hành chính' value={room.id} onChange={event => setSelection(event.target.value)}
+            <select aria-label='Chọn lớp hành chính' value={room.id} onChange={event => setParams({ room: event.target.value, tab: announcements ? 'announcements' : 'roster' })}
               className='min-h-11 w-full min-w-0 rounded-input border border-line-2 bg-raised px-3 text-sm sm:w-72'>
               {rooms.map(item => <option key={item.id} value={item.id}>{item.code} · {item.cohort}</option>)}
             </select>
@@ -124,7 +128,19 @@ export default function HomeroomPage() {
         </div>
       </header>
       <Feedback loading={query.isLoading} error={query.error} onRetry={() => query.refetch()} empty={!room && emptyText[user.role]}>
-        {room && <Roster key={room.id} room={room} user={user} />}
+        {room && (
+          <>
+            <div className='flex flex-wrap gap-2'>
+              <Button variant={!announcements ? 'brand' : 'outline'} aria-pressed={!announcements}
+                onClick={() => setParams({ room: room.id })}>Thông tin lớp</Button>
+              <Button variant={announcements ? 'brand' : 'outline'} aria-pressed={announcements}
+                onClick={() => setParams({ room: room.id, tab: 'announcements' })}>Thông báo lớp</Button>
+            </div>
+            {announcements
+              ? <LearningPanel key={room.id} roomId={room.id} contextName={room.code} />
+              : <Roster key={room.id} room={room} user={user} />}
+          </>
+        )}
       </Feedback>
     </div>
   );

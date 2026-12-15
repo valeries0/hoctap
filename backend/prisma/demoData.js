@@ -506,7 +506,7 @@ function buildDemoDataset(rawNamespace = DEFAULT_NAMESPACE, passwordHash) {
   const ns = normalizeNamespace(rawNamespace);
   const idOf = (scope, key) => deterministicUuid(ns.raw, scope, key);
 
-  const { faculties, majors, departments, homerooms, affiliation, courses } = buildOrganization(ns.prefix, idOf);
+  const { faculties, majors, departments, memberships, homerooms, affiliation, courses } = buildOrganization(ns.prefix, idOf);
   const users = [];
   const userByKey = new Map();
   const accounts = { admin: null, teachers: [], students: [] };
@@ -736,6 +736,7 @@ function buildDemoDataset(rawNamespace = DEFAULT_NAMESPACE, passwordHash) {
     faculties,
     majors,
     departments,
+    memberships,
     homerooms,
     users,
     classes,

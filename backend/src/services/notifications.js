@@ -1,3 +1,4 @@
+const learning = require('./learning');
 const { listNotices, markNoticeRead } = require('./feedback');
 const prisma = require('../utils/prisma');
 const { HttpError } = require('../utils/http');
@@ -134,6 +135,7 @@ function listNotifications(actor) {
     });
 
     const notices = await listNotices(tx, user);
+    notices.push(...await learning.listNotices(tx, user));
     unreadCount += notices.filter(item => !item.readAt).length;
     items.push(...notices);
     items.sort((a, b) => b.createdAt - a.createdAt);
@@ -152,6 +154,8 @@ function markRead(actor, id) {
     if (!notification) {
       const feedback = await markNoticeRead(tx, user, notificationId);
       if (feedback) return feedback;
+      const notice = await learning.markNoticeRead(tx, user, notificationId);
+      if (notice) return notice;
       throw new HttpError(404, 'Không tìm thấy thông báo.', 'NOT_FOUND');
     }
     if (notification.readAt !== null) {

@@ -19,17 +19,19 @@ Lỗi `{message:string,code:string}` thông điệp tiếng Việt có nguyên n
 | Method path | Quyền, màn hình và đầu vào | Thành công | Lỗi riêng |
 |---|---|---|---|
 | GET /health, GET /health/db | Công khai, hạ tầng | Ok | DB 503 DB_UNAVAILABLE |
-| POST /auth/register | Khách, đăng ký `{code,email,fullName,password,majorId}` | 201 Auth, luôn STUDENT, tự đăng nhập | 409 EMAIL_TAKEN hoặc CODE_TAKEN, gửi role hoặc không chọn ngành hợp lệ trả 400 |
-| POST /auth/login | Khách, đăng nhập `{identifier,password}` email hoặc mã, identifier 1–254, password không rỗng tối đa 72 byte | Auth, tạo sid mới | 401 INVALID_CREDENTIALS thông báo chung, 403 ACCOUNT_LOCKED sau kiểm mật khẩu đúng |
+| POST /auth/register | Khách, đăng ký `{code,email,fullName,password,majorId}` | 201 `{user,approval:'PENDING'}`, luôn STUDENT, chưa cấp phiên | 409 EMAIL_TAKEN hoặc CODE_TAKEN, gửi role hoặc không chọn ngành hợp lệ trả 400 |
+| POST /auth/login | Khách, đăng nhập `{identifier,password}` email hoặc mã, identifier 1–254, password không rỗng tối đa 72 byte | Auth, tạo sid mới | 401 INVALID_CREDENTIALS thông báo chung, 403 ACCOUNT_LOCKED, ACCOUNT_PENDING hoặc ACCOUNT_REJECTED sau kiểm mật khẩu đúng, 409 SESSION_CONFLICT kèm challenge và startedAt |
+| POST /auth/replace-session | Khách, gửi `{challenge}` trong 120 giây | Auth, thay thế đúng phiên trước | 409 STALE_CHALLENGE |
+| GET /auth/session | U | 204 | 401 |
 | POST /auth/logout | U, menu hồ sơ, không body | Ok thu hồi sid, dùng lại token trả 401 | 401 UNAUTHENTICATED |
 | GET /me | U, khởi động/hồ sơ | User | 401 |
 | GET /me/profile | U, chỉ chính chủ | PrivateProfile, 22 trường tùy chọn, không gồm khoa và ngành | 401 |
 | PATCH /me/profile | U, tối thiểu một trường, null để xóa | PrivateProfile sau khi gộp | 400 VALIDATION nếu trường lạ hoặc ngày không hợp lệ |
 | PATCH /me | U, hồ sơ `{fullName?,email?,phone?}` | User sau sửa | 409 EMAIL_TAKEN |
 | PUT /me/password | U, hồ sơ `{currentPassword,newPassword}` | Ok, thu hồi mọi phiên, về đăng nhập | 400 WRONG_PASSWORD nếu sai mật khẩu hiện tại |
-| GET /admin/users | A, tài khoản và chọn giảng viên `?q&role&locked` | `{items:User[]}` | 403 |
+| GET /admin/users | A, tài khoản và chọn giảng viên `?q&role&locked&approval` | `{items:User[]}` | 403 |
 | POST /admin/users | A, tạo `{code,email,fullName,password,role,facultyId?}`, TEACHER bắt buộc có khoa, ADMIN không gửi khoa | 201 User, không tạo phiên cho người mới | 409 EMAIL_TAKEN, CODE_TAKEN |
-| PATCH /admin/users/:id | A, tài khoản `{role?,locked?,majorId?,facultyId?}` | User, thay đổi quyền hoặc khóa thu hồi mọi phiên đối tượng | 409 SELF_PROTECTED khi tự khóa/đổi role, ROLE_IN_USE nếu khóa hoặc đổi vai trò cố vấn, hoặc đổi vai trò khi còn lớp phụ trách hay đăng ký kể cả bảo lưu |
+| PATCH /admin/users/:id | A, xét duyệt riêng `{approval: APPROVED hoặc REJECTED}` hoặc tài khoản `{role?,locked?,majorId?,facultyId?}` | User, thay đổi quyền hoặc khóa thu hồi mọi phiên đối tượng | 409 SELF_PROTECTED khi tự khóa/đổi role, ROLE_IN_USE nếu khóa hoặc đổi vai trò cố vấn, hoặc đổi vai trò khi còn lớp phụ trách hay đăng ký kể cả bảo lưu |
 | PUT /admin/classes/:id/teacher | A, phân công `{teacherId}` | Class, lặp cùng người giữ nguyên | 404 người/lớp không tồn tại, 409 INVALID_TEACHER nếu sai vai trò hoặc bị khóa |
 
 Khi đổi sang STUDENT, bắt buộc gửi `majorId`. Khi đổi sang TEACHER, bắt buộc gửi `facultyId`. Đổi sang ADMIN không gửi hai trường này. Đổi vai trò xóa liên kết tổ chức cũ. Nếu giữ vai trò, thay đổi phân công qua `PUT /organization/users/:id`. Sai trường hoặc thiếu đơn vị hợp lệ trả 400 VALIDATION.
@@ -41,13 +43,13 @@ Khi đổi sang STUDENT, bắt buộc gửi `majorId`. Khi đổi sang TEACHER, 
 | Method path | Quyền và đầu vào | Thành công |
 |---|---|---|
 | GET /academic-catalog | Công khai | `{faculties:Unit[],majors:Subunit[],departments:Subunit[]}` |
-| GET /me/organization | U | `{faculty,major,department,homeroom}`, từng mục có thể null. Ngành kèm khoa, lớp gồm id, code, cohort |
+| GET /me/organization | U | `{faculty,major,departments:Subunit[],homeroom}`, ngoài departments các mục có thể null. Ngành kèm khoa, lớp gồm id, code, cohort |
 | GET /homerooms | S lớp mình, T lớp cố vấn, A mọi lớp | `{items:[{id,code,cohort,major:Unit,faculty:Unit,advisor:Person,students:Person[]}]}` |
-| GET /organization | A | Danh mục công khai cùng `homerooms:Room[]`, `users` gồm Person, role, locked và bốn ID phân công của S/T, `classes` gồm Unit, teacherId, departmentId |
+| GET /organization | A | Danh mục công khai cùng `homerooms:Room[]`, `users` gồm Person, role, locked và facultyId, departmentIds[], majorId, homeroomId của S/T đã duyệt, `classes` gồm Unit, teacherId, departmentId |
 | POST /organization/faculties | A `{code,name}` | 201 Unit |
 | POST /organization/majors, POST /organization/departments | A `{code,name,facultyId}` | 201 Subunit |
 | POST /organization/homerooms, PUT /organization/homerooms/:id | A `{code,cohort,majorId,advisorId}`. Cố vấn đang hoạt động, thuộc đúng khoa của ngành. Chỉ đổi ngành nếu lớp trống | 201 Room khi tạo, 200 Room khi sửa |
-| PUT /organization/users/:id | A gửi `{facultyId,departmentId}` cho T hoặc `{majorId,homeroomId}` cho S. Dùng null để gỡ bộ môn hoặc lớp. Phải cùng khoa hoặc cùng ngành tương ứng | Person |
+| PUT /organization/users/:id | A gửi `{facultyId,departmentIds:uuid[]}` cho T hoặc `{majorId,homeroomId}` cho S. Mảng thay thế toàn bộ phân công, có thể gồm nhiều khoa. Dùng [] để gỡ hết bộ môn hoặc homeroomId null để gỡ lớp. Lớp hành chính phải cùng ngành | Person |
 | PUT /organization/classes/:id | A `{departmentId}`. Cho phép khác khoa của giảng viên | Unit của lớp |
 
 ## Phản hồi và báo cáo — R15
@@ -108,11 +110,11 @@ Tiền tố `/classes/:id`. Tất cả version là số nguyên >=0. Trọng s�
 
 ## Thông báo, lịch và dashboard — R07, R09, R10, R15
 
-`GradeNotice={id,classId,classCode,className,version,kind,createdAt,readAt,canOpen}`, kind là PUBLISHED hoặc REPUBLISHED. `FeedbackNotice={id,feedbackId,type,title,createdAt,readAt}`, type là FEEDBACK hoặc REPLY. Cả hai có readAt null khi chưa đọc.
+`GradeNotice={id,classId,classCode,className,version,kind,createdAt,readAt,canOpen}`, kind là PUBLISHED hoặc REPUBLISHED. `FeedbackNotice={id,feedbackId,type,title,createdAt,readAt}`, type là FEEDBACK hoặc REPLY. `LearningNotice={id,kind,classCode,className,createdAt,readAt,canOpen}` có className là tiêu đề, kind là ANNOUNCEMENT kèm announcementId và homeroomId hoặc MATERIAL kèm materialId và classId. Mọi loại có readAt null khi chưa đọc.
 
 | Method path | Quyền, màn hình và đầu vào | Thành công | Lỗi riêng |
 |---|---|---|---|
-| GET /notifications | U chuông/danh sách | `{unreadCount,items}`, mảng gồm GradeNotice và FeedbackNotice của mình còn quyền xem, sắp mới trước | 401 |
+| GET /notifications | U chuông/danh sách | `{unreadCount,items}`, mảng gồm GradeNotice, LearningNotice và FeedbackNotice của mình còn quyền xem, sắp mới trước | 401 |
 | PUT /notifications/:id/read | U thông báo của mình, không body | `{id,readAt}` idempotent, giữ lần đọc đầu | 404 NOT_FOUND nếu của người khác |
 | GET /timetable | S active/T phụ trách, lịch tuần `?weekStart=YYYY-MM-DD&academicYear&semester`, weekStart bắt buộc là thứ hai | `{weekStart,terms:Term[],items:[{classId,code,name,academicYear,semester,date,weekday,start,end}]}` sinh ngày từ lịch lặp trong khoảng lớp, sắp ngày, giờ, mã | 400 VALIDATION, 403 A |
 | GET /dashboard | S trang chủ không query | `{classes:Class[],today:[{classId,code,name,date,start,end}],attendance:[{classId,absent}],unreadCount}` chỉ active, ngày Việt Nam | 401 |
@@ -120,3 +122,15 @@ Tiền tố `/classes/:id`. Tất cả version là số nguyên >=0. Trọng s�
 | GET /dashboard | A quản trị `?academicYear&semester` | `{terms:Term[],userCount,usersByRole:{STUDENT,TEACHER,ADMIN},classCount,openCount,publishedCount,publicationCounts:{UNPUBLISHED,PUBLISHED,CHANGED},classes:Class[]}` users toàn hệ thống, các trường lớp theo kỳ, publishedCount gồm PUBLISHED và CHANGED | 400 VALIDATION |
 
 `terms` ở lịch và dashboard là các cặp năm/kỳ duy nhất trong phạm vi trước lọc. Không có dữ liệu trả mảng rỗng, count 0 và thống kê nullable đúng định nghĩa. Thông báo điểm tạo sau commit, retry theo resultId duy nhất. Thông báo phiếu ghi cùng giao dịch với phiếu hoặc câu trả lời. Tên, mã, lỗi và thông điệp render dạng văn bản an toàn. OpenAPI 3.0.3 tại `/api/docs` phải mô tả đầy đủ Bearer, nullable, enum, request, response, status, mã lỗi, file binary và giữ health.
+
+## Học liệu và thông báo lớp
+
+`LearningPost={id,title,message?,url?,fileName?,fileSize?,createdAt,author:{fullName},class:{id,code,name}|null}`. Dung lượng tính theo byte. Biểu mẫu đăng dùng `multipart/form-data`. Tiêu đề bắt buộc tối đa 160 ký tự, lời nhắn tối đa 4000 ký tự, liên kết HTTP(S) tối đa 2048 ký tự. Tối đa một tệp PDF, PNG, JPEG, ZIP, DOCX, PPTX, XLSX hoặc TXT/CSV UTF-8. Sai định dạng trả 400, đạt hoặc vượt giới hạn trả 413.
+
+| Method path | Phạm vi | Thành công |
+|---|---|---|
+| GET /homerooms/:id/announcements | Sinh viên trong lớp, cố vấn hoặc quản trị viên | `{items:LearningPost[]}`, mới nhất trước |
+| POST /homerooms/:id/announcements | Cố vấn gửi title, message và tùy chọn file dưới 10 MiB | 201 LearningPost |
+| GET /materials | Thư viện chung cùng học liệu các lớp đang học, đang dạy hoặc mọi lớp nếu là quản trị viên. Có thể lọc theo classId | `{items:LearningPost[]}`, mới nhất trước |
+| POST /materials | Giảng viên gửi classId của lớp phụ trách. Quản trị viên bỏ classId để đăng vào thư viện. Gửi title, tùy chọn message, bắt buộc có url hoặc file dưới 50 MiB hoặc cả hai | 201 LearningPost |
+| GET /announcements/:id/file hoặc /materials/:id/file | Kiểm tra lại quyền với bài đăng tương ứng | 200 tệp nhị phân, 404 nếu thiếu tệp hoặc mất quyền |

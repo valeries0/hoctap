@@ -86,3 +86,11 @@ Concept A+ (mã A), kết hợp bảng điểm của B và dashboard của C.
 - Bổ sung phân công quản trị, chọn ngành/khoa khi cấp tài khoản, đơn vị chính thức trong hồ sơ, danh sách lớp hành chính theo quyền và hộp thư phản hồi có tệp, trả lời và chuông thông báo. Hướng dẫn demo ở luồng 4 và 5 của README.
 - Prisma validate, generate, migrate deploy, 54/54 bài backend, 2/2 bài nhóm điểm, build Vite và 51/51 bài Playwright đạt. Sửa ca kiểm thử tổng tài khoản khi các worker khác tạo hoặc dọn dữ liệu cùng lúc. Đã kiểm tra trên tài khoản demo cả ba vai trò ở 375, 768, 1280 và 1733 px.
 - Còn 4 cảnh báo cao và 2 trung bình từ npm audit phía backend, trong nhóm Prisma và nodemon như lần trước. Cần xử lý trước khi triển khai công khai.
+
+### 15/12/2026 — Học liệu, thông báo và tài khoản
+
+- Đã áp dụng ba migration cho webkit_test và public, giữ phân công cũ, thêm ba tệp thư viện vào dữ liệu demo. Hỗ trợ nhiều bộ môn khác khoa, nhận phản hồi theo phân công. Hướng dẫn ở README luồng 6 và 7.
+- Cố vấn đăng tin kèm tệp dưới 10 MB. Giảng viên chia sẻ học liệu dưới 50 MB hoặc liên kết và lời nhắn. Kiểm quyền tải theo thành viên hiện tại. Chuông thông báo trong ứng dụng cập nhật định kỳ.
+- Sinh viên tự đăng ký chờ duyệt. Mỗi tài khoản chỉ giữ một phiên. Neon rà soát xung đột đăng nhập, DeepSeek hỗ trợ SQL và mã tải tệp, GPT điều phối và tích hợp.
+- Sửa bài thử dùng phiên cũ sau khi chuyển phiên, chờ menu di động tải xong và giới hạn ô tìm kiếm trong trang quản trị. Bổ sung kiểm thử đăng nhập đồng thời sau khi phiên cũ hết hạn. Giữ khóa người nhận hệ thống khi tạo phản hồi để tránh lỗi nếu tài khoản được dọn đồng thời.
+- Prisma validate và migrate status đạt, 346 tham chiếu OpenAPI hợp lệ. Đạt 58/58 backend, 2/2 frontend, Vite build, 57/57 Playwright tại 375, 768 và 1280 px. Chạy lại 12/12 ca đăng nhập và luồng chính sau khi cập nhật vé chuyển phiên. Kiểm tra riêng giới hạn tệp 50 MiB và đối chiếu SHA-256 tệp tải về.

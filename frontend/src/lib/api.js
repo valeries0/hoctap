@@ -16,6 +16,7 @@ export function onSessionExpired(listener) {
 
 export function setSessionToken(nextToken) {
   if (nextToken) {
+    sessionStorage.removeItem('hoctap.expired');
     sessionStorage.setItem(storageKey, nextToken);
   } else {
     sessionStorage.removeItem(storageKey);
@@ -30,7 +31,7 @@ function expireSession() {
 }
 
 function isPublicAuth(url) {
-  return url === '/auth/login' || url === '/auth/register';
+  return url === '/auth/replace-session' || url === '/auth/login' || url === '/auth/register';
 }
 
 // Gắn phiên ngay lúc gọi API để yêu cầu cũ không dùng token vừa đăng nhập.
@@ -73,6 +74,7 @@ api.interceptors.response.use(response => {
   const config = error.config || error.response?.config;
   rejectStaleResponse(config);
   if (config?.withSession && error.response?.status === 401) {
+    sessionStorage.setItem('hoctap.expired', '1');
     expireSession();
   }
   return Promise.reject(error);

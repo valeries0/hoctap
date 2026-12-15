@@ -79,7 +79,7 @@ export default function NotificationsPage() {
           <h1 className='text-fg'>Thông báo</h1>
           <p className='text-sm text-fg-2 tabular-nums'>
             {items.length === 0
-              ? 'Chưa có thông báo kết quả học tập nào.'
+              ? 'Chưa có thông báo nào.'
               : unreadCount > 0
                 ? `Bạn có ${unreadCount} thông báo chưa đọc trên tổng số ${items.length} thông báo.`
                 : `Tất cả ${items.length} thông báo đã được đọc.`}
@@ -156,7 +156,7 @@ export default function NotificationsPage() {
             empty={{
               title: 'Chưa có thông báo nào',
               description:
-                'Thông báo về kết quả học tập và phản hồi sẽ hiển thị tại đây.',
+                'Thông tin từ lớp, tài liệu mới, kết quả và phản hồi sẽ xuất hiện tại đây.',
             }}
           />
         ) : visibleItems.length === 0 ? (
@@ -231,7 +231,7 @@ export default function NotificationsPage() {
                           disabled={isBusy}
                           onClick={() => void handleOpenResult(item)}
                         >
-                          {item.feedbackId ? 'Xem phản hồi' : 'Xem kết quả'}
+                          {copy.action ?? (item.feedbackId ? 'Xem phản hồi' : 'Xem kết quả')}
                         </Button>
                       ) : (
                         <span className='inline-flex items-center gap-1.5 rounded-xl border border-line bg-canvas px-3 py-2 text-xs font-medium text-fg-2'>

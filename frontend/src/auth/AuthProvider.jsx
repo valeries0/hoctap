@@ -70,6 +70,29 @@ export function AuthProvider({ children }) {
     };
   }, [resetTree, restore]);
 
+  // Phát hiện phiên bị thu hồi ngay cả khi người dùng không thao tác.
+  useEffect(() => {
+    if (!user) return;
+    let running = false;
+    async function check() {
+      if (running || !hasSession() || pendingLogout.current) return;
+      running = true;
+      try {
+        await get('/auth/session');
+      } catch {
+        // Interceptor xử lý 401. Không đăng xuất khi mất mạng.
+      } finally {
+        running = false;
+      }
+    }
+    const timer = setInterval(check, 5000);
+    window.addEventListener('focus', check);
+    return () => {
+      clearInterval(timer);
+      window.removeEventListener('focus', check);
+    };
+  }, [user]);
+
   const authenticate = useCallback(async (url, input) => {
     if (pendingAuth.current || pendingLogout.current) {
       throw new Error('Đang xử lý tài khoản. Vui lòng chờ.');
@@ -88,7 +111,8 @@ export function AuthProvider({ children }) {
   }, [resetTree]);
 
   const login = useCallback(input => authenticate('/auth/login', input), [authenticate]);
-  const register = useCallback(input => authenticate('/auth/register', input), [authenticate]);
+  const register = useCallback(input => api.post('/auth/register', input), []);
+  const replaceSession = useCallback(challenge => authenticate('/auth/replace-session', { challenge }), [authenticate]);
 
   const logout = useCallback(() => {
     if (pendingLogout.current) return pendingLogout.current;
@@ -121,8 +145,8 @@ export function AuthProvider({ children }) {
     return operation;
   }, [resetTree]);
 
-  const value = useMemo(() => ({ user, loading, login, register, logout, refresh }),
-    [user, loading, login, register, logout, refresh]);
+  const value = useMemo(() => ({ user, loading, login, register, replaceSession, logout, refresh }),
+    [user, loading, login, register, replaceSession, logout, refresh]);
 
   return (
     <AuthContext.Provider value={value}>

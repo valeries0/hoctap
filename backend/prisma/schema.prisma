@@ -19,6 +19,12 @@ enum AttendanceStatus {
   EXCUSED
 }
 
+enum Approval {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
 model User {
   id            String        @id @default(uuid()) @db.Uuid
   code          String        @unique
@@ -29,6 +35,7 @@ model User {
   passwordHash  String
   role          Role          @default(STUDENT)
   locked        Boolean       @default(false)
+  approval      Approval      @default(APPROVED)
   createdAt     DateTime      @default(now()) @db.Timestamptz(3)
   updatedAt     DateTime      @updatedAt @db.Timestamptz(3)
   sessions      Session[]
@@ -38,21 +45,20 @@ model User {
   notifications Notification[]
   facultyId    String? @db.Uuid
   majorId      String? @db.Uuid
-  departmentId String? @db.Uuid
   homeroomId   String? @db.Uuid
   faculty      Faculty? @relation(fields: [facultyId], references: [id], onDelete: Restrict)
   major        Major? @relation(fields: [majorId], references: [id], onDelete: Restrict)
-  department   Department? @relation(fields: [departmentId, facultyId], references: [id, facultyId], onDelete: Restrict, onUpdate: Restrict)
+  departments  Department[] @relation("TeachingDepartments")
   homeroom     Homeroom? @relation("Students", fields: [homeroomId, majorId], references: [id, majorId], onDelete: Restrict, onUpdate: Restrict)
   advising     Homeroom[] @relation("Advisor")
   sentFeedback Feedback[] @relation("FeedbackAuthor")
   replies Feedback[] @relation("FeedbackResponder")
   feedbackNotices FeedbackNotice[]
+  posts LearningPost[]
+  learningNotices LearningNotice[]
 
   @@index([homeroomId])
   @@index([facultyId])
-  @@index([departmentId])
-
   @@index([role, locked])
 }
 
@@ -92,6 +98,7 @@ model CourseClass {
   sessions         ClassSession[]
   components       GradeComponent[]
   publications     Publication[]
+  posts LearningPost[]
 
   @@index([teacherId, academicYear, semester])
   @@index([academicYear, semester, isOpen])
@@ -262,7 +269,7 @@ model Department {
   name String
   facultyId String @db.Uuid
   faculty Faculty @relation(fields: [facultyId], references: [id], onDelete: Restrict)
-  teachers User[]
+  teachers User[] @relation("TeachingDepartments")
   classes CourseClass[]
   feedback Feedback[]
   @@unique([id, facultyId])
@@ -277,6 +284,7 @@ model Homeroom {
   major Major @relation(fields: [majorId], references: [id], onDelete: Restrict)
   advisor User @relation("Advisor", fields: [advisorId], references: [id], onDelete: Restrict)
   students User[] @relation("Students")
+  posts LearningPost[]
   @@unique([id, majorId])
   @@index([advisorId])
 }
@@ -327,4 +335,48 @@ model FeedbackFile {
   feedback   Feedback @relation(fields: [feedbackId], references: [id], onDelete: Cascade)
 
   @@index([feedbackId])
+}
+
+// Both foreign keys null denotes a shared library item.
+model LearningPost {
+  id String @id @default(uuid()) @db.Uuid
+  title String
+  message String?
+  url String?
+  fileName String?
+  fileSize Int?
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  authorId String @db.Uuid
+  classId String? @db.Uuid
+  homeroomId String? @db.Uuid
+  author User @relation(fields: [authorId], references: [id], onDelete: Restrict)
+  class CourseClass? @relation(fields: [classId], references: [id], onDelete: Cascade)
+  homeroom Homeroom? @relation(fields: [homeroomId], references: [id], onDelete: Cascade)
+  chunks LearningChunk[]
+  notices LearningNotice[]
+
+  @@index([classId, createdAt])
+  @@index([homeroomId, createdAt])
+}
+
+model LearningChunk {
+  postId String @db.Uuid
+  position Int
+  data Bytes
+  post LearningPost @relation(fields: [postId], references: [id], onDelete: Cascade)
+
+  @@id([postId, position])
+}
+
+model LearningNotice {
+  id String @id @default(uuid()) @db.Uuid
+  userId String @db.Uuid
+  postId String @db.Uuid
+  readAt DateTime? @db.Timestamptz(3)
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  post LearningPost @relation(fields: [postId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, postId])
+  @@index([userId, readAt])
 }

@@ -38,11 +38,11 @@ const authenticate = asyncHandler(async (req, res, next) => {
     select: {
       id: true,
       expiresAt: true,
-      user: { select: { id: true, role: true, locked: true } },
+      user: { select: { id: true, role: true, locked: true, approval: true } },
     },
   });
   const now = Date.now();
-  if (!session || session.user.locked || session.expiresAt.getTime() <= now || exp * 1000 <= now) {
+  if (!session || session.user.approval !== 'APPROVED' || session.user.locked || session.expiresAt.getTime() <= now || exp * 1000 <= now) {
     throw unauthenticated();
   }
   req.user = { id: session.user.id, role: session.user.role, sessionId: session.id };

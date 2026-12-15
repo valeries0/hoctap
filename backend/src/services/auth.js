@@ -1,3 +1,4 @@
+const { createHash } = require('node:crypto');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const prisma = require('../utils/prisma');
@@ -67,12 +68,17 @@ async function register(input) {
         fullName: input.fullName.trim(),
         passwordHash,
         role: 'STUDENT',
+        approval: 'PENDING',
         majorId: input.majorId,
       },
       select: userSelect,
     });
-    return createSession(tx, user);
+    return { user, approval: 'PENDING' };
   }).catch(handleUniqueError);
+}
+
+function sessionFingerprint(id) {
+  return createHash('sha256').update(id).digest('hex');
 }
 
 async function login(input) {
@@ -93,13 +99,70 @@ async function login(input) {
     // Kiểm lại thông tin đã xác thực sau khi lấy khóa để tránh cấp phiên bằng mật khẩu cũ.
     const user = await tx.user.findUnique({
       where: { id: account.id, ...where, passwordHash: account.passwordHash },
-      select: userSelect,
+      select: { ...userSelect, approval: true },
     });
     if (!user) throw invalidCredentials();
-    if (user.locked) {
-      throw new HttpError(403, 'Tài khoản đã bị khóa. Vui lòng liên hệ quản trị viên.', 'ACCOUNT_LOCKED');
+    const profile = checkAccess(user);
+    const now = new Date();
+    await tx.session.updateMany({
+      where: { userId: user.id, revokedAt: null, expiresAt: { lte: now } },
+      data: { revokedAt: now },
+    });
+    const active = await tx.session.findFirst({
+      where: { userId: user.id, revokedAt: null },
+      select: { id: true, createdAt: true },
+    });
+    if (active) {
+      // Không dùng claims sub/sid của access token cho vé xác nhận.
+      const challenge = jwt.sign({ accountId: user.id, previous: sessionFingerprint(active.id) }, process.env.JWT_SECRET,
+        { algorithm: 'HS256', audience: 'replace-session', expiresIn: 120 });
+      return { code: 'SESSION_CONFLICT', message: 'Tài khoản đang đăng nhập ở phiên khác.',
+        challenge, startedAt: active.createdAt };
     }
-    return createSession(tx, user);
+    return createSession(tx, profile);
+  });
+}
+
+function checkAccess({ approval, ...user }) {
+  if (user.locked) {
+    throw new HttpError(403, 'Tài khoản đã bị khóa. Vui lòng liên hệ quản trị viên.', 'ACCOUNT_LOCKED');
+  }
+  if (approval === 'PENDING') {
+    throw new HttpError(403, 'Tài khoản đang chờ quản trị viên xét duyệt.', 'ACCOUNT_PENDING');
+  }
+  if (approval !== 'APPROVED') {
+    throw new HttpError(403, 'Đăng ký đã bị từ chối. Vui lòng liên hệ quản trị viên.', 'ACCOUNT_REJECTED');
+  }
+  return user;
+}
+
+async function replaceSession({ challenge }) {
+  const stale = () => new HttpError(409, 'Phiên đã thay đổi hoặc yêu cầu hết hạn. Hãy đăng nhập lại.', 'STALE_CHALLENGE');
+  let claims;
+  try {
+    claims = jwt.verify(challenge, process.env.JWT_SECRET, { algorithms: ['HS256'], audience: 'replace-session' });
+  } catch {
+    throw stale();
+  }
+  const { accountId, previous } = claims;
+  return withTransaction(async tx => {
+    await lockUser(tx, accountId);
+    const user = await tx.user.findUnique({
+      where: { id: accountId }, select: { ...userSelect, approval: true },
+    });
+    if (!user || claims.exp * 1000 <= Date.now()) throw stale();
+    const profile = checkAccess(user);
+    const now = new Date();
+    const active = await tx.session.findFirst({
+      where: { userId: accountId, revokedAt: null, expiresAt: { gt: now } },
+      select: { id: true },
+    });
+    if (!active || sessionFingerprint(active.id) !== previous) throw stale();
+    await tx.session.update({
+      where: { id: active.id },
+      data: { revokedAt: now },
+    });
+    return createSession(tx, profile);
   });
 }
 
@@ -184,4 +247,4 @@ async function changePassword(actor, input) {
   });
 }
 
-module.exports = { register, login, logout, getMe, updateMe, privateProfile, changePassword };
+module.exports = { register, login, replaceSession, logout, getMe, updateMe, privateProfile, changePassword };

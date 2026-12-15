@@ -76,7 +76,7 @@ test.describe('Điểm danh xuyên hai vai trò R05', () => {
         .first();
 
     try {
-      await enrollStudent(fx, fx.student, course.id);
+      const student1Session = await enrollStudent(fx, fx.student, course.id);
       await enrollStudent(fx, student2, course.id);
 
       await loginViaUi(page, fx.teacher.email, fx.teacher.password);
@@ -180,6 +180,7 @@ test.describe('Điểm danh xuyên hai vai trò R05', () => {
 
       // Sinh viên đăng nhập xem lịch sử điểm danh, tải lại và kiểm tra đủ ba viewport.
       await logoutViaUi(page);
+      expect((await fx.request('/auth/logout', { method: 'POST', token: student1Session.token })).status).toBe(200);
       await loginViaUi(page, fx.student.code, fx.student.password);
       await page.goto(`/lop-cua-toi/${course.id}?tab=attendance`);
 
@@ -246,12 +247,14 @@ test.describe('Điểm danh xuyên hai vai trò R05', () => {
       });
       expect(forbiddenMine.status).toBe(403);
 
+      expect((await fx.request('/auth/logout', { method: 'POST', token: otherTeacherSession.token })).status).toBe(200);
       await loginViaUi(page, otherTeacher.email, otherTeacher.password);
       await page.goto(`/giang-day/lop/${course.id}?tab=attendance`);
       await expect(page.getByRole('alert')).toContainText('Không có quyền truy cập lớp học phần này');
       await expectNoHorizontalOverflow(page);
 
       await logoutViaUi(page);
+      expect((await fx.request('/auth/logout', { method: 'POST', token: outsiderSession.token })).status).toBe(200);
       await loginViaUi(page, outsiderStudent.email, outsiderStudent.password);
       await page.goto(`/lop-cua-toi/${course.id}?tab=attendance`);
       await expect(page.getByRole('alert')).toContainText('Không có quyền truy cập lớp học phần này');

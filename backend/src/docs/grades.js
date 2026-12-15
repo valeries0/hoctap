@@ -317,7 +317,7 @@ const schemas = {
       unreadCount: { type: 'integer', minimum: 0, example: 2 },
       items: {
         type: 'array',
-        items: { oneOf: [{ $ref: '#/components/schemas/NotificationItem' }, { $ref: '#/components/schemas/FeedbackNotice' }] },
+        items: { oneOf: [{ $ref: '#/components/schemas/NotificationItem' }, { $ref: '#/components/schemas/FeedbackNotice' }, { $ref: '#/components/schemas/LearningNotice' }] },
       },
     },
   },
@@ -424,7 +424,7 @@ const paths = {
     get: {
       tags: ['Thông báo'],
       summary: 'Danh sách thông báo của bản thân',
-      description: 'Trả về số thông báo chưa đọc và danh sách thông báo công bố điểm của tài khoản đang đăng nhập, mới nhất trước, không chứa điểm số.',
+      description: 'Trả về số thông báo chưa đọc và danh sách thông báo điểm, phản hồi, tài liệu và lớp hành chính của tài khoản đang đăng nhập, mới nhất trước, không chứa điểm số.',
       security: bearerSecurity,
       responses: {
         200: jsonResponse('Danh sách thông báo cá nhân.', 'NotificationListResponse'),
