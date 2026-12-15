@@ -135,28 +135,28 @@ function StudentAttendancePanel({ classId, user }) {
       >
         <div className='space-y-4'>
           <div className='grid grid-cols-2 gap-3 sm:grid-cols-4'>
-            <div className='rounded-[16px] border border-line bg-raised p-4 shadow-[var(--shadow-card)]'>
+            <div className='rounded-card border border-line bg-raised p-4 shadow-[var(--shadow-card)]'>
               <p className='flex items-center gap-1.5 text-xs font-medium text-fg-2'>
                 <CheckCircle2 className='h-4 w-4 shrink-0 text-success' strokeWidth={1.75} aria-hidden='true' />
                 <span>Có mặt</span>
               </p>
               <p className='mt-1.5 text-2xl font-bold text-success tabular-nums'>{present}</p>
             </div>
-            <div className='rounded-[16px] border border-line bg-raised p-4 shadow-[var(--shadow-card)]'>
+            <div className='rounded-card border border-line bg-raised p-4 shadow-[var(--shadow-card)]'>
               <p className='flex items-center gap-1.5 text-xs font-medium text-fg-2'>
                 <XCircle className='h-4 w-4 shrink-0 text-danger' strokeWidth={1.75} aria-hidden='true' />
                 <span>Vắng</span>
               </p>
               <p className='mt-1.5 text-2xl font-bold text-danger tabular-nums'>{absent}</p>
             </div>
-            <div className='rounded-[16px] border border-line bg-raised p-4 shadow-[var(--shadow-card)]'>
+            <div className='rounded-card border border-line bg-raised p-4 shadow-[var(--shadow-card)]'>
               <p className='flex items-center gap-1.5 text-xs font-medium text-fg-2'>
                 <FileCheck2 className='h-4 w-4 shrink-0 text-warning' strokeWidth={1.75} aria-hidden='true' />
                 <span>Có phép</span>
               </p>
               <p className='mt-1.5 text-2xl font-bold text-warning-fg tabular-nums'>{excused}</p>
             </div>
-            <div className='rounded-[16px] border border-line bg-raised p-4 shadow-[var(--shadow-card)]'>
+            <div className='rounded-card border border-line bg-raised p-4 shadow-[var(--shadow-card)]'>
               <p className='flex items-center gap-1.5 text-xs font-medium text-fg-2'>
                 <MinusCircle className='h-4 w-4 shrink-0 text-fg-2' strokeWidth={1.75} aria-hidden='true' />
                 <span>Chưa ghi nhận</span>
@@ -178,7 +178,7 @@ function StudentAttendancePanel({ classId, user }) {
                 {items.map((item, index) => (
                   <li
                     key={item.sessionId}
-                    className='flex items-center justify-between gap-3 rounded-[16px] border border-line bg-raised p-4 shadow-[var(--shadow-card)]'
+                    className='flex items-center justify-between gap-3 rounded-card border border-line bg-raised p-4 shadow-[var(--shadow-card)]'
                   >
                     <div className='min-w-0'>
                       <p className='text-xs font-medium text-fg-2 tabular-nums'>Buổi {index + 1}</p>
@@ -195,7 +195,7 @@ function StudentAttendancePanel({ classId, user }) {
                 tabIndex={0}
                 role='region'
                 aria-label='Bảng lịch sử điểm danh của tôi'
-                className='hidden overflow-x-auto rounded-[16px] border border-line bg-raised shadow-[var(--shadow-card)] md:block'
+                className='hidden overflow-x-auto rounded-card border border-line bg-raised shadow-[var(--shadow-card)] md:block'
               >
                 <table className='w-full min-w-[520px] border-collapse text-left'>
                   <thead className='sticky top-0 z-10 border-b border-line bg-canvas text-xs font-semibold text-fg-2'>
@@ -580,7 +580,7 @@ function TeacherAttendancePanel({ classId, user }) {
 
   return (
     <section aria-label='Quản lý điểm danh' className='space-y-4'>
-      <div className='rounded-[16px] border border-line bg-raised p-4 shadow-[var(--shadow-card)] sm:p-5'>
+      <div className='rounded-card border border-line bg-raised p-4 shadow-[var(--shadow-card)] sm:p-5'>
         <div className='flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between'>
           <div className='min-w-0 flex-1'>
             <div className='flex items-center gap-2'>
@@ -597,7 +597,7 @@ function TeacherAttendancePanel({ classId, user }) {
                   value={activeSessionId || ''}
                   onChange={event => handleSelectSession(event.target.value)}
                   disabled={sessionsQuery.isLoading || createSessionMutation.isPending}
-                  className='mt-1.5 min-h-11 w-full rounded-[10px] border border-line-2 bg-canvas px-3 py-2 text-sm font-medium text-fg focus:border-brand'
+                  className='mt-1.5 min-h-11 w-full rounded-input border border-line-2 bg-canvas px-3 py-2 text-sm font-medium text-fg focus:border-brand'
                 >
                   {sessions.map((item, index) => (
                     <option key={item.id} value={item.id}>
@@ -636,7 +636,7 @@ function TeacherAttendancePanel({ classId, user }) {
                   if (dateError) setDateError(null);
                 }}
                 disabled={createSessionMutation.isPending}
-                className='min-h-11 w-full rounded-[10px] border border-line-2 bg-canvas px-3 py-2 text-sm text-fg tabular-nums focus:border-brand'
+                className='min-h-11 w-full rounded-input border border-line-2 bg-canvas px-3 py-2 text-sm text-fg tabular-nums focus:border-brand'
               />
             </FormField>
             <div className='sm:pt-6'>
@@ -658,7 +658,7 @@ function TeacherAttendancePanel({ classId, user }) {
 
       <div aria-live='polite' className='empty:hidden'>
         {notice ? (
-          <div className='flex items-start gap-2 rounded-[16px] border border-success/40 bg-raised px-4 py-3 text-sm font-medium text-success shadow-[var(--shadow-card)]'>
+          <div className='flex items-start gap-2 rounded-card border border-success/40 bg-raised px-4 py-3 text-sm font-medium text-success shadow-[var(--shadow-card)]'>
             <CheckCircle2 className='mt-0.5 h-5 w-5 shrink-0' strokeWidth={1.75} aria-hidden='true' />
             <span className='min-w-0 flex-1 [overflow-wrap:anywhere]'>{notice}</span>
           </div>
@@ -668,7 +668,7 @@ function TeacherAttendancePanel({ classId, user }) {
       {staleConflict ? (
         <div
           role='alert'
-          className='rounded-[16px] border border-warning bg-raised p-4 shadow-[var(--shadow-card)]'
+          className='rounded-card border border-warning bg-raised p-4 shadow-[var(--shadow-card)]'
         >
           <div className='flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between'>
             <div className='flex items-start gap-3'>
@@ -711,7 +711,7 @@ function TeacherAttendancePanel({ classId, user }) {
       {actionError ? (
         <div
           role='alert'
-          className='flex items-start gap-2 rounded-[16px] border border-danger/50 bg-raised px-4 py-3 text-sm font-medium text-danger shadow-[var(--shadow-card)]'
+          className='flex items-start gap-2 rounded-card border border-danger/50 bg-raised px-4 py-3 text-sm font-medium text-danger shadow-[var(--shadow-card)]'
         >
           <AlertCircle className='mt-0.5 h-5 w-5 shrink-0' strokeWidth={1.75} aria-hidden='true' />
           <span className='min-w-0 flex-1 [overflow-wrap:anywhere]'>{actionError}</span>
@@ -758,7 +758,7 @@ function TeacherAttendancePanel({ classId, user }) {
       >
         <Dialog.Portal>
           <Dialog.Overlay className='fixed inset-0 z-40 bg-slate-950/50 backdrop-blur-[1px]' />
-          <Dialog.Content className='fixed top-1/2 left-1/2 z-50 max-h-[calc(100vh-2rem)] w-[calc(100%-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-[20px] border border-line bg-raised p-6 shadow-[var(--shadow-dialog)] focus:outline-none'>
+          <Dialog.Content className='fixed top-1/2 left-1/2 z-50 max-h-[calc(100vh-2rem)] w-[calc(100%-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-dialog border border-line bg-raised p-6 shadow-[var(--shadow-dialog)] focus:outline-none'>
             <div className='flex items-start justify-between gap-3'>
               <Dialog.Title className='min-w-0 flex-1 text-lg font-semibold text-fg'>
                 Thay đổi điểm danh chưa được lưu
@@ -807,7 +807,7 @@ export default function AttendancePanel({ classId }) {
   return (
     <div
       role='alert'
-      className='flex items-start gap-3 rounded-[16px] border border-danger/50 bg-raised p-5 shadow-[var(--shadow-card)]'
+      className='flex items-start gap-3 rounded-card border border-danger/50 bg-raised p-5 shadow-[var(--shadow-card)]'
     >
       <ShieldAlert className='mt-0.5 h-5 w-5 shrink-0 text-danger' strokeWidth={1.75} aria-hidden='true' />
       <div className='space-y-1'>

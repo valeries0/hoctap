@@ -108,7 +108,7 @@ export function KpiCard({ label, value, hint, icon: Icon, tone = 'default', clas
   return (
     <article
       className={cn(
-        'flex min-w-0 flex-col justify-between rounded-[16px] border border-line bg-raised p-4 shadow-[var(--shadow-card)]',
+        'flex min-w-0 flex-col justify-between rounded-card border border-line bg-raised p-4 shadow-[var(--shadow-card)]',
         className
       )}
     >
@@ -156,13 +156,13 @@ export function TermFilterBar({
 
   const hasFilter = Boolean(academicYear || semester);
   const selectClass =
-    'h-11 w-full rounded-[10px] border border-line-2 bg-canvas px-3 text-sm text-fg focus:border-brand disabled:cursor-not-allowed disabled:opacity-60';
+    'h-11 w-full rounded-input border border-line-2 bg-canvas px-3 text-sm text-fg focus:border-brand disabled:cursor-not-allowed disabled:opacity-60';
 
   return (
     <section
       aria-label='Bộ lọc năm học và học kỳ'
       className={cn(
-        'rounded-[16px] border border-line bg-raised p-4 shadow-[var(--shadow-card)]',
+        'rounded-card border border-line bg-raised p-4 shadow-[var(--shadow-card)]',
         className
       )}
     >
@@ -238,7 +238,7 @@ export function ScoreHistogramChart({
     <section
       aria-labelledby={headingId}
       className={cn(
-        'flex min-w-0 flex-col rounded-[16px] border border-line bg-raised p-4 shadow-[var(--shadow-card)] sm:p-5',
+        'flex min-w-0 flex-col rounded-card border border-line bg-raised p-4 shadow-[var(--shadow-card)] sm:p-5',
         className
       )}
     >
@@ -400,7 +400,7 @@ export function SegmentedBarChart({
     <section
       aria-labelledby={headingId}
       className={cn(
-        'flex min-w-0 flex-col rounded-[16px] border border-line bg-raised p-4 shadow-[var(--shadow-card)] sm:p-5',
+        'flex min-w-0 flex-col rounded-card border border-line bg-raised p-4 shadow-[var(--shadow-card)] sm:p-5',
         className
       )}
     >

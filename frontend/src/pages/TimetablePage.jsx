@@ -433,10 +433,10 @@ export default function TimetablePage() {
   }, [hasFilters, isCurrentWeek, isTeacher, sessionNoun, weekRangeLabel, terms.length, classesListPath]);
 
   const selectClass =
-    'min-h-11 w-full min-w-0 rounded-[10px] border border-line-2 bg-canvas px-3 py-2 text-sm text-fg focus:border-brand';
+    'min-h-11 w-full min-w-0 rounded-input border border-line-2 bg-canvas px-3 py-2 text-sm text-fg focus:border-brand';
 
   return (
-    <div className='mx-auto w-full min-w-0 max-w-7xl space-y-5'>
+    <div className='w-full min-w-0 space-y-panel'>
       <header className='flex flex-wrap items-start justify-between gap-3'>
         <div className='min-w-0 space-y-1'>
           <h1>{isTeacher ? 'Lịch giảng dạy' : 'Lịch học'}</h1>
@@ -456,7 +456,7 @@ export default function TimetablePage() {
 
       <section
         aria-label='Điều khiển tuần và bộ lọc thời khóa biểu'
-        className='space-y-4 rounded-[16px] border border-line bg-raised p-4 shadow-[var(--shadow-card)]'
+        className='space-y-4 rounded-card border border-line bg-raised p-4 shadow-[var(--shadow-card)]'
       >
         <div className='flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between'>
           <div className='flex flex-wrap items-center gap-2'>
@@ -628,7 +628,7 @@ export default function TimetablePage() {
           <div
             role='group'
             aria-label='Chọn thứ trong tuần từ Thứ 2 đến Chủ nhật'
-            className='grid grid-cols-7 gap-1 rounded-[16px] border border-line bg-raised p-1.5 shadow-[var(--shadow-card)]'
+            className='grid grid-cols-7 gap-1 rounded-card border border-line bg-raised p-1.5 shadow-[var(--shadow-card)]'
           >
             {days.map(day => {
               const isSelected = day.date === activeDay.date;
@@ -669,7 +669,7 @@ export default function TimetablePage() {
             })}
           </div>
 
-          <div className='space-y-3 rounded-[16px] border border-line bg-raised p-4 shadow-[var(--shadow-card)]'>
+          <div className='space-y-3 rounded-card border border-line bg-raised p-4 shadow-[var(--shadow-card)]'>
             <div className='flex flex-wrap items-center justify-between gap-2 border-b border-line pb-3'>
               <div className='flex flex-wrap items-center gap-2'>
                 <h2 className='text-base font-semibold text-fg'>
@@ -773,7 +773,7 @@ export default function TimetablePage() {
             role='region'
             aria-label='Bảng lịch tuần từ Thứ 2 đến Chủ nhật'
             tabIndex={0}
-            className='w-full overflow-x-auto rounded-[16px] border border-line bg-raised shadow-[var(--shadow-card)]'
+            className='w-full overflow-x-auto rounded-card border border-line bg-raised shadow-[var(--shadow-card)]'
           >
             <div className='grid min-w-[840px] grid-cols-7 divide-x divide-line xl:min-w-0'>
               {days.map(day => (

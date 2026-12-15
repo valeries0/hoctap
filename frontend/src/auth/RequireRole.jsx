@@ -44,7 +44,7 @@ export function RequireRole({ roles, children }) {
       <section
         role='alert'
         aria-labelledby='forbidden-title'
-        className='mx-auto my-8 max-w-lg rounded-[16px] border border-line bg-raised p-6 shadow-[var(--shadow-card)] sm:p-8'
+        className='mx-auto my-8 max-w-lg rounded-card border border-line bg-raised p-6 shadow-[var(--shadow-card)] sm:p-8'
       >
         <div className='flex items-start gap-3'>
           <span className='flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-danger/40 bg-canvas text-danger'>

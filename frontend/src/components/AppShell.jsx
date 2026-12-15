@@ -273,7 +273,7 @@ export default function AppShell({ children, bell = null, title }) {
         </a>
 
         <header className='sticky top-0 z-30 h-16 border-b border-line bg-raised'>
-          <div className='mx-auto flex h-full max-w-[1440px] items-center justify-between gap-2 px-4 md:gap-4 md:px-5 lg:px-6'>
+          <div className='flex h-full items-center justify-between gap-2 px-4 md:gap-4'>
             <div className='flex min-w-0 items-center gap-2 md:gap-3'>
               <Dialog.Root open={drawerOpen} onOpenChange={setDrawerOpen}>
                 <Dialog.Trigger asChild>
@@ -383,7 +383,7 @@ export default function AppShell({ children, bell = null, title }) {
                   placeholder={searchConfig.placeholder}
                   aria-invalid={searchError ? 'true' : undefined}
                   aria-describedby={searchError ? searchErrorId : undefined}
-                  className='h-11 w-full rounded-[10px] border border-line-2 bg-canvas py-2 pr-3 pl-10 text-sm text-fg placeholder:text-fg-2 focus:border-brand'
+                  className='h-11 w-full rounded-input border border-line-2 bg-canvas py-2 pr-3 pl-10 text-sm text-fg placeholder:text-fg-2 focus:border-brand'
                 />
                 {searchError ? (
                   <p
@@ -430,7 +430,7 @@ export default function AppShell({ children, bell = null, title }) {
                     <DropdownMenu.Content
                       align='end'
                       sideOffset={8}
-                      className='z-50 w-64 rounded-[16px] border border-line bg-raised p-1.5 shadow-[var(--shadow-dialog)]'
+                      className='z-50 w-64 rounded-card border border-line bg-raised p-1.5 shadow-[var(--shadow-dialog)]'
                     >
                       <div className='border-b border-line px-3 py-2.5'>
                         <p className='truncate text-sm font-semibold text-fg'>{user.fullName}</p>
@@ -474,11 +474,11 @@ export default function AppShell({ children, bell = null, title }) {
           </div>
         </header>
 
-        <div className='mx-auto flex w-full max-w-[1440px] min-h-[calc(100vh-4rem)]'>
+        <div className='flex w-full min-h-[calc(100vh-4rem)]'>
           <aside
             aria-label='Thanh điều hướng'
             className={cn(
-              'hidden shrink-0 flex-col border-r border-line bg-raised transition-[width] duration-150 lg:flex',
+              'sticky top-16 hidden h-[calc(100dvh-4rem)] shrink-0 flex-col overflow-y-auto border-r border-line bg-raised transition-[width] duration-150 lg:flex',
               collapsed ? 'w-[72px]' : 'w-60'
             )}
           >
@@ -505,7 +505,7 @@ export default function AppShell({ children, bell = null, title }) {
           <main
             id='main-content'
             tabIndex={-1}
-            className='min-w-0 flex-1 px-4 py-4 pb-24 focus:outline-none md:px-5 md:py-6 md:pb-8 lg:px-6'
+            className='min-w-0 flex-1 px-4 py-4 pb-24 focus:outline-none md:pb-8'
           >
             {children}
           </main>

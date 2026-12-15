@@ -128,7 +128,7 @@ export function Feedback({
         role="status"
         aria-live="polite"
         className={cn(
-          'rounded-[16px] border border-line bg-raised p-6 shadow-[var(--shadow-card)]',
+          'rounded-card border border-line bg-raised p-6 shadow-[var(--shadow-card)]',
           className
         )}
       >
@@ -151,7 +151,7 @@ export function Feedback({
       <div
         role="alert"
         className={cn(
-          'rounded-[16px] border border-danger/60 bg-raised p-6 shadow-[var(--shadow-card)]',
+          'rounded-card border border-danger/60 bg-raised p-6 shadow-[var(--shadow-card)]',
           className
         )}
       >
@@ -183,7 +183,7 @@ export function Feedback({
     return (
       <div
         className={cn(
-          'rounded-[16px] border border-line bg-raised p-8 text-center shadow-[var(--shadow-card)]',
+          'rounded-card border border-line bg-raised p-8 text-center shadow-[var(--shadow-card)]',
           className
         )}
       >

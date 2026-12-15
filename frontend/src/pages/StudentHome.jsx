@@ -100,7 +100,7 @@ function SummaryCard({ label, value, hint, icon: Icon, tone = 'default', to }) {
     return (
       <Link
         to={to}
-        className='flex min-w-0 flex-col justify-between rounded-[16px] border border-line bg-raised p-4 shadow-[var(--shadow-card)] motion-safe:transition-colors motion-safe:duration-150 hover:border-brand hover:bg-hover'
+        className='flex min-w-0 flex-col justify-between rounded-card border border-line bg-raised p-4 shadow-[var(--shadow-card)] motion-safe:transition-colors motion-safe:duration-150 hover:border-brand hover:bg-hover'
       >
         {content}
       </Link>
@@ -108,7 +108,7 @@ function SummaryCard({ label, value, hint, icon: Icon, tone = 'default', to }) {
   }
 
   return (
-    <article className='flex min-w-0 flex-col justify-between rounded-[16px] border border-line bg-raised p-4 shadow-[var(--shadow-card)]'>
+    <article className='flex min-w-0 flex-col justify-between rounded-card border border-line bg-raised p-4 shadow-[var(--shadow-card)]'>
       {content}
     </article>
   );
@@ -188,7 +188,7 @@ export default function StudentHome() {
   }
 
   return (
-    <div className='mx-auto w-full min-w-0 max-w-7xl space-y-5'>
+    <div className='w-full min-w-0 space-y-panel'>
       <header className='flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between'>
         <div className='min-w-0 space-y-1'>
           <h1>Trang chủ</h1>
@@ -224,8 +224,8 @@ export default function StudentHome() {
         error={dashboardQuery.error}
         onRetry={() => dashboardQuery.refetch()}
       >
-        <div className='space-y-5'>
-          <section aria-label='Chỉ số học tập nhanh' className='grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4'>
+        <div className='space-y-panel'>
+          <section aria-label='Chỉ số học tập nhanh' className='grid grid-cols-2 gap-2 lg:grid-cols-4'>
             <SummaryCard
               label='Lớp đang học'
               value={String(classes.length)}
@@ -262,130 +262,130 @@ export default function StudentHome() {
             />
           </section>
 
-          <div className='grid min-w-0 grid-cols-1 gap-5 lg:grid-cols-12'>
-            <section
-              aria-label='Lớp học phần đang học'
-              className='space-y-4 rounded-[16px] border border-line bg-raised p-4 shadow-[var(--shadow-card)] sm:p-5 lg:col-span-7'
-            >
-              <div className='flex flex-wrap items-center justify-between gap-2'>
-                <div className='flex items-center gap-2'>
-                  <BookOpen className='h-5 w-5 shrink-0 text-brand' strokeWidth={1.75} aria-hidden='true' />
-                  <h2 className='text-base font-semibold text-fg'>Lớp đang học</h2>
-                  <span className='inline-flex items-center rounded-full border border-line bg-canvas px-2 py-0.5 text-xs font-semibold text-fg tabular-nums'>
-                    {classes.length}
-                  </span>
-                </div>
-                <Button variant='ghost' size='sm' to='/lop-cua-toi' iconRight={ArrowRight}>
-                  Xem tất cả
+          <section
+            aria-label='Lớp học phần đang học'
+            className='@container space-y-2'
+          >
+            <div className='flex flex-wrap items-center justify-between gap-2'>
+              <div className='flex items-center gap-2'>
+                <BookOpen className='h-5 w-5 shrink-0 text-brand' strokeWidth={1.75} aria-hidden='true' />
+                <h2 className='text-base font-semibold text-fg'>Lớp đang học</h2>
+                <span className='inline-flex items-center rounded-full border border-line bg-canvas px-2 py-0.5 text-xs font-semibold text-fg tabular-nums'>
+                  {classes.length}
+                </span>
+              </div>
+              <Button variant='ghost' size='sm' to='/lop-cua-toi' iconRight={ArrowRight}>
+                Xem tất cả
+              </Button>
+            </div>
+
+            {classes.length === 0 ? (
+              <div className='flex flex-col items-center gap-3 rounded-xl border border-line bg-canvas px-4 py-8 text-center'>
+                <p className='text-sm font-medium text-fg'>Bạn chưa đăng ký lớp học phần nào</p>
+                <p className='max-w-sm text-xs text-fg-2'>
+                  Tìm và đăng ký các lớp đang mở để theo dõi lịch học, điểm danh và kết quả học tập.
+                </p>
+                <Button variant='brand' size='sm' icon={Search} to='/tim-lop'>
+                  Tìm lớp học phần
                 </Button>
               </div>
+            ) : (
+              <div className='grid grid-cols-1 gap-2 @min-[620px]:grid-cols-2 @min-[1240px]:grid-cols-4'>
+                {classes.map(cls => {
+                  const absentCount = absentByClassId.get(cls.id) || 0;
+                  const slots = Array.isArray(cls.slots) ? cls.slots : [];
+                  const stripClass = getSemesterStrip(cls.academicYear, cls.semester);
 
-              {classes.length === 0 ? (
-                <div className='flex flex-col items-center gap-3 rounded-xl border border-line bg-canvas px-4 py-8 text-center'>
-                  <p className='text-sm font-medium text-fg'>Bạn chưa đăng ký lớp học phần nào</p>
-                  <p className='max-w-sm text-xs text-fg-2'>
-                    Tìm và đăng ký các lớp đang mở để theo dõi lịch học, điểm danh và kết quả học tập.
-                  </p>
-                  <Button variant='brand' size='sm' icon={Search} to='/tim-lop'>
-                    Tìm lớp học phần
-                  </Button>
-                </div>
-              ) : (
-                <div className='grid grid-cols-1 gap-3 sm:grid-cols-2'>
-                  {classes.map(cls => {
-                    const absentCount = absentByClassId.get(cls.id) || 0;
-                    const slots = Array.isArray(cls.slots) ? cls.slots : [];
-                    const stripClass = getSemesterStrip(cls.academicYear, cls.semester);
-
-                    return (
-                      <article
-                        key={cls.id}
-                        className='flex min-w-0 flex-col overflow-hidden rounded-xl border border-line bg-canvas'
-                      >
-                        <div className={cn('h-1 w-full shrink-0', stripClass)} aria-hidden='true' />
-                        <div className='flex flex-1 flex-col gap-3 p-3.5'>
-                          <div className='space-y-1.5'>
-                            <div className='flex flex-wrap items-center justify-between gap-1.5'>
-                              <span className='inline-flex items-center rounded-md border border-line bg-raised px-2 py-0.5 text-xs font-semibold text-fg tabular-nums'>
-                                {cls.code}
-                              </span>
-                              <span
-                                className={cn(
-                                  'inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-medium tabular-nums',
-                                  absentCount > 0
-                                    ? 'border-danger/40 bg-raised text-danger'
-                                    : 'border-success/40 bg-raised text-success'
-                                )}
-                              >
-                                {absentCount > 0 ? (
-                                  <XCircle className='h-3 w-3 shrink-0' strokeWidth={2} aria-hidden='true' />
-                                ) : (
-                                  <CheckCircle2 className='h-3 w-3 shrink-0' strokeWidth={2} aria-hidden='true' />
-                                )}
-                                <span>Vắng: {absentCount}</span>
-                              </span>
-                            </div>
-
-                            <h3 className='text-sm font-semibold text-fg [overflow-wrap:anywhere]'>
-                              {cls.name}
-                            </h3>
-                            <p className='text-xs text-fg-2 tabular-nums'>
-                              {cls.semester} · {cls.academicYear}
-                            </p>
+                  return (
+                    <article
+                      key={cls.id}
+                      className='flex min-w-0 flex-col overflow-hidden rounded-card border border-line bg-raised shadow-card'
+                    >
+                      <div className={cn('h-1 w-full shrink-0', stripClass)} aria-hidden='true' />
+                      <div className='flex flex-1 flex-col gap-3 p-3.5'>
+                        <div className='space-y-1.5'>
+                          <div className='flex flex-wrap items-center justify-between gap-1.5'>
+                            <span className='inline-flex items-center rounded-md border border-line bg-raised px-2 py-0.5 text-xs font-semibold text-fg tabular-nums'>
+                              {cls.code}
+                            </span>
+                            <span
+                              className={cn(
+                                'inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-medium tabular-nums',
+                                absentCount > 0
+                                  ? 'border-danger/40 bg-raised text-danger'
+                                  : 'border-success/40 bg-raised text-success'
+                              )}
+                            >
+                              {absentCount > 0 ? (
+                                <XCircle className='h-3 w-3 shrink-0' strokeWidth={2} aria-hidden='true' />
+                              ) : (
+                                <CheckCircle2 className='h-3 w-3 shrink-0' strokeWidth={2} aria-hidden='true' />
+                              )}
+                              <span>Vắng: {absentCount}</span>
+                            </span>
                           </div>
 
-                          <div className='space-y-1 text-xs text-fg-2'>
-                            {cls.teacher ? (
-                              <p className='flex items-center gap-1.5'>
-                                <User className='h-3.5 w-3.5 shrink-0' strokeWidth={1.75} aria-hidden='true' />
-                                <span className='truncate text-fg'>{cls.teacher.fullName}</span>
-                              </p>
-                            ) : null}
-                            {slots.length > 0 ? (
-                              <p className='flex items-start gap-1.5 tabular-nums'>
-                                <Clock className='mt-0.5 h-3.5 w-3.5 shrink-0' strokeWidth={1.75} aria-hidden='true' />
-                                <span className='min-w-0 flex-1 [overflow-wrap:anywhere]'>
-                                  {slots.map(formatSlot).join(' · ')}
-                                </span>
-                              </p>
-                            ) : null}
-                          </div>
-
-                          <div className='mt-auto flex flex-wrap items-center gap-1.5 border-t border-line pt-2.5'>
-                            <Button
-                              variant='brand'
-                              size='xs'
-                              to={`/lop-cua-toi/${cls.id}`}
-                              iconRight={ArrowRight}
-                            >
-                              Xem lớp
-                            </Button>
-                            <Button
-                              variant='outline'
-                              size='xs'
-                              to={`/lop-cua-toi/${cls.id}?tab=attendance`}
-                            >
-                              Điểm danh
-                            </Button>
-                            <Button
-                              variant='outline'
-                              size='xs'
-                              to={`/lop-cua-toi/${cls.id}?tab=results`}
-                            >
-                              Kết quả
-                            </Button>
-                          </div>
+                          <h3 className='text-sm font-semibold text-fg [overflow-wrap:anywhere]'>
+                            {cls.name}
+                          </h3>
+                          <p className='text-xs text-fg-2 tabular-nums'>
+                            {cls.semester} · {cls.academicYear}
+                          </p>
                         </div>
-                      </article>
-                    );
-                  })}
-                </div>
-              )}
-            </section>
 
+                        <div className='space-y-1 text-xs text-fg-2'>
+                          {cls.teacher ? (
+                            <p className='flex items-center gap-1.5'>
+                              <User className='h-3.5 w-3.5 shrink-0' strokeWidth={1.75} aria-hidden='true' />
+                              <span className='truncate text-fg'>{cls.teacher.fullName}</span>
+                            </p>
+                          ) : null}
+                          {slots.length > 0 ? (
+                            <p className='flex items-start gap-1.5 tabular-nums'>
+                              <Clock className='mt-0.5 h-3.5 w-3.5 shrink-0' strokeWidth={1.75} aria-hidden='true' />
+                              <span className='min-w-0 flex-1 [overflow-wrap:anywhere]'>
+                                {slots.map(formatSlot).join(' · ')}
+                              </span>
+                            </p>
+                          ) : null}
+                        </div>
+
+                        <div className='mt-auto flex flex-wrap items-center gap-1.5 border-t border-line pt-2.5'>
+                          <Button
+                            variant='brand'
+                            size='xs'
+                            to={`/lop-cua-toi/${cls.id}`}
+                            iconRight={ArrowRight}
+                          >
+                            Xem lớp
+                          </Button>
+                          <Button
+                            variant='outline'
+                            size='xs'
+                            to={`/lop-cua-toi/${cls.id}?tab=attendance`}
+                          >
+                            Điểm danh
+                          </Button>
+                          <Button
+                            variant='outline'
+                            size='xs'
+                            to={`/lop-cua-toi/${cls.id}?tab=results`}
+                          >
+                            Kết quả
+                          </Button>
+                        </div>
+                      </div>
+                    </article>
+                  );
+                })}
+              </div>
+            )}
+          </section>
+
+          <div className='grid min-w-0 gap-2 md:grid-cols-2 2xl:grid-cols-4'>
             <section
               aria-label='Lịch học hôm nay'
-              className='space-y-4 rounded-[16px] border border-line bg-raised p-4 shadow-[var(--shadow-card)] sm:p-5 lg:col-span-5'
+              className='min-w-0 space-y-2 rounded-card border border-line bg-raised p-3 shadow-card'
             >
               <div className='flex flex-wrap items-center justify-between gap-2'>
                 <div className='min-w-0'>
@@ -445,14 +445,11 @@ export default function StudentHome() {
                 </ul>
               )}
             </section>
-          </div>
-
-          <div className='grid min-w-0 grid-cols-1 gap-5 lg:grid-cols-12'>
             <section
               aria-label='Tóm tắt chuyên cần theo lớp'
-              className='space-y-4 rounded-[16px] border border-line bg-raised p-4 shadow-[var(--shadow-card)] sm:p-5 lg:col-span-5'
+              className='min-w-0 space-y-2 rounded-card border border-line bg-raised p-3 shadow-card'
             >
-              <div className='flex flex-wrap items-center justify-between gap-2'>
+              <div className='flex min-h-11 flex-wrap items-center justify-between gap-2'>
                 <div className='flex items-center gap-2'>
                   <ClipboardCheck className='h-5 w-5 shrink-0 text-brand' strokeWidth={1.75} aria-hidden='true' />
                   <h2 className='text-base font-semibold text-fg'>Chuyên cần theo lớp</h2>
@@ -505,7 +502,7 @@ export default function StudentHome() {
 
             <section
               aria-label='Thông báo gần đây'
-              className='space-y-4 rounded-[16px] border border-line bg-raised p-4 shadow-[var(--shadow-card)] sm:p-5 lg:col-span-7'
+              className='min-w-0 space-y-2 rounded-card border border-line bg-raised p-3 shadow-card md:col-span-2'
             >
               <div className='flex flex-wrap items-center justify-between gap-2'>
                 <div className='flex items-center gap-2'>

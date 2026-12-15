@@ -547,7 +547,7 @@ export default function GradebookPanel({ classId, configTrigger = null }) {
     return (
       <div
         role='alert'
-        className='flex items-start gap-3 rounded-[16px] border border-line bg-raised p-6 shadow-[var(--shadow-card)]'
+        className='flex items-start gap-3 rounded-card border border-line bg-raised p-6 shadow-[var(--shadow-card)]'
       >
         <ShieldAlert className='mt-0.5 h-5 w-5 shrink-0 text-danger' strokeWidth={1.75} aria-hidden='true' />
         <p className='text-sm text-fg-2'>Chỉ giảng viên phụ trách lớp học phần mới có thể quản lý bảng điểm.</p>
@@ -564,7 +564,7 @@ export default function GradebookPanel({ classId, configTrigger = null }) {
 
   return (
     <section aria-label='Bảng điểm giảng viên' className='space-y-4'>
-      <div className='rounded-[16px] border border-line bg-raised p-4 shadow-[var(--shadow-card)] sm:p-5'>
+      <div className='rounded-card border border-line bg-raised p-4 shadow-[var(--shadow-card)] sm:p-5'>
         <div className='flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between'>
           <div className='min-w-0 space-y-2'>
             <div className='flex flex-wrap items-center gap-2'>
@@ -681,7 +681,7 @@ export default function GradebookPanel({ classId, configTrigger = null }) {
 
       <div aria-live='polite' className='empty:hidden'>
         {notice ? (
-          <div className='flex items-start gap-2 rounded-[16px] border border-success/40 bg-raised px-4 py-3 text-sm font-medium text-success shadow-[var(--shadow-card)]'>
+          <div className='flex items-start gap-2 rounded-card border border-success/40 bg-raised px-4 py-3 text-sm font-medium text-success shadow-[var(--shadow-card)]'>
             <CheckCircle2 className='mt-0.5 h-5 w-5 shrink-0' strokeWidth={1.75} aria-hidden='true' />
             <span className='min-w-0 flex-1 [overflow-wrap:anywhere]'>{notice}</span>
           </div>
@@ -691,7 +691,7 @@ export default function GradebookPanel({ classId, configTrigger = null }) {
       {staleConflict ? (
         <div
           role='alert'
-          className='rounded-[16px] border border-warning bg-raised p-4 shadow-[var(--shadow-card)]'
+          className='rounded-card border border-warning bg-raised p-4 shadow-[var(--shadow-card)]'
         >
           <div className='flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between'>
             <div className='flex items-start gap-3'>
@@ -734,7 +734,7 @@ export default function GradebookPanel({ classId, configTrigger = null }) {
       {actionError ? (
         <div
           role='alert'
-          className='flex items-start gap-2 rounded-[16px] border border-danger/50 bg-raised px-4 py-3 text-sm font-medium text-danger shadow-[var(--shadow-card)]'
+          className='flex items-start gap-2 rounded-card border border-danger/50 bg-raised px-4 py-3 text-sm font-medium text-danger shadow-[var(--shadow-card)]'
         >
           <AlertCircle className='mt-0.5 h-5 w-5 shrink-0' strokeWidth={1.75} aria-hidden='true' />
           <span className='min-w-0 flex-1 [overflow-wrap:anywhere]'>{actionError}</span>
@@ -765,7 +765,7 @@ export default function GradebookPanel({ classId, configTrigger = null }) {
         <Dialog.Root open={configOpen} onOpenChange={setConfigOpen}>
           <Dialog.Portal>
             <Dialog.Overlay className='fixed inset-0 z-40 bg-slate-950/50 backdrop-blur-[1px]' />
-            <Dialog.Content className='fixed top-1/2 left-1/2 z-50 max-h-[calc(100vh-2rem)] w-[calc(100%-2rem)] max-w-2xl -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-[20px] border border-line bg-raised p-6 shadow-[var(--shadow-dialog)] focus:outline-none'>
+            <Dialog.Content className='fixed top-1/2 left-1/2 z-50 max-h-[calc(100vh-2rem)] w-[calc(100%-2rem)] max-w-2xl -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-dialog border border-line bg-raised p-6 shadow-[var(--shadow-dialog)] focus:outline-none'>
               <div className='flex items-start justify-between gap-3'>
                 <div className='min-w-0 flex-1'>
                   <Dialog.Title className='text-lg font-semibold text-fg'>

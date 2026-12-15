@@ -180,7 +180,7 @@ function TeacherDashboardView({
   const hasTermFilter = Boolean(academicYear || semester);
 
   return (
-    <div className='space-y-5'>
+    <div className='space-y-panel'>
       <header className='flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between'>
         <div className='min-w-0'>
           <h1>Tổng quan giảng dạy</h1>
@@ -214,7 +214,7 @@ function TeacherDashboardView({
         onClear={onClearTerm}
       />
 
-      <div className='grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4'>
+      <div className='grid grid-cols-2 gap-2 lg:grid-cols-4'>
         <KpiCard
           label='Sĩ số đang học'
           value={formatInt(enrolledCount)}
@@ -247,7 +247,7 @@ function TeacherDashboardView({
         />
       </div>
 
-      <div className='grid min-w-0 grid-cols-1 gap-5 lg:grid-cols-12'>
+      <div className='grid min-w-0 grid-cols-1 gap-panel lg:grid-cols-4'>
         <ScoreHistogramChart
           histogram={histogram}
           selectedBucket={chartFilter?.type === 'bucket' ? chartFilter.value : null}
@@ -257,10 +257,10 @@ function TeacherDashboardView({
           unitLabel='lượt học'
           title='Phổ điểm các lớp phụ trách'
           subtitle='Chọn một cột để lọc các lớp có sinh viên thuộc khoảng điểm đó.'
-          className='lg:col-span-7'
+          className='lg:col-span-2'
         />
 
-        <div className='space-y-5 lg:col-span-5'>
+        <div className='space-y-panel lg:col-span-2'>
           <SegmentedBarChart
             title='Kết quả học tập'
             subtitle='Chọn nhóm để lọc danh sách lớp phụ trách.'
@@ -285,7 +285,7 @@ function TeacherDashboardView({
 
       <section
         aria-label='Danh sách lớp phụ trách'
-        className='rounded-[16px] border border-line bg-raised p-4 shadow-[var(--shadow-card)] sm:p-5'
+        className='rounded-card border border-line bg-raised p-4 shadow-[var(--shadow-card)] sm:p-5'
       >
         <div className='flex flex-wrap items-center justify-between gap-3'>
           <div className='min-w-0'>
@@ -494,7 +494,7 @@ function AdminDashboardView({
   })}`;
 
   return (
-    <div className='space-y-5'>
+    <div className='space-y-panel'>
       <header className='flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between'>
         <div className='min-w-0'>
           <h1>Tổng quan quản trị</h1>
@@ -531,7 +531,7 @@ function AdminDashboardView({
         onClear={onClearTerm}
       />
 
-      <div className='grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4'>
+      <div className='grid grid-cols-2 gap-2 lg:grid-cols-4'>
         <KpiCard
           label='Tổng tài khoản'
           value={formatInt(userCount)}
@@ -560,8 +560,8 @@ function AdminDashboardView({
         />
       </div>
 
-      <div className='grid min-w-0 grid-cols-1 gap-5 lg:grid-cols-12'>
-        <div className='space-y-5 lg:col-span-7'>
+      <div className='grid min-w-0 grid-cols-1 gap-panel lg:grid-cols-4'>
+        <div className='space-y-panel lg:col-span-2'>
           <SegmentedBarChart
             title='Tiến độ công bố điểm'
             subtitle='Chọn trạng thái để lọc danh sách lớp học phần bên dưới.'
@@ -583,7 +583,7 @@ function AdminDashboardView({
           />
         </div>
 
-        <div className='space-y-5 lg:col-span-5'>
+        <div className='space-y-panel lg:col-span-2'>
           <SegmentedBarChart
             title='Tài khoản theo vai trò'
             subtitle='Số liệu toàn hệ thống, không phụ thuộc bộ lọc học kỳ. Chọn vai trò để mở danh sách tài khoản tương ứng.'
@@ -596,7 +596,7 @@ function AdminDashboardView({
           {chartFilter?.type === 'role' ? (
             <div
               aria-live='polite'
-              className='flex flex-wrap items-center justify-between gap-3 rounded-[16px] border border-brand/40 bg-raised p-4 shadow-[var(--shadow-card)]'
+              className='flex flex-wrap items-center justify-between gap-3 rounded-card border border-brand/40 bg-raised p-4 shadow-[var(--shadow-card)]'
             >
               <p className='text-sm text-fg'>
                 Đã chọn nhóm <strong>{ROLE_LABELS[chartFilter.value]}</strong>.
@@ -616,7 +616,7 @@ function AdminDashboardView({
 
       <section
         aria-label='Danh sách lớp học phần tổng hợp'
-        className='rounded-[16px] border border-line bg-raised p-4 shadow-[var(--shadow-card)] sm:p-5'
+        className='rounded-card border border-line bg-raised p-4 shadow-[var(--shadow-card)] sm:p-5'
       >
         <div className='flex flex-wrap items-center justify-between gap-3'>
           <div className='min-w-0'>
@@ -852,7 +852,7 @@ export default function Dashboard({ role }) {
     return (
       <div
         role='alert'
-        className='mx-auto max-w-3xl rounded-[16px] border border-danger/50 bg-raised p-6 shadow-[var(--shadow-card)]'
+        className='mx-auto max-w-3xl rounded-card border border-danger/50 bg-raised p-6 shadow-[var(--shadow-card)]'
       >
         <div className='flex items-start gap-3'>
           <ShieldAlert className='mt-0.5 h-5 w-5 shrink-0 text-danger' strokeWidth={1.75} aria-hidden='true' />

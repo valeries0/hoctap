@@ -108,7 +108,7 @@ export default function ResultsPanel({ classId }) {
     return (
       <div
         role='alert'
-        className='flex items-start gap-3 rounded-[16px] border border-line bg-raised p-6 shadow-[var(--shadow-card)]'
+        className='flex items-start gap-3 rounded-card border border-line bg-raised p-6 shadow-[var(--shadow-card)]'
       >
         <ShieldAlert className='mt-0.5 h-5 w-5 shrink-0 text-danger' strokeWidth={1.75} aria-hidden='true' />
         <p className='text-sm text-fg-2'>Chỉ sinh viên đang theo học lớp mới có thể xem kết quả cá nhân.</p>
@@ -133,7 +133,7 @@ export default function ResultsPanel({ classId }) {
         onRetry={() => resultsQuery.refetch()}
       >
         {!publication ? (
-          <div className='rounded-[16px] border border-line bg-raised p-6 text-center shadow-[var(--shadow-card)] sm:p-8'>
+          <div className='rounded-card border border-line bg-raised p-6 text-center shadow-[var(--shadow-card)] sm:p-8'>
             <div className='mx-auto flex max-w-md flex-col items-center gap-3'>
               <span className='flex h-12 w-12 items-center justify-center rounded-2xl border border-line bg-canvas text-fg-2'>
                 <Clock className='h-5 w-5' strokeWidth={1.75} aria-hidden='true' />
@@ -161,7 +161,7 @@ export default function ResultsPanel({ classId }) {
           </div>
         ) : (
           <div className='space-y-4'>
-            <div className='rounded-[16px] border border-line bg-raised p-5 shadow-[var(--shadow-card)] sm:p-6'>
+            <div className='rounded-card border border-line bg-raised p-5 shadow-[var(--shadow-card)] sm:p-6'>
               <div className='flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between'>
                 <div className='space-y-2'>
                   <div className='flex flex-wrap items-center gap-2'>
@@ -251,7 +251,7 @@ export default function ResultsPanel({ classId }) {
                       return (
                         <li
                           key={item.componentId || `${item.name}-${index}`}
-                          className='flex items-center justify-between gap-3 rounded-[16px] border border-line bg-raised p-4 shadow-[var(--shadow-card)]'
+                          className='flex items-center justify-between gap-3 rounded-card border border-line bg-raised p-4 shadow-[var(--shadow-card)]'
                         >
                           <div className='min-w-0 space-y-0.5'>
                             <p className='text-sm font-semibold text-fg [overflow-wrap:anywhere]'>{item.name}</p>
@@ -275,7 +275,7 @@ export default function ResultsPanel({ classId }) {
                     tabIndex={0}
                     role='region'
                     aria-label='Bảng điểm thành phần đã công bố'
-                    className='hidden overflow-x-auto rounded-[16px] border border-line bg-raised shadow-[var(--shadow-card)] md:block'
+                    className='hidden overflow-x-auto rounded-card border border-line bg-raised shadow-[var(--shadow-card)] md:block'
                   >
                     <table className='w-full min-w-[480px] border-collapse text-left'>
                       <thead className='border-b border-line bg-canvas text-xs font-semibold text-fg-2'>

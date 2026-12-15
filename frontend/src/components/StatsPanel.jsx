@@ -106,7 +106,7 @@ export default function StatsPanel({ classId }) {
     return (
       <div
         role='alert'
-        className='rounded-[16px] border border-danger/50 bg-raised p-6 shadow-[var(--shadow-card)]'
+        className='rounded-card border border-danger/50 bg-raised p-6 shadow-[var(--shadow-card)]'
       >
         <div className='flex items-start gap-3'>
           <ShieldAlert className='mt-0.5 h-5 w-5 shrink-0 text-danger' strokeWidth={1.75} aria-hidden='true' />
@@ -164,7 +164,7 @@ export default function StatsPanel({ classId }) {
   }
 
   return (
-    <div className='space-y-5'>
+    <div className='space-y-panel'>
       <div className='flex flex-wrap items-center justify-between gap-3'>
         <div className='min-w-0'>
           <h2 className='text-lg font-semibold text-fg'>Thống kê học vụ</h2>
@@ -184,7 +184,7 @@ export default function StatsPanel({ classId }) {
         </Button>
       </div>
 
-      <div className='grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4'>
+      <div className='grid grid-cols-2 gap-2 lg:grid-cols-4'>
         <KpiCard
           label='Sĩ số đang học'
           value={formatInt(enrolledCount)}
@@ -221,7 +221,7 @@ export default function StatsPanel({ classId }) {
         />
       </div>
 
-      <div className='grid min-w-0 grid-cols-1 gap-5 lg:grid-cols-12'>
+      <div className='grid min-w-0 grid-cols-1 gap-panel lg:grid-cols-4'>
         <ScoreHistogramChart
           histogram={histogram}
           selectedBucket={filter?.type === 'bucket' ? filter.value : null}
@@ -229,10 +229,10 @@ export default function StatsPanel({ classId }) {
           unitLabel='sinh viên'
           title='Phổ điểm tổng kết'
           subtitle='Nhấn cột hoặc phím Enter/Space để lọc danh sách sinh viên theo khoảng điểm.'
-          className='lg:col-span-7'
+          className='lg:col-span-2'
         />
 
-        <div className='space-y-5 lg:col-span-5'>
+        <div className='space-y-panel lg:col-span-2'>
           <SegmentedBarChart
             title='Kết quả học tập'
             subtitle='Chọn nhóm để lọc danh sách sinh viên bên dưới.'
@@ -255,7 +255,7 @@ export default function StatsPanel({ classId }) {
       {isTeacher ? (
         <section
           aria-label='Danh sách sinh viên theo thống kê'
-          className='rounded-[16px] border border-line bg-raised p-4 shadow-[var(--shadow-card)] sm:p-5'
+          className='rounded-card border border-line bg-raised p-4 shadow-[var(--shadow-card)] sm:p-5'
         >
           <div className='flex flex-wrap items-center justify-between gap-3'>
             <div className='min-w-0'>

@@ -20,10 +20,14 @@
   --color-danger: #DC2626;
   --color-warning: #D97706;
   --color-warning-fg: #92400E;
-  --radius-input: 10px;
-  --radius-button: 12px;
-  --radius-card: 16px;
-  --radius-dialog: 20px;
+  --spacing-panel: 10px;
+  --radius-lg: 5px;
+  --radius-xl: 6px;
+  --radius-2xl: 8px;
+  --radius-input: 5px;
+  --radius-button: 6px;
+  --radius-card: 8px;
+  --radius-dialog: 10px;
   --shadow-card: 0 2px 8px #0F172A0A;
   --shadow-dialog: 0 16px 48px #02061733;
 }

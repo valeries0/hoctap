@@ -41,7 +41,7 @@ const INITIAL_CREATE_FORM = {
 };
 
 const inputClass =
-  'h-11 w-full rounded-[10px] border border-line-2 bg-canvas px-3 text-sm text-fg placeholder:text-fg-2 focus:border-brand disabled:cursor-not-allowed disabled:opacity-60';
+  'h-11 w-full rounded-input border border-line-2 bg-canvas px-3 text-sm text-fg placeholder:text-fg-2 focus:border-brand disabled:cursor-not-allowed disabled:opacity-60';
 
 function parseFilters(searchParams) {
   const rawQ = (searchParams.get('q') || '').trim().slice(0, MAX_SEARCH_LENGTH);
@@ -360,7 +360,7 @@ export default function UsersPage() {
   }
 
   return (
-    <div className='mx-auto w-full max-w-7xl space-y-5'>
+    <div className='w-full space-y-panel'>
       <header className='flex flex-wrap items-start justify-between gap-4'>
         <div className='min-w-0 space-y-1'>
           <h1 className='text-fg'>Quản lý tài khoản</h1>
@@ -377,7 +377,7 @@ export default function UsersPage() {
         <div
           role='status'
           aria-live='polite'
-          className='flex items-start justify-between gap-3 rounded-[16px] border border-success/40 bg-raised px-4 py-3 text-sm text-fg shadow-[var(--shadow-card)]'
+          className='flex items-start justify-between gap-3 rounded-card border border-success/40 bg-raised px-4 py-3 text-sm text-fg shadow-[var(--shadow-card)]'
         >
           <div className='flex items-start gap-2.5'>
             <CheckCircle2 className='mt-0.5 h-5 w-5 shrink-0 text-success' strokeWidth={1.75} aria-hidden='true' />
@@ -395,7 +395,7 @@ export default function UsersPage() {
 
       <section
         aria-label='Bộ lọc tài khoản'
-        className='rounded-[16px] border border-line bg-raised p-4 shadow-[var(--shadow-card)]'
+        className='rounded-card border border-line bg-raised p-4 shadow-[var(--shadow-card)]'
       >
         <form onSubmit={handleSearchSubmit} className='grid gap-3 md:grid-cols-12 md:items-end'>
           <div className='space-y-1.5 md:col-span-5'>
@@ -508,7 +508,7 @@ export default function UsersPage() {
         }
       >
         <div
-          className='hidden overflow-x-auto rounded-[16px] border border-line bg-raised shadow-[var(--shadow-card)] md:block'
+          className='hidden overflow-x-auto rounded-card border border-line bg-raised shadow-[var(--shadow-card)] md:block'
           tabIndex={0}
           role='region'
           aria-label='Bảng danh sách tài khoản'
@@ -592,7 +592,7 @@ export default function UsersPage() {
             return (
               <article
                 key={item.id}
-                className='space-y-3 rounded-[16px] border border-line bg-raised p-4 shadow-[var(--shadow-card)]'
+                className='space-y-3 rounded-card border border-line bg-raised p-4 shadow-[var(--shadow-card)]'
               >
                 <div className='flex flex-wrap items-start justify-between gap-2'>
                   <div className='min-w-0 space-y-1'>
@@ -650,7 +650,7 @@ export default function UsersPage() {
       >
         <Dialog.Portal>
           <Dialog.Overlay className='fixed inset-0 z-40 bg-slate-950/50 backdrop-blur-[1px]' />
-          <Dialog.Content className='fixed top-1/2 left-1/2 z-50 max-h-[calc(100vh-2rem)] w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-[20px] border border-line bg-raised p-6 shadow-[var(--shadow-dialog)] focus:outline-none'>
+          <Dialog.Content className='fixed top-1/2 left-1/2 z-50 max-h-[calc(100vh-2rem)] w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-dialog border border-line bg-raised p-6 shadow-[var(--shadow-dialog)] focus:outline-none'>
             <div className='flex items-start justify-between gap-3'>
               <div>
                 <Dialog.Title className='text-lg font-semibold text-fg'>Tạo tài khoản mới</Dialog.Title>
@@ -779,7 +779,7 @@ export default function UsersPage() {
       >
         <Dialog.Portal>
           <Dialog.Overlay className='fixed inset-0 z-40 bg-slate-950/50 backdrop-blur-[1px]' />
-          <Dialog.Content className='fixed top-1/2 left-1/2 z-50 max-h-[calc(100vh-2rem)] w-[calc(100%-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-[20px] border border-line bg-raised p-6 shadow-[var(--shadow-dialog)] focus:outline-none'>
+          <Dialog.Content className='fixed top-1/2 left-1/2 z-50 max-h-[calc(100vh-2rem)] w-[calc(100%-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-dialog border border-line bg-raised p-6 shadow-[var(--shadow-dialog)] focus:outline-none'>
             <div className='flex items-start justify-between gap-3'>
               <div className='min-w-0 flex-1'>
                 <Dialog.Title className='text-lg font-semibold text-fg'>Đổi vai trò tài khoản</Dialog.Title>
@@ -885,7 +885,7 @@ export default function UsersPage() {
       >
         <Dialog.Portal>
           <Dialog.Overlay className='fixed inset-0 z-40 bg-slate-950/50 backdrop-blur-[1px]' />
-          <Dialog.Content className='fixed top-1/2 left-1/2 z-50 max-h-[calc(100vh-2rem)] w-[calc(100%-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-[20px] border border-line bg-raised p-6 shadow-[var(--shadow-dialog)] focus:outline-none'>
+          <Dialog.Content className='fixed top-1/2 left-1/2 z-50 max-h-[calc(100vh-2rem)] w-[calc(100%-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-dialog border border-line bg-raised p-6 shadow-[var(--shadow-dialog)] focus:outline-none'>
             <div className='flex items-start justify-between gap-3'>
               <div className='min-w-0 flex-1'>
                 <Dialog.Title className='text-lg font-semibold text-fg'>

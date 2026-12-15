@@ -73,7 +73,7 @@ export default function ProfilePage() {
   }
 
   return (
-    <div className='mx-auto w-full max-w-5xl space-y-5 pb-6'>
+    <div className='w-full space-y-panel pb-6'>
       <header className='flex flex-wrap items-center justify-between gap-3'>
         <div className='min-w-0 space-y-1'>
           <h1>Hồ sơ cá nhân</h1>
@@ -81,7 +81,7 @@ export default function ProfilePage() {
         </div>
         <Button variant='outline' icon={LogOut} disabled={Boolean(operation)} loading={operation === 'logout'} onClick={() => run('logout', logout)}>Đăng xuất</Button>
       </header>
-      <div className='grid min-w-0 items-start gap-4 md:grid-cols-2 md:gap-5'>
+      <div className='grid min-w-0 items-start gap-panel md:grid-cols-2'>
         <section aria-labelledby='profile-title' className='min-w-0 space-y-5 rounded-card border border-line bg-raised p-4 shadow-card sm:p-6'>
           <div className='flex items-center gap-3'>
             <span className='grid size-11 shrink-0 place-items-center rounded-button bg-brand/10 text-brand'><UserRound aria-hidden='true' strokeWidth={1.75} /></span>

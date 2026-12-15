@@ -147,7 +147,7 @@ export default function ClassForm({ onSuccess, onCancel, className }) {
 
   const inputClass = hasError =>
     cn(
-      'min-h-11 w-full min-w-0 rounded-[10px] border bg-canvas px-3 py-2 text-sm text-fg placeholder:text-fg-2 focus:border-brand disabled:opacity-70',
+      'min-h-11 w-full min-w-0 rounded-input border bg-canvas px-3 py-2 text-sm text-fg placeholder:text-fg-2 focus:border-brand disabled:opacity-70',
       hasError ? 'border-danger' : 'border-line-2'
     );
 

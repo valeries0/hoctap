@@ -158,7 +158,7 @@ export default function ClassCard({
   return (
     <article
       className={cn(
-        'flex h-full min-w-0 flex-col overflow-hidden rounded-[16px] border border-line bg-raised shadow-[var(--shadow-card)]',
+        'flex h-full min-w-0 flex-col overflow-hidden rounded-card border border-line bg-raised shadow-[var(--shadow-card)]',
         className
       )}
     >
@@ -334,7 +334,7 @@ export default function ClassCard({
                       </Dialog.Trigger>
                       <Dialog.Portal>
                         <Dialog.Overlay className='fixed inset-0 z-40 bg-slate-950/50 backdrop-blur-[1px]' />
-                        <Dialog.Content className='fixed top-1/2 left-1/2 z-50 max-h-[calc(100vh-2rem)] w-[calc(100%-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-[20px] border border-line bg-raised p-6 shadow-[var(--shadow-dialog)] focus:outline-none'>
+                        <Dialog.Content className='fixed top-1/2 left-1/2 z-50 max-h-[calc(100vh-2rem)] w-[calc(100%-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-dialog border border-line bg-raised p-6 shadow-[var(--shadow-dialog)] focus:outline-none'>
                           <div className='flex items-start justify-between gap-3'>
                             <Dialog.Title className='min-w-0 flex-1 text-lg font-semibold text-fg [overflow-wrap:anywhere]'>
                               Xác nhận rút lớp {item.code}

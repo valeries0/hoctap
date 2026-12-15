@@ -182,7 +182,7 @@ export default function NotificationBell() {
         <Popover.Content
           align='end'
           sideOffset={8}
-          className='z-50 w-[min(23rem,calc(100vw-2rem))] overflow-hidden rounded-[16px] border border-line bg-raised shadow-[var(--shadow-dialog)] focus:outline-none'
+          className='z-50 w-[min(23rem,calc(100vw-2rem))] overflow-hidden rounded-card border border-line bg-raised shadow-[var(--shadow-dialog)] focus:outline-none'
         >
           <div className='flex items-center justify-between gap-2 border-b border-line px-4 py-3'>
             <div className='flex items-center gap-2'>

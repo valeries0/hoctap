@@ -117,7 +117,7 @@ export default function Roster({ classId }) {
 
   return (
     <section aria-label='Danh sách sinh viên' className='space-y-4'>
-      <div className='rounded-[16px] border border-line bg-raised p-4 shadow-[var(--shadow-card)] sm:p-5'>
+      <div className='rounded-card border border-line bg-raised p-4 shadow-[var(--shadow-card)] sm:p-5'>
         <div className='flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between'>
           <div className='flex flex-wrap items-center gap-3'>
             <span className='flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-hover text-brand'>
@@ -149,7 +149,7 @@ export default function Roster({ classId }) {
                 value={query}
                 onChange={event => setQuery(event.target.value)}
                 placeholder='Tìm mã số hoặc họ tên…'
-                className='min-h-11 w-full min-w-0 rounded-[10px] border border-line-2 bg-canvas py-2 pr-3 pl-9 text-sm text-fg placeholder:text-fg-2 focus:border-brand'
+                className='min-h-11 w-full min-w-0 rounded-input border border-line-2 bg-canvas py-2 pr-3 pl-9 text-sm text-fg placeholder:text-fg-2 focus:border-brand'
               />
             </div>
 
@@ -206,7 +206,7 @@ export default function Roster({ classId }) {
                 <li
                   key={member.enrollmentId}
                   className={cn(
-                    'rounded-[16px] border border-line bg-raised p-4 shadow-[var(--shadow-card)]',
+                    'rounded-card border border-line bg-raised p-4 shadow-[var(--shadow-card)]',
                     isWithdrawn && 'opacity-90'
                   )}
                 >
@@ -244,7 +244,7 @@ export default function Roster({ classId }) {
             tabIndex={0}
             role='region'
             aria-label='Bảng danh sách sinh viên'
-            className='hidden overflow-x-auto rounded-[16px] border border-line bg-raised shadow-[var(--shadow-card)] md:block'
+            className='hidden overflow-x-auto rounded-card border border-line bg-raised shadow-[var(--shadow-card)] md:block'
           >
             <table className='w-full min-w-[640px] border-collapse text-left'>
               <thead className='sticky top-0 z-10 border-b border-line bg-canvas text-xs font-semibold text-fg-2'>

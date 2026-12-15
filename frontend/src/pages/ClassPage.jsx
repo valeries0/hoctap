@@ -220,7 +220,7 @@ export default function ClassPage() {
 
   if (classQuery.isLoading) {
     return (
-      <div className='mx-auto w-full max-w-6xl space-y-4'>
+      <div className='w-full space-y-panel'>
         <div>
           <Button variant='ghost' size='sm' icon={ArrowLeft} to={backTarget.to}>
             {backTarget.label}
@@ -250,7 +250,7 @@ export default function ClassPage() {
         </div>
         <div
           role='alert'
-          className='rounded-[16px] border border-danger/50 bg-raised p-6 shadow-[var(--shadow-card)]'
+          className='rounded-card border border-danger/50 bg-raised p-6 shadow-[var(--shadow-card)]'
         >
           <div className='flex items-start gap-3'>
             {isDenied ? (
@@ -300,14 +300,14 @@ export default function ClassPage() {
     isStudent && course.enrolled && !course.isOpen ? 'Lớp đã đóng đăng ký, không thể rút lớp.' : null;
 
   return (
-    <div className='mx-auto w-full max-w-6xl space-y-5'>
+    <div className='w-full space-y-panel'>
       <div>
         <Button variant='ghost' size='sm' icon={ArrowLeft} to={backTarget.to}>
           {backTarget.label}
         </Button>
       </div>
 
-      <header className='overflow-hidden rounded-[16px] border border-line bg-raised shadow-[var(--shadow-card)]'>
+      <header className='overflow-hidden rounded-card border border-line bg-raised shadow-[var(--shadow-card)]'>
         <div className={cn('h-1.5 w-full', stripClass)} aria-hidden='true' />
         <div className='flex flex-col gap-4 p-4 sm:p-6 lg:flex-row lg:items-start lg:justify-between'>
           <div className='min-w-0 flex-1 space-y-2.5'>
@@ -405,7 +405,7 @@ export default function ClassPage() {
                 </Dialog.Trigger>
                 <Dialog.Portal>
                   <Dialog.Overlay className='fixed inset-0 z-40 bg-slate-950/50 backdrop-blur-[1px]' />
-                  <Dialog.Content className='fixed top-1/2 left-1/2 z-50 max-h-[calc(100vh-2rem)] w-[calc(100%-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-[20px] border border-line bg-raised p-6 shadow-[var(--shadow-dialog)] focus:outline-none'>
+                  <Dialog.Content className='fixed top-1/2 left-1/2 z-50 max-h-[calc(100vh-2rem)] w-[calc(100%-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-dialog border border-line bg-raised p-6 shadow-[var(--shadow-dialog)] focus:outline-none'>
                     <div className='flex items-start justify-between gap-3'>
                       <Dialog.Title className='min-w-0 flex-1 text-lg font-semibold text-fg [overflow-wrap:anywhere]'>
                         Xác nhận rút lớp {course.code}
@@ -457,7 +457,7 @@ export default function ClassPage() {
 
       <div aria-live='polite' className='empty:hidden'>
         {notice ? (
-          <div className='flex items-start gap-2 rounded-[16px] border border-success/40 bg-raised px-4 py-3 text-sm font-medium text-success shadow-[var(--shadow-card)]'>
+          <div className='flex items-start gap-2 rounded-card border border-success/40 bg-raised px-4 py-3 text-sm font-medium text-success shadow-[var(--shadow-card)]'>
             <CheckCircle2 className='mt-0.5 h-5 w-5 shrink-0' strokeWidth={1.75} aria-hidden='true' />
             <span className='min-w-0 flex-1 [overflow-wrap:anywhere]'>{notice}</span>
           </div>
@@ -467,15 +467,15 @@ export default function ClassPage() {
       {actionError ? (
         <div
           role='alert'
-          className='flex items-start gap-2 rounded-[16px] border border-danger/50 bg-raised px-4 py-3 text-sm font-medium text-danger shadow-[var(--shadow-card)]'
+          className='flex items-start gap-2 rounded-card border border-danger/50 bg-raised px-4 py-3 text-sm font-medium text-danger shadow-[var(--shadow-card)]'
         >
           <AlertCircle className='mt-0.5 h-5 w-5 shrink-0' strokeWidth={1.75} aria-hidden='true' />
           <span className='min-w-0 flex-1 [overflow-wrap:anywhere]'>{actionError}</span>
         </div>
       ) : null}
 
-      <Tabs.Root value={activeTab} onValueChange={handleTabChange} className='space-y-5'>
-        <div className='sticky top-16 z-20 -mx-4 border-b border-line bg-canvas/95 px-4 backdrop-blur-xs md:-mx-5 md:px-5 lg:-mx-6 lg:px-6'>
+      <Tabs.Root value={activeTab} onValueChange={handleTabChange} className='space-y-panel'>
+        <div className='sticky top-16 z-20 -mx-4 border-b border-line bg-canvas/95 px-4 backdrop-blur-xs'>
           <Tabs.List
             aria-label='Các mục chi tiết lớp học phần'
             className='flex gap-1 overflow-x-auto py-1.5'
@@ -496,11 +496,11 @@ export default function ClassPage() {
           </Tabs.List>
         </div>
 
-        <Tabs.Content value='overview' className='space-y-5 focus:outline-none'>
-          <div className='grid min-w-0 grid-cols-1 gap-5 lg:grid-cols-12'>
+        <Tabs.Content value='overview' className='space-y-panel focus:outline-none'>
+          <div className='grid min-w-0 grid-cols-1 gap-panel lg:grid-cols-4'>
             <section
               aria-label='Thông tin chung'
-              className='rounded-[16px] border border-line bg-raised p-5 shadow-[var(--shadow-card)] lg:col-span-7'
+              className='rounded-card border border-line bg-raised p-5 shadow-[var(--shadow-card)] lg:col-span-2'
             >
               <h2 className='text-base font-semibold text-fg'>Thông tin học phần</h2>
               <dl className='mt-4 divide-y divide-line text-sm'>
@@ -550,10 +550,10 @@ export default function ClassPage() {
               </dl>
             </section>
 
-            <div className='space-y-5 lg:col-span-5'>
+            <div className='space-y-panel lg:col-span-2'>
               <section
                 aria-label='Lịch học hàng tuần'
-                className='rounded-[16px] border border-line bg-raised p-5 shadow-[var(--shadow-card)]'
+                className='rounded-card border border-line bg-raised p-5 shadow-[var(--shadow-card)]'
               >
                 <div className='flex items-center gap-2'>
                   <Clock className='h-5 w-5 text-brand' strokeWidth={1.75} aria-hidden='true' />
@@ -581,7 +581,7 @@ export default function ClassPage() {
 
               <section
                 aria-label='Sĩ số lớp học phần'
-                className='rounded-[16px] border border-line bg-raised p-5 shadow-[var(--shadow-card)]'
+                className='rounded-card border border-line bg-raised p-5 shadow-[var(--shadow-card)]'
               >
                 <div className='flex items-center justify-between gap-2'>
                   <h2 id={progressId} className='text-base font-semibold text-fg'>

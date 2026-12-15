@@ -210,7 +210,7 @@ function ResultBadge({ finalScore, passed }) {
 function GradebookLoadingSkeleton() {
   return (
     <div role='status' aria-live='polite' className='space-y-4'>
-      <div className='rounded-[16px] border border-line bg-raised p-4 shadow-[var(--shadow-card)] sm:p-5'>
+      <div className='rounded-card border border-line bg-raised p-4 shadow-[var(--shadow-card)] sm:p-5'>
         <div className='flex items-center gap-3 text-sm font-medium text-fg-2'>
           <Loader2
             className='h-5 w-5 shrink-0 text-brand motion-safe:animate-spin'
@@ -230,7 +230,7 @@ function GradebookLoadingSkeleton() {
       </div>
 
       <div
-        className='overflow-hidden rounded-[16px] border border-line bg-raised shadow-[var(--shadow-card)]'
+        className='overflow-hidden rounded-card border border-line bg-raised shadow-[var(--shadow-card)]'
         aria-hidden='true'
       >
         <div className='border-b border-line bg-canvas px-4 py-3'>
@@ -244,8 +244,8 @@ function GradebookLoadingSkeleton() {
                 <div className='h-4 w-40 rounded bg-line/80 motion-safe:animate-pulse' />
               </div>
               <div className='flex items-center gap-2'>
-                <div className='h-10 w-20 rounded-[10px] bg-line/60 motion-safe:animate-pulse' />
-                <div className='h-10 w-20 rounded-[10px] bg-line/60 motion-safe:animate-pulse' />
+                <div className='h-10 w-20 rounded-input bg-line/60 motion-safe:animate-pulse' />
+                <div className='h-10 w-20 rounded-input bg-line/60 motion-safe:animate-pulse' />
               </div>
             </div>
           ))}
@@ -541,7 +541,7 @@ export default function ScoreEditor({
 
   return (
     <div ref={containerRef} className='space-y-4'>
-      <div className='rounded-[16px] border border-line bg-raised p-4 shadow-[var(--shadow-card)] sm:p-5'>
+      <div className='rounded-card border border-line bg-raised p-4 shadow-[var(--shadow-card)] sm:p-5'>
         <div className='flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between'>
           <div className='min-w-0 space-y-1'>
             <div className='flex flex-wrap items-center gap-2'>
@@ -597,7 +597,7 @@ export default function ScoreEditor({
               onChange={event => setSearchQuery(event.target.value)}
               onKeyDown={handleSearchKeyDown}
               placeholder='Tìm mã số hoặc họ tên…'
-              className='min-h-11 w-full min-w-0 rounded-[10px] border border-line-2 bg-canvas py-2 pr-3 pl-9 text-sm text-fg placeholder:text-fg-2 focus:border-brand'
+              className='min-h-11 w-full min-w-0 rounded-input border border-line-2 bg-canvas py-2 pr-3 pl-9 text-sm text-fg placeholder:text-fg-2 focus:border-brand'
             />
           </div>
 
@@ -681,7 +681,7 @@ export default function ScoreEditor({
                 <li
                   key={row.enrollmentId}
                   className={cn(
-                    'rounded-[16px] border bg-raised shadow-[var(--shadow-card)]',
+                    'rounded-card border bg-raised shadow-[var(--shadow-card)]',
                     rowHasInvalid
                       ? 'border-danger'
                       : rowHasDirty
@@ -694,7 +694,7 @@ export default function ScoreEditor({
                     aria-expanded={isExpanded}
                     aria-controls={contentId}
                     onClick={() => toggleStudentCard(row.enrollmentId)}
-                    className='flex min-h-11 w-full items-start justify-between gap-3 rounded-[16px] p-4 text-left transition-colors duration-150 hover:bg-hover'
+                    className='flex min-h-11 w-full items-start justify-between gap-3 rounded-card p-4 text-left transition-colors duration-150 hover:bg-hover'
                   >
                     <div className='min-w-0 flex-1'>
                       <div className='flex flex-wrap items-center gap-2'>
@@ -778,7 +778,7 @@ export default function ScoreEditor({
                                 isDesktop: false,
                               })}
                               className={cn(
-                                'min-h-11 w-full rounded-[10px] border bg-canvas px-3 py-2 text-right text-sm font-medium text-fg tabular-nums placeholder:text-fg-2 focus:border-brand',
+                                'min-h-11 w-full rounded-input border bg-canvas px-3 py-2 text-right text-sm font-medium text-fg tabular-nums placeholder:text-fg-2 focus:border-brand',
                                 cellError
                                   ? 'border-danger text-danger'
                                   : isCellDirty
@@ -806,7 +806,7 @@ export default function ScoreEditor({
             tabIndex={0}
             role='region'
             aria-label='Bảng điểm lớp học phần'
-            className='hidden overflow-x-auto rounded-[16px] border border-line bg-raised shadow-[var(--shadow-card)] md:block'
+            className='hidden overflow-x-auto rounded-card border border-line bg-raised shadow-[var(--shadow-card)] md:block'
           >
             <table className='w-full min-w-[720px] border-collapse text-left'>
               <thead className='sticky top-0 z-20 border-b border-line bg-canvas text-xs font-semibold text-fg-2'>
@@ -919,7 +919,7 @@ export default function ScoreEditor({
                                   isDesktop: true,
                                 })}
                                 className={cn(
-                                  'min-h-11 w-24 rounded-[10px] border bg-canvas px-2.5 py-1.5 text-right text-sm font-medium text-fg tabular-nums placeholder:text-fg-2 focus:border-brand',
+                                  'min-h-11 w-24 rounded-input border bg-canvas px-2.5 py-1.5 text-right text-sm font-medium text-fg tabular-nums placeholder:text-fg-2 focus:border-brand',
                                   cellError
                                     ? 'border-danger text-danger'
                                     : isCellDirty
@@ -968,7 +968,7 @@ export default function ScoreEditor({
 
       <div
         className={cn(
-          'sticky bottom-20 z-20 rounded-[16px] border p-3.5 shadow-[var(--shadow-card)] md:bottom-4 sm:p-4',
+          'sticky bottom-20 z-20 rounded-card border p-3.5 shadow-[var(--shadow-card)] md:bottom-4 sm:p-4',
           invalidCount > 0
             ? 'border-danger bg-raised'
             : hasUnsavedChanges

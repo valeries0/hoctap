@@ -261,7 +261,7 @@ export default function ClassesPage({ mode = 'search' }) {
   }, [hasFilters, mode, canCreate]);
 
   const selectClass =
-    'min-h-11 w-full min-w-0 rounded-[10px] border border-line-2 bg-canvas px-3 py-2 text-sm text-fg focus:border-brand';
+    'min-h-11 w-full min-w-0 rounded-input border border-line-2 bg-canvas px-3 py-2 text-sm text-fg focus:border-brand';
 
   const pendingEnrollSlots = Array.isArray(pendingEnroll?.slots) ? pendingEnroll.slots : [];
   const pendingEnrollRange =
@@ -270,7 +270,7 @@ export default function ClassesPage({ mode = 'search' }) {
       : '';
 
   return (
-    <div className='mx-auto w-full max-w-7xl space-y-5'>
+    <div className='w-full space-y-panel'>
       <header className='flex flex-wrap items-start justify-between gap-3'>
         <div className='min-w-0 space-y-1'>
           <h1>{copy.title}</h1>
@@ -297,7 +297,7 @@ export default function ClassesPage({ mode = 'search' }) {
               </Dialog.Trigger>
               <Dialog.Portal>
                 <Dialog.Overlay className='fixed inset-0 z-40 bg-slate-950/50 backdrop-blur-[1px]' />
-                <Dialog.Content className='fixed top-1/2 left-1/2 z-50 max-h-[calc(100vh-2rem)] w-[calc(100%-2rem)] max-w-2xl -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-[20px] border border-line bg-raised p-5 shadow-[var(--shadow-dialog)] focus:outline-none sm:p-6'>
+                <Dialog.Content className='fixed top-1/2 left-1/2 z-50 max-h-[calc(100vh-2rem)] w-[calc(100%-2rem)] max-w-2xl -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-dialog border border-line bg-raised p-5 shadow-[var(--shadow-dialog)] focus:outline-none sm:p-6'>
                   <div className='mb-4 flex items-start justify-between gap-3'>
                     <div className='min-w-0 space-y-1'>
                       <Dialog.Title className='text-xl font-semibold text-fg'>
@@ -330,7 +330,7 @@ export default function ClassesPage({ mode = 'search' }) {
 
       <section
         aria-label='Tìm kiếm và bộ lọc lớp học phần'
-        className='rounded-[16px] border border-line bg-raised p-4 shadow-[var(--shadow-card)]'
+        className='rounded-card border border-line bg-raised p-4 shadow-[var(--shadow-card)]'
       >
         <form onSubmit={handleSearchSubmit} className='space-y-3'>
           <div className='flex flex-col gap-2 sm:flex-row'>
@@ -350,7 +350,7 @@ export default function ClassesPage({ mode = 'search' }) {
                 value={searchInput}
                 onChange={event => setSearchInput(event.target.value)}
                 placeholder='Tìm theo mã lớp hoặc tên học phần…'
-                className='min-h-11 w-full min-w-0 rounded-[10px] border border-line-2 bg-canvas py-2 pr-3 pl-10 text-sm text-fg placeholder:text-fg-2 focus:border-brand'
+                className='min-h-11 w-full min-w-0 rounded-input border border-line-2 bg-canvas py-2 pr-3 pl-10 text-sm text-fg placeholder:text-fg-2 focus:border-brand'
               />
             </div>
             <Button type='submit' variant='brand' size='md' icon={Search}>
@@ -433,7 +433,7 @@ export default function ClassesPage({ mode = 'search' }) {
 
       <div aria-live='polite' className='empty:hidden'>
         {notice ? (
-          <div className='flex flex-wrap items-center justify-between gap-3 rounded-[16px] border border-success/40 bg-raised px-4 py-3 shadow-[var(--shadow-card)]'>
+          <div className='flex flex-wrap items-center justify-between gap-3 rounded-card border border-success/40 bg-raised px-4 py-3 shadow-[var(--shadow-card)]'>
             <p className='flex min-w-0 flex-1 items-start gap-2 text-sm font-medium text-success'>
               <CheckCircle2 className='mt-0.5 h-5 w-5 shrink-0' strokeWidth={1.75} aria-hidden='true' />
               <span className='min-w-0 flex-1 [overflow-wrap:anywhere]'>{notice.message}</span>
@@ -467,7 +467,7 @@ export default function ClassesPage({ mode = 'search' }) {
         empty={items.length === 0 ? emptyState : false}
         onRetry={() => classesQuery.refetch()}
       >
-        <div className='grid min-w-0 grid-cols-1 gap-4 md:grid-cols-2 md:gap-5 xl:grid-cols-3'>
+        <div className='grid min-w-0 grid-cols-1 gap-panel md:grid-cols-2 2xl:grid-cols-4'>
           {items.map(item => (
             <ClassCard
               key={item.id}
@@ -490,7 +490,7 @@ export default function ClassesPage({ mode = 'search' }) {
         >
           <Dialog.Portal>
             <Dialog.Overlay className='fixed inset-0 z-40 bg-slate-950/50 backdrop-blur-[1px]' />
-            <Dialog.Content className='fixed top-1/2 left-1/2 z-50 max-h-[calc(100vh-2rem)] w-[calc(100%-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-[20px] border border-line bg-raised p-6 shadow-[var(--shadow-dialog)] focus:outline-none'>
+            <Dialog.Content className='fixed top-1/2 left-1/2 z-50 max-h-[calc(100vh-2rem)] w-[calc(100%-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-dialog border border-line bg-raised p-6 shadow-[var(--shadow-dialog)] focus:outline-none'>
               {pendingEnroll ? (
                 <>
                   <div className='flex items-start justify-between gap-3'>

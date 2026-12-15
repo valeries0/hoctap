@@ -73,7 +73,7 @@ export default function NotificationsPage() {
   }
 
   return (
-    <div className='mx-auto w-full max-w-4xl space-y-5'>
+    <div className='w-full space-y-panel'>
       <header className='flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between'>
         <div className='space-y-1'>
           <h1 className='text-fg'>Thông báo</h1>
@@ -128,7 +128,7 @@ export default function NotificationsPage() {
 
       <div aria-live='polite' className='empty:hidden'>
         {notice ? (
-          <div className='flex items-start gap-2 rounded-[16px] border border-success/40 bg-raised px-4 py-3 text-sm font-medium text-success shadow-[var(--shadow-card)]'>
+          <div className='flex items-start gap-2 rounded-card border border-success/40 bg-raised px-4 py-3 text-sm font-medium text-success shadow-[var(--shadow-card)]'>
             <CheckCircle2 className='mt-0.5 h-5 w-5 shrink-0' strokeWidth={1.75} aria-hidden='true' />
             <span className='min-w-0 flex-1 [overflow-wrap:anywhere]'>{notice}</span>
           </div>
@@ -138,7 +138,7 @@ export default function NotificationsPage() {
       {actionError ? (
         <div
           role='alert'
-          className='flex items-start gap-2 rounded-[16px] border border-danger/50 bg-raised px-4 py-3 text-sm font-medium text-danger shadow-[var(--shadow-card)]'
+          className='flex items-start gap-2 rounded-card border border-danger/50 bg-raised px-4 py-3 text-sm font-medium text-danger shadow-[var(--shadow-card)]'
         >
           <AlertCircle className='mt-0.5 h-5 w-5 shrink-0' strokeWidth={1.75} aria-hidden='true' />
           <span className='min-w-0 flex-1 [overflow-wrap:anywhere]'>{actionError}</span>
@@ -172,7 +172,7 @@ export default function NotificationsPage() {
             }}
           />
         ) : (
-          <ul className='space-y-3'>
+          <ul className='grid gap-panel xl:grid-cols-2'>
             {visibleItems.map(item => {
               const isUnread = !item.readAt;
               const isBusy = busyId === item.id;
@@ -183,7 +183,7 @@ export default function NotificationsPage() {
                 <li
                   key={item.id}
                   className={cn(
-                    'rounded-[16px] border bg-raised p-4 shadow-[var(--shadow-card)] transition-colors duration-150 sm:p-5',
+                    'min-w-0 rounded-card border bg-raised p-4 shadow-card transition-colors duration-150',
                     isUnread ? 'border-brand/50' : 'border-line'
                   )}
                 >

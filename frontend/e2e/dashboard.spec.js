@@ -182,6 +182,27 @@ test.describe('Lịch học, dashboard, theme và khả năng truy cập R09–R
       await expect(todaySection).toContainText(classA.code);
       await expect(todaySection).toContainText(classB.code);
 
+      const viewport = page.viewportSize();
+      if (viewport.width >= 1024) {
+        await page.setViewportSize({ width: 1733, height: 1006 });
+        const sidebar = await page.locator('aside[aria-label="Thanh điều hướng"]').boundingBox();
+        const account = await page.getByRole('button', { name: 'Menu tài khoản' }).boundingBox();
+        expect(sidebar.x).toBe(0);
+        expect(1733 - account.x - account.width).toBeLessThanOrEqual(16);
+        const columns = page.locator('section[aria-label="Chỉ số học tập nhanh"] > *');
+        await expect(columns).toHaveCount(4);
+        for (const [index, panel] of [todaySection, page.locator('section[aria-label="Tóm tắt chuyên cần theo lớp"]')].entries()) {
+          const track = await columns.nth(index).boundingBox();
+          for (const card of [enrolledSection.locator('article').nth(index), panel]) {
+            const box = await card.boundingBox();
+            expect(box.x).toBeCloseTo(track.x, 0);
+            expect(box.width).toBeCloseTo(track.width, 0);
+          }
+        }
+        await expectNoHorizontalOverflow(page);
+        await page.setViewportSize(viewport);
+      }
+
       const attendanceSection = page.locator('section[aria-label="Tóm tắt chuyên cần theo lớp"]');
       await expect(attendanceSection).toContainText('1 buổi vắng');
 

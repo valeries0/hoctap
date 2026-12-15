@@ -66,3 +66,9 @@ Concept A+ (mã A), kết hợp bảng điểm của B và dashboard của C.
 - Đã mở bản build bằng Chromium và đăng nhập thử ba vai trò trên schema public tại máy phát triển. Seed tạo 9 tài khoản, 6 lớp, 41 điểm và 18 thông báo. Đã xác minh chạy lại seed không thêm bản ghi trong schema thử riêng.
 - Kiểm tra npm audit còn 4 cảnh báo cao và 2 trung bình phía backend trong nhóm phụ thuộc Prisma và nodemon. Frontend không còn cảnh báo. Cần đánh giá nâng cấp tương thích trước khi đưa lên production.
 - Hướng dẫn chạy và demo trong README.md. Chưa triển khai lên máy chủ công khai.
+
+## Cập nhật bố cục ngày 15/12/2026
+
+- Khung trang phủ chiều ngang màn hình, sidebar bám trái, lưới bốn cột co giãn, khoảng cách thẻ 8–10 px và bo góc thẻ 8 px. Thông báo chia hai cột trên màn hình rộng.
+- Sửa tràn 4 px của thanh tab lớp ở 768 px. Đã kiểm tra Trang chủ và Thông báo ở 375, 768, 1024, 1280 và 1733 px. Bổ sung kiểm tra vị trí sidebar, hồ sơ và các cột ở 1733 px trong dashboard.spec.js.
+- Build Vite thành công, backend đạt 45/45, Playwright đạt 39/39. Không còn lỗi bố cục đã biết trong các ca trên.

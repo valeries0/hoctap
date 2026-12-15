@@ -191,7 +191,7 @@ function AttendanceLoadingSkeleton() {
       aria-live='polite'
       className='space-y-4'
     >
-      <div className='rounded-[16px] border border-line bg-raised p-4 shadow-[var(--shadow-card)] sm:p-5'>
+      <div className='rounded-card border border-line bg-raised p-4 shadow-[var(--shadow-card)] sm:p-5'>
         <div className='flex items-center gap-3 text-sm font-medium text-fg-2'>
           <Loader2
             className='h-5 w-5 shrink-0 text-brand motion-safe:animate-spin'
@@ -214,7 +214,7 @@ function AttendanceLoadingSkeleton() {
         {SKELETON_ROWS.map(item => (
           <li
             key={item}
-            className='rounded-[16px] border border-line bg-raised p-4 shadow-[var(--shadow-card)]'
+            className='rounded-card border border-line bg-raised p-4 shadow-[var(--shadow-card)]'
           >
             <div className='flex items-center justify-between gap-3'>
               <div className='space-y-2'>
@@ -233,7 +233,7 @@ function AttendanceLoadingSkeleton() {
       </ul>
 
       <div
-        className='hidden overflow-hidden rounded-[16px] border border-line bg-raised shadow-[var(--shadow-card)] md:block'
+        className='hidden overflow-hidden rounded-card border border-line bg-raised shadow-[var(--shadow-card)] md:block'
         aria-hidden='true'
       >
         <div className='border-b border-line bg-canvas px-4 py-3'>
@@ -361,7 +361,7 @@ export default function AttendanceEditor({
 
   return (
     <div className='space-y-4' onKeyDown={handleContainerKeyDown}>
-      <div className='rounded-[16px] border border-line bg-raised p-4 shadow-[var(--shadow-card)] sm:p-5'>
+      <div className='rounded-card border border-line bg-raised p-4 shadow-[var(--shadow-card)] sm:p-5'>
         <div className='flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between'>
           <div className='min-w-0 space-y-1'>
             <div className='flex flex-wrap items-center gap-2'>
@@ -449,7 +449,7 @@ export default function AttendanceEditor({
                 onChange={event => setSearchQuery(event.target.value)}
                 onKeyDown={handleSearchKeyDown}
                 placeholder='Tìm mã số hoặc họ tên…'
-                className='min-h-11 w-full min-w-0 rounded-[10px] border border-line-2 bg-canvas py-2 pr-3 pl-9 text-sm text-fg placeholder:text-fg-2 focus:border-brand'
+                className='min-h-11 w-full min-w-0 rounded-input border border-line-2 bg-canvas py-2 pr-3 pl-9 text-sm text-fg placeholder:text-fg-2 focus:border-brand'
               />
             </div>
 
@@ -522,7 +522,7 @@ export default function AttendanceEditor({
                 <li
                   key={row.enrollmentId}
                   className={cn(
-                    'rounded-[16px] border bg-raised p-4 shadow-[var(--shadow-card)]',
+                    'rounded-card border bg-raised p-4 shadow-[var(--shadow-card)]',
                     isDirty ? 'border-brand' : 'border-line'
                   )}
                 >
@@ -572,7 +572,7 @@ export default function AttendanceEditor({
             tabIndex={0}
             role='region'
             aria-label={`Bảng điểm danh buổi ${sessionDateLabel}`}
-            className='hidden overflow-x-auto rounded-[16px] border border-line bg-raised shadow-[var(--shadow-card)] md:block'
+            className='hidden overflow-x-auto rounded-card border border-line bg-raised shadow-[var(--shadow-card)] md:block'
           >
             <table className='w-full min-w-[680px] border-collapse text-left'>
               <thead className='sticky top-0 z-10 border-b border-line bg-canvas text-xs font-semibold text-fg-2'>
@@ -648,7 +648,7 @@ export default function AttendanceEditor({
       {rows.length > 0 ? (
         <div
           className={cn(
-            'sticky bottom-20 z-20 rounded-[16px] border p-3.5 shadow-[var(--shadow-card)] md:bottom-4 sm:p-4',
+            'sticky bottom-20 z-20 rounded-card border p-3.5 shadow-[var(--shadow-card)] md:bottom-4 sm:p-4',
             hasUnsavedChanges
               ? 'border-brand bg-raised'
               : 'border-line bg-raised/95 backdrop-blur-xs'
