@@ -52,11 +52,14 @@ function list(actor) {
       const course = courseInfo(c, c._count.enrollments);
       const result = c.enrollments?.[0].results.find(r => r.publication.version === c.publishedVersion);
       for (const exam of c.exams) {
+        const info = examInfo(exam, course, today);
+        const visible = info.status === 'Đã qua' && result?.finalScore != null;
         items.push({
-          ...examInfo(exam, course, today),
+          ...info,
           ...(student && {
-            score: result?.finalScore == null ? null : Number(result.finalScore),
-            passed: result?.passed ?? null, paid: !unpaid.has(termKey(c)),
+            score: visible ? Number(result.finalScore) : null,
+            passed: visible ? result.passed : null,
+            paid: !unpaid.has(termKey(c)),
           }),
         });
       }

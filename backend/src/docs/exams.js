@@ -22,6 +22,7 @@ module.exports = {
   '/api/exams': {
     get: {
       ...access, summary: 'Danh sách lớp và lịch thi của tôi, chỉ sinh viên nhận điểm và công nợ cá nhân',
+      description: 'Chỉ khi đợt thi đã qua ngày thi theo giờ Việt Nam và lớp đã công bố điểm thì lịch thi mới hiển thị điểm và KQHT.',
       responses: {
         ...errors, 200: { description: 'Các kỳ được phép xem', content: json(object({
           today: date, currentTerm: { ...object(term), nullable: true },

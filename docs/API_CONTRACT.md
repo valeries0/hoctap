@@ -151,3 +151,5 @@ Chi tiết kiểu dữ liệu trong OpenAPI tại `/api/docs/`. Khi tạo lớp,
 
 - GET `/api/exams` trả ngày Việt Nam, kỳ mặc định, lớp và đợt thi trong phạm vi người dùng. Sinh viên đã rút bị loại khỏi sĩ số và quyền xem. Giảng viên chỉ nhận lớp phụ trách. Bộ lọc mã, tên, ngày, kỳ và năm chạy trên danh sách đã kiểm quyền.
 - POST `/api/exams` cho giảng viên phụ trách, nhận classId, date (YYYY-MM-DD), time (HH:mm), method và room. Máy chủ khóa lớp để đánh số đợt từ 1, từ chối ngày không sau ngày kết thúc lớp và từ chối trùng giờ cùng ngày trong một lớp. Xem OpenAPI để biết định dạng.
+
+Chỉ khi đợt thi đã qua ngày thi theo giờ Việt Nam và lớp đã công bố điểm thì lịch thi mới hiển thị điểm và KQHT. Với đợt thi hôm nay hoặc đang chờ, API trả cả `score` và `passed` bằng `null`.

@@ -119,3 +119,8 @@ Concept A+ (mã A), kết hợp bảng điểm của B và dashboard của C.
 - Neon viết giao diện lịch thi. DeepSeek FPT hỗ trợ biểu mẫu, lịch mẫu và kiểm thử. GPT tích hợp, sửa xử lý UUID, múi giờ, cách chia ngày và kiểm tra quyền theo lớp.
 - Áp dụng migration 20261216000700_exams trên public và webkit_test. 343 lịch thi cho 300 lớp, 6 học kỳ và đủ 4 hình thức thi. Không trùng giờ sinh viên trong dữ liệu mẫu. Cùng lớp dùng chung điểm tổng kết và KQHT hiện hành, thanh toán xét toàn kỳ.
 - 65/65 kiểm thử backend, build Vite, 15/15 Playwright cho lịch thi, bộ lọc và các luồng cơ bản. Chạy lại 5/5 bài kiểm thử lịch thi và seed sau khi giãn ngày thi mẫu. Kiểm tra trực tiếp DEMO_SV73 và DEMO_GV9, xác nhận web và DB đang hoạt động.
+
+### 16/12/2026 — Chỉ hiển thị kết quả sau ngày thi
+
+- Kiểm tra 343 đợt thi. Sáu đợt chưa diễn ra có 106 lượt điểm tổng kết công bố trước. API và giao diện Lịch thi chỉ hiện điểm và KQHT cho từng đợt đã qua ngày theo giờ Việt Nam. Giữ điểm gốc và công nợ.
+- 65/65 kiểm thử backend, build thành công, 6/6 Playwright lịch thi. Kiểm tra trực tiếp qua tài khoản mẫu xác nhận cả 6 đợt đều trả score và passed bằng null. Đã khởi động lại web.

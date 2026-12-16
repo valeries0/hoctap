@@ -94,12 +94,19 @@ test('Lịch thi cập nhật điểm công bố, ngày Việt Nam và công n�
   const get = async () => (await fx.request('/exams', { token })).json();
   const before = await get();
   assert.deepEqual(before.items.map(x => x.status), ['Đã qua', 'Hôm nay', 'Đang chờ']);
+  assert.ok(before.items.every(item => item.score === null && item.passed === null));
   const { id: publicationId } = await fx.prisma.publication.create({ data: { classId, publisherId: fx.teacher.id, version: 1 } });
   await fx.prisma.publicationResult.create({ data: { publicationId, classId, enrollmentId, finalScore: 0, passed: false, details: [] } });
   await fx.prisma.courseClass.update({ where: { id: classId }, data: { gradeVersion: 2, publishedVersion: 1, publishedAt: new Date() } });
   const payment = await (await fx.request('/finance', { method: 'POST', token, body: term })).json();
   assert.equal((await fx.request('/finance/' + payment.id + '/pay', { method: 'POST', token })).status, 200);
-  assert.ok((await get()).items.every(x => x.paid && x.score === 0 && x.passed === false));
+  const after = await get();
+  assert.ok(after.items.every(x => x.paid));
+  assert.deepEqual(after.items.map(x => [x.status, x.score, x.passed]), [
+    ['Đã qua', 0, false],
+    ['Hôm nay', null, null],
+    ['Đang chờ', null, null],
+  ]);
   const extra = await fx.createClass(term);
   await fx.prisma.enrollment.create({ data: { studentId, classId: extra.id } });
   assert.ok((await get()).items.every(x => !x.paid));

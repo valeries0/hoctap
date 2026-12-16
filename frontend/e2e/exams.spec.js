@@ -36,3 +36,27 @@ test('Giảng viên tạo hai đợt thi và sinh viên lọc lịch của mình
   await expect(page.locator('main')).toContainText('222-A2');
   await expectNoHorizontalOverflow(page);
 });
+
+test('Chỉ đợt đã qua hiển thị kết quả dù lớp đã công bố điểm', async ({ page, fx }) => {
+  const today = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Ho_Chi_Minh' }).format(new Date());
+  const date = n => new Date(Date.parse(today) + n * 86400000).toISOString().slice(0, 10);
+  const { id: classId } = await fx.createClass({ startsOn: date(-90), endsOn: date(-5) });
+  const { id: enrollmentId } = await fx.prisma.enrollment.create({ data: { studentId: fx.student.id, classId } });
+  const { id: publicationId } = await fx.prisma.publication.create({ data: { classId, publisherId: fx.teacher.id, version: 1 } });
+  await fx.prisma.publicationResult.create({ data: { classId, publicationId, enrollmentId, finalScore: 8.5, passed: true, details: [] } });
+  await fx.prisma.courseClass.update({ where: { id: classId }, data: { gradeVersion: 1, publishedVersion: 1, publishedAt: new Date() } });
+  await fx.prisma.exam.createMany({ data: [-1, 0, 1].map(n => ({
+    classId, date: new Date(date(n)), round: n + 2, method: 'Tự luận', time: '07:00', room: '101-A1',
+  })) });
+  await loginViaUi(page, fx.student.code, fx.student.password);
+  await page.goto('/lich-thi');
+  const rows = page.locator('main tbody tr:visible, main article:visible');
+  const past = rows.filter({ hasText: 'Đã qua' });
+  await expect(past).toContainText('8.5');
+  await expect(past).toContainText('Đạt');
+  for (const status of ['Hôm nay', 'Đang chờ']) {
+    const row = rows.filter({ hasText: status });
+    await expect(row.getByText('Chưa có kết quả', { exact: true })).toHaveCount(2);
+    await expect(row).not.toContainText('8.5');
+  }
+});

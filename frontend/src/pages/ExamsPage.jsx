@@ -40,7 +40,11 @@ export default function ExamsPage() {
     setF(p => ({ ...p, [k]: value }));
   };
 
-  const items = data?.items ?? [];
+  const items = useMemo(() => (data?.items ?? []).map(item =>
+    item.status === 'Đã qua' && item.score != null
+      ? item
+      : { ...item, score: null, passed: null }
+  ), [data]);
   const { years, semesters } = useMemo(() => {
     const ys = new Set(), ss = new Set();
     const add = (x) => { if (x?.academicYear) ys.add(String(x.academicYear)); if (x?.semester != null && x.semester !== '') ss.add(String(x.semester)); };
