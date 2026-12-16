@@ -146,3 +146,8 @@ Chi tiết kiểu dữ liệu trong OpenAPI tại `/api/docs/`. Khi tạo lớp,
 - Quản trị dùng GET `/api/admin/finance` xem tổng từng kỳ, PUT kèm `rate` nguyên từ 1 đến 100.000.000 đồng để thay đơn giá.
 - GET `/api/progress` và `/api/progress/recognition` dành cho sinh viên. Xuất PDF yêu cầu `classId` hoặc cặp `academicYear`, `semester`. GET `/api/progress/advisees/:id` chỉ cho cố vấn của sinh viên.
 - POST `/api/admin/users/:id/password-reset` cấp mã một lần. POST `/api/auth/reset-password` nhận `token` và `newPassword`. Chỉ lưu mã đã băm trong DB.
+
+## Lịch thi
+
+- GET `/api/exams` trả ngày Việt Nam, kỳ mặc định, lớp và đợt thi trong phạm vi người dùng. Sinh viên đã rút bị loại khỏi sĩ số và quyền xem. Giảng viên chỉ nhận lớp phụ trách. Bộ lọc mã, tên, ngày, kỳ và năm chạy trên danh sách đã kiểm quyền.
+- POST `/api/exams` cho giảng viên phụ trách, nhận classId, date (YYYY-MM-DD), time (HH:mm), method và room. Máy chủ khóa lớp để đánh số đợt từ 1, từ chối ngày không sau ngày kết thúc lớp và từ chối trùng giờ cùng ngày trong một lớp. Xem OpenAPI để biết định dạng.

@@ -148,6 +148,13 @@ async function seed(namespaceOrOptions = {}, extraOptions = {}) {
       const payments = require('./campus').paymentHistory(dataset, students, enrollmentsToCreate, rate);
       const paymentsCount = await insertManyIfAny(tx.tuitionPayment, payments);
       const classesCount = await insertManyIfAny(tx.courseClass, classesToCreate);
+      // Dùng ngày kết thúc thực tế, giữ nguyên lịch đã tạo thủ công.
+      const examClasses = await tx.courseClass.findMany({
+        where: { id: { in: classIds }, exams: { none: {} } },
+        select: { id: true, teacherId: true, endsOn: true, publishedAt: true }, orderBy: { code: 'asc' },
+      });
+      const exams = require('./demoExams')(examClasses, dataset.enrollments, namespace);
+      const examsCount = await insertManyIfAny(tx.exam, exams);
       const slotsCount = await insertManyIfAny(tx.scheduleSlot, slotsToCreate);
       const enrollmentsCount = await insertManyIfAny(tx.enrollment, enrollmentsToCreate);
       const sessionsCount = await insertManyIfAny(tx.classSession, sessionsToCreate);
@@ -168,6 +175,7 @@ async function seed(namespaceOrOptions = {}, extraOptions = {}) {
         homerooms: homeroomsCount,
         users: usersCount,
         classes: classesCount,
+        exams: examsCount,
         slots: slotsCount,
         enrollments: enrollmentsCount,
         sessions: sessionsCount,
@@ -216,7 +224,7 @@ if (require.main === module) {
   require('dotenv').config({ quiet: true });
   seed()
     .then((result) => {
-      console.log(`Đã khởi tạo dữ liệu mẫu [${result.namespace}] (mới thêm ${result.created.users} tài khoản, ${result.created.classes} lớp học phần, ${result.created.faculties} khoa, ${result.created.majors} ngành, ${result.created.departments} bộ môn và ${result.created.homerooms} lớp hành chính).`);
+      console.log(`Đã khởi tạo dữ liệu mẫu [${result.namespace}] (mới thêm ${result.created.users} tài khoản, ${result.created.classes} lớp học phần, ${result.created.exams} lịch thi, ${result.created.faculties} khoa, ${result.created.majors} ngành, ${result.created.departments} bộ môn và ${result.created.homerooms} lớp hành chính).`);
       console.log(`Quản trị: ${result.accounts.admin.code} (${result.accounts.admin.email})`);
       console.log(`Giảng viên: ${result.accounts.teachers.length}`);
       console.log(`Sinh viên: ${result.accounts.students.length}`);

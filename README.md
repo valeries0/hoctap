@@ -321,3 +321,11 @@ Sau khi cập nhật mã nguồn, chạy `npm ci`, `npx prisma generate` và `np
 - **Tiến trình học tập** liệt kê lớp đã kết thúc trước ngày hiện tại ở Việt Nam, bỏ qua lớp đã rút. Tín chỉ tích lũy dựa trên kết quả đạt ở bản công bố hiện hành. **Công nhận kết quả học tập** xuất PDF theo lớp hoặc học kỳ có điểm công bố. Đây là mẫu tham khảo, chưa ký xác nhận. Cố vấn mở **Lớp hành chính**, chọn sinh viên để xem thông tin cơ bản và số tín chỉ tích lũy.
 - Nút cạnh ô tìm lớp mở bộ lọc chung theo năm học, học kỳ và trạng thái đăng ký. Trên điện thoại, nhập từ khóa ngay trong hộp lọc.
 - Tại **Tài khoản**, quản trị viên có thể tạo liên kết đặt lại mật khẩu cho giảng viên hoặc sinh viên đã duyệt, chưa khóa. Chuyển riêng cho chủ tài khoản. Liên kết dùng một lần trong 15 phút. Cấp lại sẽ làm mất hiệu lực liên kết trước. Đặt lại thành công thu hồi phiên đăng nhập hiện hành.
+
+### Lịch thi
+
+Giảng viên mở **Lịch thi → Tạo lịch thi** hoặc bấm **Tạo lịch thi** ngay trong trang lớp đang phụ trách. Chọn ngày sau khi lớp kết thúc, giờ, hình thức và phòng. Nút **Đổi** gợi ý phòng khác theo mẫu 123-A1. Đợt thi được đánh số theo thứ tự tạo trong từng lớp. Lịch hiển thị ngay khi tạo.
+
+Sinh viên xem **Lịch thi** để tra ngày, phòng, kết quả và công nợ. Trang tự chọn kỳ có lớp đang diễn ra, sau đó ưu tiên kỳ gần nhất đã bắt đầu, hoặc kỳ sắp tới nếu chưa có kỳ nào bắt đầu. Dùng **Xóa bộ lọc** để tìm trong tất cả các kỳ. Ngày thi tính theo giờ Việt Nam. Điểm và KQHT của từng đợt dùng chung điểm tổng kết và trạng thái đạt trong lần công bố hiện hành của lớp. Công nợ xét toàn kỳ, kể cả lớp chưa có lịch. Chỉ sinh viên thấy thông tin cá nhân này.
+
+Migration `20261216000700_exams` thêm bảng Exam. Seed bổ sung lịch thi cho lớp mẫu chưa có lịch. Với dữ liệu demo mặc định, có 343 lịch qua 6 kỳ. Thử `DEMO_SV73` để xem nhiều kỳ và `DEMO_GV9` để tạo lịch theo lớp.

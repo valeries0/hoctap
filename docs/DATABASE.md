@@ -81,3 +81,7 @@ CourseClass.scheduledAt có kiểu TIMESTAMPTZ(3), có chỉ mục để lấy c
 - Migration 20261216000600_finance thêm CourseClass.credits và Major.totalCredits với CHECK dương. Mỗi lớp có số tín chỉ cố định từ khi tạo.
 - TuitionRate lưu một dòng đơn giá. TuitionPayment lưu giao dịch theo sinh viên và kỳ, thời gian, số tiền và đơn giá tại lúc khởi tạo. Chỉ mục duy nhất có điều kiện giới hạn một giao dịch PENDING cho mỗi sinh viên và kỳ. Chỉ chuyển từ PENDING sang PAID hoặc CANCELLED.
 - Enrollment.paymentId trỏ tới giao dịch đã thu. Khoản chưa thu tính trên đăng ký chưa rút. Khoản đã thu giữ đơn giá giao dịch, kể cả sau khi rút. Giao dịch khóa sinh viên trước khi đọc công nợ và khóa chia sẻ dòng đơn giá tới lúc hoàn tất. Không cập nhật lại số tiền lịch sử khi thay đổi đơn giá.
+
+## Lịch thi
+
+Exam tham chiếu CourseClass, duy nhất theo (classId, round) và (classId, date, time). Sĩ số, trạng thái theo ngày, kết quả theo phiên bản công bố và thanh toán toàn kỳ được tính khi đọc. Dữ liệu lịch không lưu bản sao điểm hay hồ sơ sinh viên.

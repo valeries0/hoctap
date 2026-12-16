@@ -7,7 +7,7 @@ const YEAR_RE = /^(\d{4})-(\d{4})$/;
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 const START_TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
 const END_TIME_RE = /^(([01]\d|2[0-3]):[0-5]\d|24:00)$/;
-const ENROLLMENT_RESOURCES = ['classes', 'class', 'roster', 'dashboard', 'timetable', 'results', 'notifications', '/materials', 'finance', 'progress'];
+const ENROLLMENT_RESOURCES = ['classes', 'class', 'roster', 'dashboard', 'timetable', 'results', 'notifications', '/materials', 'finance', 'progress', 'exams'];
 const CLASS_RESOURCES = ['classes', 'class', 'roster', 'dashboard', 'timetable'];
 
 export const MAX_SLOTS = 50;

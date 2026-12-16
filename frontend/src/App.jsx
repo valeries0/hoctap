@@ -23,6 +23,7 @@ const ProfilePage = lazy(() => import('./pages/ProfilePage'));
 const NotificationsPage = lazy(() => import('./pages/NotificationsPage'));
 const ClassesPage = lazy(() => import('./pages/ClassesPage'));
 const ClassPage = lazy(() => import('./pages/ClassPage'));
+const ExamsPage = lazy(() => import('./pages/ExamsPage'));
 const TimetablePage = lazy(() => import('./pages/TimetablePage'));
 const UsersPage = lazy(() => import('./pages/UsersPage'));
 const AssignmentsPage = lazy(() => import('./pages/AssignmentsPage'));
@@ -121,6 +122,7 @@ export default function App() {
 
           <Route element={<RequireRole roles={['STUDENT', 'TEACHER']} />}>
             <Route path='/thoi-khoa-bieu' element={<TimetablePage />} />
+            <Route path='/lich-thi' element={<ExamsPage />} />
           </Route>
 
           <Route element={<RequireRole roles={['TEACHER']} />}>

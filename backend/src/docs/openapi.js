@@ -196,6 +196,7 @@ module.exports = {
     organization.paths,
     require('./progress').paths,
     require('./finance'),
+    require('./exams'),
     classes.paths,
     attendance.paths,
     grades.paths,

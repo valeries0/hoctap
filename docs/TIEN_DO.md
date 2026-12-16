@@ -113,3 +113,9 @@ Concept A+ (mã A), kết hợp bảng điểm của B và dashboard của C.
 
 - Neon tạo danh mục đào tạo, DeepSeek FPT hỗ trợ danh sách tên, địa phương, điểm và chuyên cần. GPT rà soát, chỉnh logic và tích hợp vào seed. Bổ sung 512 tài khoản, 276 lớp học phần, 16 lớp hành chính và 1.079 giao dịch mẫu. Tổng cộng 593 tài khoản demo, có thêm 2 tài khoản ngoài bộ mẫu trên DB hiện tại. Kiểm tra 593 hồ sơ có ngày sinh và số điện thoại. Chạy seed lần hai không phát sinh thêm tài khoản hay lớp.
 - Backend 63/63, chạy lại seed.test.js 3/3 sau khi thêm kiểm tra danh sách quản trị và công nợ. Build Vite đạt. Playwright kiểm tra trực tiếp tiến trình và tài chính ba khóa, tìm lớp, lớp cố vấn và lớp dạy của GV9. Giữ nguyên phiên admin đang hoạt động và kiểm tra API quản trị trên DB test riêng. Web và DB phản hồi bình thường.
+
+### 16/12/2026 — Lịch thi học kỳ
+
+- Neon viết giao diện lịch thi. DeepSeek FPT hỗ trợ biểu mẫu, lịch mẫu và kiểm thử. GPT tích hợp, sửa xử lý UUID, múi giờ, cách chia ngày và kiểm tra quyền theo lớp.
+- Áp dụng migration 20261216000700_exams trên public và webkit_test. 343 lịch thi cho 300 lớp, 6 học kỳ và đủ 4 hình thức thi. Không trùng giờ sinh viên trong dữ liệu mẫu. Cùng lớp dùng chung điểm tổng kết và KQHT hiện hành, thanh toán xét toàn kỳ.
+- 65/65 kiểm thử backend, build Vite, 15/15 Playwright cho lịch thi, bộ lọc và các luồng cơ bản. Chạy lại 5/5 bài kiểm thử lịch thi và seed sau khi giãn ngày thi mẫu. Kiểm tra trực tiếp DEMO_SV73 và DEMO_GV9, xác nhận web và DB đang hoạt động.

@@ -78,6 +78,7 @@ model Session {
 }
 
 model CourseClass {
+  exams Exam[]
   credits Int
   id               String           @id @default(uuid()) @db.Uuid
   code             String           @unique
@@ -409,4 +410,18 @@ model TuitionPayment {
   enrollments Enrollment[]
 
   @@index([studentId, createdAt])
+}
+
+model Exam {
+  id String @id @default(uuid()) @db.Uuid
+  classId String @db.Uuid
+  courseClass CourseClass @relation(fields: [classId], references: [id], onDelete: Cascade)
+  round Int
+  date DateTime @db.Date
+  time String
+  method String
+  room String
+
+  @@unique([classId, round])
+  @@unique([classId, date, time])
 }

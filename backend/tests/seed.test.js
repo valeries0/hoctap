@@ -87,6 +87,14 @@ test('Seed chạy lại không nhân bản, không ghi đè và khớp dashboard
     assert.ok(ids.length > 0, key);
     assert.equal(first.created[key], ids.length, key);
   }
+  assert.ok(first.created.exams > first.ids.classes.length);
+  const exams = await prisma.exam.findMany({
+    where: { classId: { in: first.ids.classes } },
+    include: { courseClass: { select: { endsOn: true } } },
+  });
+  assert.equal(new Set(exams.map(e => e.classId)).size, first.ids.classes.length);
+  assert.equal(new Set(exams.map(e => e.method)).size, 4);
+  assert.ok(exams.every(e => e.date > e.courseClass.endsOn));
   assert.ok(first.created.payments > 500);
   const payments = await prisma.tuitionPayment.findMany({
     where: { studentId: { in: first.ids.users } },

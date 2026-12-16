@@ -10,6 +10,7 @@ import {
   ChartNoAxesCombined,
   BookOpen,
   Calendar,
+  CalendarCheck,
   ChevronDown,
   FolderKanban,
   Library,
@@ -50,6 +51,7 @@ const SIDEBAR_NAV = {
     { to: '/tien-trinh-hoc-tap', label: 'Tiến trình học tập', icon: ChartNoAxesCombined },
     { to: '/tai-chinh', label: 'Tài chính', icon: Wallet },
     { to: '/thoi-khoa-bieu', label: 'Lịch học', icon: Calendar },
+    { to: '/lich-thi', label: 'Lịch thi', icon: CalendarCheck },
     { to: '/tai-lieu-hoc-tap', label: 'Tài liệu học tập', icon: Library },
     { to: '/lop-hanh-chinh', label: 'Lớp hành chính', icon: School },
     { to: '/phan-hoi', label: 'Phản hồi', icon: MessagesSquare },
@@ -60,6 +62,7 @@ const SIDEBAR_NAV = {
     { to: '/', label: 'Trang chủ', icon: LayoutDashboard, end: true },
     { to: '/giang-day/lop', label: 'Lớp dạy', icon: BookOpen },
     { to: '/thoi-khoa-bieu', label: 'Lịch dạy', icon: Calendar },
+    { to: '/lich-thi', label: 'Lịch thi', icon: CalendarCheck },
     { to: '/tai-lieu-hoc-tap', label: 'Tài liệu học tập', icon: Library },
     { to: '/lop-hanh-chinh', label: 'Lớp hành chính', icon: School },
     { to: '/phan-hoi', label: 'Phản hồi', icon: MessagesSquare },
@@ -150,6 +153,7 @@ function getPageTitle(pathname, role) {
   if (pathname === '/tim-lop') return 'Tìm lớp';
   if (pathname === '/lop-cua-toi') return 'Lớp của tôi';
   if (pathname.startsWith('/lop-cua-toi/')) return 'Chi tiết lớp học phần';
+  if (pathname === '/lich-thi') return 'Lịch thi';
   if (pathname === '/thoi-khoa-bieu') return role === 'TEACHER' ? 'Lịch dạy' : 'Lịch học';
   if (pathname === '/giang-day/lop') return 'Lớp dạy';
   if (pathname.startsWith('/giang-day/lop/')) return 'Quản lý lớp học phần';

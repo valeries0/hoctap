@@ -1,3 +1,4 @@
+import ExamDialog from '../components/ExamDialog';
 import { Suspense, lazy, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -118,6 +119,7 @@ export default function ClassPage() {
   const queryClient = useQueryClient();
   const { user } = useAuth();
 
+  const [examOpen, setExamOpen] = useState(false);
   const [withdrawOpen, setWithdrawOpen] = useState(false);
   const [notice, setNotice] = useState(null);
   const [actionError, setActionError] = useState(null);
@@ -136,6 +138,7 @@ export default function ClassPage() {
   const activeTab = tabs.some(tab => tab.value === rawTab) ? rawTab : 'overview';
 
   useEffect(() => {
+    setExamOpen(false);
     setWithdrawOpen(false);
     setNotice(null);
     setActionError(null);
@@ -377,6 +380,17 @@ export default function ClassPage() {
 
           {isTeacher ? (
             <div className='flex shrink-0 flex-wrap items-center gap-2'>
+              <Button variant='outline' icon={Calendar} onClick={() => setExamOpen(true)}>Tạo lịch thi</Button>
+              {examOpen && <ExamDialog
+                initialId={course.id}
+                courses={[{ ...course, studentCount: course.enrolledCount }]}
+                close={() => setExamOpen(false)}
+                onCreated={exam => {
+                  setExamOpen(false);
+                  setNotice(`Đã tạo lịch thi đợt ${exam.round} ngày ${exam.date.split('-').reverse().join('/')} lúc ${exam.time} tại phòng ${exam.room}.`);
+                  queryClient.invalidateQueries({ queryKey: [user.id, 'exams'] });
+                }}
+              />}
               <Button
                 type='button'
                 variant={course.isOpen ? 'outline' : 'brand'}
