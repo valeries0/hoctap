@@ -13,8 +13,6 @@
 
 ## 2. Cấu hình biến môi trường
 
-Không commit các file `.env*` chứa cấu hình cục bộ hay bí mật (đã được loại trừ trong `.gitignore`, chỉ giữ `backend/.env.example`).
-
 Nếu mới clone dự án và chưa có `backend/.env`, sao chép từ `backend/.env.example`:
 
 ```bash
